@@ -15,20 +15,26 @@
       id: 'gas', row: 'top', color: '--c-gas', to: 'climate',
     },
     {
-      id: 'battery', row: 'mid', x: 40, color: '--c-battery',
+      id: 'export', icon: 'grid', row: 'mid', x: 40, color: '--c-export',
     },
     {
       id: 'climate', row: 'mid', x: 280, color: '--c-climate',
+    },
+    {
+      id: 'battery', row: 'bottom', x: 40, color: '--c-battery',
     },
     { id: 'ev', row: 'bottom', color: '--c-ev' },
     {
       id: 'ev2', icon: 'ev', row: 'bottom', color: '--c-ev',
     },
-    { id: 'home', row: 'bottom', color: '--c-home' },
+    {
+      id: 'home', row: 'bottom', x: 280, color: '--c-home',
+    },
   ];
   const SPREAD = {
     1: [160], 2: [80, 240], 3: [40, 160, 280], 4: [40, 120, 200, 280],
   };
+  const BETWEEN = { 1: [160], 2: [120, 200] };
   const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
 
   function el(tag, attrs, parent) {
@@ -49,8 +55,13 @@
     const pos = {};
     Object.keys(ROWS).forEach((row) => {
       const defs = NODES.filter((d) => d.row === row && ids.includes(d.id));
-      defs.forEach((d, i) => {
-        pos[d.id] = { x: (d.x || SPREAD[defs.length][i]) * (W / BASE_W), y: ROWS[row] };
+      const free = defs.filter((d) => !d.x);
+      const spread = row === 'bottom' ? BETWEEN : SPREAD;
+      free.forEach((d, i) => {
+        pos[d.id] = { x: spread[free.length][i] * (W / BASE_W), y: ROWS[row] };
+      });
+      defs.filter((d) => d.x).forEach((d) => {
+        pos[d.id] = { x: d.x * (W / BASE_W), y: ROWS[row] };
       });
     });
     return pos;

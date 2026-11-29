@@ -56,7 +56,10 @@
       var currency = '€';
       var ready = false;
 
-      function label(id) { return Homey.__('widget.' + id); }
+      function label(id) {
+        var s = Homey.__('widget.' + id) || '';
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
 
       function shown(id) { return settings[id] !== false; }
 
@@ -155,7 +158,8 @@
         }
         var states = {
           solar: powerNode(d.solar, true, null, 'solar'),
-          grid: powerNode(d.grid, d.grid > 0, null, 'grid'),
+          grid: powerNode(Math.max(0, d.grid), true, null, 'grid'),
+          export: typeof d.grid === 'number' ? powerNode(Math.max(0, -d.grid), false, null, 'export') : null,
           gas: powerNode(gasW, true, null, 'gas'),
           water: shown('water') && typeof d.waterLpm === 'number' ? waterNode([fmt[1].format(d.waterLpm) + ' L/min']) : null,
           home: powerNode(d.home, false, null, climate ? 'home_other' : 'home'),
@@ -190,10 +194,11 @@
         var split = typeof d.imported === 'number' && typeof d.exported === 'number';
         var gridNet = split ? d.imported - d.exported : d.net;
         s.grid = {
-          values: split ? [{ dir: 'into', text: kwh(d.imported) }, { dir: 'out', text: kwh(d.exported) }] : [kwh(d.net)],
+          values: [kwh(split ? d.imported : d.net)],
           label: label('grid'),
-          flow: flow(gridNet > 0, gridNet),
+          flow: split ? flow(true, d.imported) : flow(gridNet > 0, gridNet),
         };
+        s.export = !split ? null : { values: [kwh(d.exported)], label: label('export'), flow: flow(false, d.exported) };
         var bat = typeof d.charged === 'number' && typeof d.discharged === 'number';
         s.battery = !bat ? null : {
           values: [{ dir: 'into', text: kwh(d.discharged) }, { dir: 'out', text: kwh(d.charged) }],
@@ -230,9 +235,12 @@
           if (s.climate.line !== false && typeof m.climate === 'number') { s.climate.values.push(money(m.climate)); s.climate.colors.push(''); }
           if (gas !== null) { s.climate.values.push(money(gas)); s.climate.colors.push('var(--c-gas)'); }
         }
-        ['solar', 'battery', 'grid'].forEach(function (id) {
+        ['solar', 'battery'].forEach(function (id) {
           if (s[id]) s[id].values = one(m[id]);
         });
+        var moneySplit = s.export && typeof m.imported === 'number' && typeof m.grid === 'number';
+        s.grid.values = one(moneySplit ? m.imported : m.grid);
+        if (s.export) s.export.values = moneySplit ? one(m.grid - m.imported) : [];
         var evs = d.evs || [];
         if (s.ev) s.ev.values = one(evs.length >= 3 ? m.ev : evs[0].money);
         if (s.ev2) s.ev2.values = one(evs[1].money);
