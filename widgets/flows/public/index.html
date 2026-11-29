@@ -446,16 +446,39 @@
         };
         var want = need.slice();
         var alloc = srcs.map(function () { return middle.map(function () { return 0; }); });
-        (pairs ? ['pairs', 'rest'] : ['rest']).forEach(function (pass) {
+        var give = function (i, j, v) {
+          if (v <= 1e-9) return;
+          alloc[i][j] += v;
+          need[j] -= v;
+          srcs[i].left -= v;
+        };
+        var byShare = function () {
+          srcs.forEach(function (x, i) {
+            if (x.gas || !pairs[x.kind]) return;
+            for (var it = 0; it < 4 && x.left > 1e-9; it += 1) {
+              var w = middle.map(function (m, j) {
+                if (need[j] <= 1e-9 || NEVER[x.kind] === m.kind || !(share(x, m) > 0)) return 0;
+                var dst = dstOf(m);
+                var dstNeed = middle.reduce(function (a, n, q) { return a + (dstOf(n) === dst ? need[q] : 0); }, 0);
+                return ((pairs[x.kind][dst] || 0) * need[j]) / dstNeed;
+              });
+              var tot = w.reduce(function (a, v) { return a + v; }, 0);
+              if (!(tot > 0)) return;
+              var left = x.left;
+              w.forEach(function (wj, j) { give(i, j, Math.min(need[j], (left * wj) / tot)); });
+            }
+          });
+        };
+        (pairs ? ['pairs', 'share', 'rest'] : ['rest']).forEach(function (pass) {
+          if (pass === 'share') {
+            byShare();
+            return;
+          }
           srcs.forEach(function (x, i) {
             middle.forEach(function (m, j) {
               if (x.left <= 1e-9 || NEVER[x.kind] === m.kind) return;
               if (pairs && !x.gas && paired(m) && !(share(x, m) > 0)) return;
-              var v = Math.min(x.left, need[j], pass === 'pairs' ? want[j] * share(x, m) : Infinity);
-              if (v <= 1e-9) return;
-              alloc[i][j] += v;
-              need[j] -= v;
-              x.left -= v;
+              give(i, j, Math.min(x.left, need[j], pass === 'pairs' ? want[j] * share(x, m) : Infinity));
             });
           });
         });
