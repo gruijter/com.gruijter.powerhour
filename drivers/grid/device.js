@@ -865,7 +865,7 @@ class GridDevice extends GenericDevice {
         lastYear: { imported: 0, exported: 0 },
       };
     }
-    const money = { ...this.splitMoney, complete: { ...this.splitMoney.complete } };
+    const money = { ...this.splitMoney };
     if (!money.day) money.day = { imported: 0, exported: 0 };
     if (!money.lastDay) money.lastDay = { imported: 0, exported: 0 };
 
@@ -894,21 +894,18 @@ class GridDevice extends GenericDevice {
       await this.setCapability('meter_money_last_day.imported', money.lastDay.imported).catch((err) => this.error(err));
       await this.setCapability('meter_money_last_day.exported', money.lastDay.exported).catch((err) => this.error(err));
       money.day = { imported: 0, exported: 0 };
-      money.complete.day = true;
     }
     if (periods.newMonth) {
       money.lastMonth = { ...money.month };
       await this.setCapability('meter_money_last_month.imported', money.lastMonth.imported).catch((err) => this.error(err));
       await this.setCapability('meter_money_last_month.exported', money.lastMonth.exported).catch((err) => this.error(err));
       money.month = { imported: 0, exported: 0 };
-      money.complete.month = true;
     }
     if (periods.newYear) {
       money.lastYear = { ...money.year };
       await this.setCapability('meter_money_last_year.imported', money.lastYear.imported).catch((err) => this.error(err));
       await this.setCapability('meter_money_last_year.exported', money.lastYear.exported).catch((err) => this.error(err));
       money.year = { imported: 0, exported: 0 };
-      money.complete.year = true;
     }
 
     let markup = 0;

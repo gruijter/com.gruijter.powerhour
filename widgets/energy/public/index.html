@@ -239,8 +239,9 @@
           if (s[id]) s[id].values = one(m[id]);
         });
         var moneySplit = s.export && typeof m.imported === 'number' && typeof m.grid === 'number';
-        s.grid.values = one(moneySplit ? m.imported : m.grid);
-        if (s.export) s.export.values = moneySplit ? one(m.grid - m.imported) : [];
+        var exported = moneySplit ? Math.min(0, m.grid - m.imported) : null;
+        s.grid.values = one(moneySplit ? m.grid - exported : m.grid);
+        if (s.export) s.export.values = moneySplit ? one(exported) : [];
         var evs = d.evs || [];
         if (s.ev) s.ev.values = one(evs.length >= 3 ? m.ev : evs[0].money);
         if (s.ev2) s.ev2.values = one(evs[1].money);

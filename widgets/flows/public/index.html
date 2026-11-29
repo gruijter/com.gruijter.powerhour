@@ -320,7 +320,11 @@
             name: cap(t('export')), kind: 'export', value: d.exported, el: d.exported, money: mo ? mo.export : null,
           },
           {
-            name: t('battery_charge'), kind: 'battery', value: d.batteryCharge || 0, el: d.batteryCharge || 0, money: null,
+            name: t('battery_charge'),
+            kind: 'battery',
+            value: d.batteryCharge || 0,
+            el: d.batteryCharge || 0,
+            money: srcs.some(function (x) { return x.kind === 'battery'; }) ? null : srcMoney('battery'),
           },
           {
             name: evs.length === 1 ? evs[0].name : t('ev'),
