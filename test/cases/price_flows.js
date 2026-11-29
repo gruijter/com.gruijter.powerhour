@@ -105,6 +105,15 @@ const flowsFor = (state) => {
       type: 'highest', duration: 2, duration_unit: 'hours', hours: 0, time: '',
     });
     assert.strictEqual(dear.priceLimit, 0.40, 'most expensive 2 separate hours: 0.50, 0.40');
+    const pad = (n) => String(n).padStart(2, '0');
+    const clockOf = (d) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    device.state.pricesNextHours = [0.05, 0.06, 0.07, 0.40, 0.50];
+    const running = await f.price_find_block({
+      type: 'lowest', duration: 3, duration_unit: 'hours', hours: 0, time: '',
+    });
+    assert.strictEqual(running.minutesUntil, 0, 'block in the running hour starts now');
+    assert.strictEqual(running.startTime, clockOf(new Date()), 'start time is now, not the past hour');
+    assert.strictEqual(running.endTime, clockOf(new Date(periodStart.getTime() + 3 * hour)), 'end time is the block end');
   });
 
   console.log(failed ? `\n${failed} failed` : '\nall passed');
