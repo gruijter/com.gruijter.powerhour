@@ -23,7 +23,7 @@
 | Widget | Shows | Needs |
 |---|---|---|
 | **Energy** | Grid, home, solar, battery, EV, climate, gas and water: kWh and money | Grid Monitor |
-| **Energy flows** | Where your energy comes from and goes | Grid Monitor |
+| **Energy flows** | Where your energy comes from and goes: kWh and money | Grid Monitor |
 | **Energy plan** | Prices, solar, home load and the battery/EV plan | Grid Monitor |
 | **Price** | Prices per slot, coloured cheap to dear | Energy Price device |
 | **Grid** | Import, export and costs; expected for today | Grid Monitor |

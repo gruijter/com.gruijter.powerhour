@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="colors.css">
   <style>
-    .tabs { display: flex; gap: 2px; margin: 0 8px 4px; padding: 2px; border-radius: 9px; background: var(--line); }
+    .bar { display: flex; gap: 6px; margin: 0 8px 4px; }
+    .tabs { display: flex; flex: 1; gap: 2px; padding: 2px; border-radius: 9px; background: var(--line); }
+    .tabs.unit { flex: none; }
     .tabs button {
       flex: 1; border: 0; border-radius: 7px; padding: 5px 0; background: transparent;
       color: var(--muted); font: inherit; font-size: 12px; cursor: pointer;
     }
+    .tabs.unit button { padding: 5px 8px; }
     .tabs button.on { background: var(--node-bg); color: var(--text); font-weight: 600; }
     svg { display: block; width: 100%; height: auto; }
     .name { fill: var(--text); font-weight: 400; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
@@ -27,7 +30,7 @@
   <script src="periodcache.js"></script>
 </head>
 <body>
-  <div class="tabs" id="tabs"></div>
+  <div class="bar"><div class="tabs" id="tabs"></div><div class="tabs unit" id="unit"></div></div>
   <div class="chartbox">
     <svg id="flows" viewBox="0 0 320 250" role="img"></svg>
     <div id="empty"></div>
@@ -36,6 +39,7 @@
   <script>
     var started = false;
     var PERIODS = ['now', 'hour', 'day', 'month', 'year'];
+    var UNITS = ['kwh', 'money'];
     var W = 320;
     var H = 250;
     var TOP = 6;
@@ -101,6 +105,10 @@
         try { period = localStorage.getItem(key) || 'day'; } catch (e) { /* no storage: default */ }
       }
       if (PERIODS.indexOf(period) < 0) period = 'day';
+      var unit = 'kwh';
+      try { unit = localStorage.getItem(key + '-unit') || 'kwh'; } catch (e) { /* no storage: default */ }
+      if (UNITS.indexOf(unit) < 0) unit = 'kwh';
+      var unitTabs = document.getElementById('unit');
       var ready = false;
       var store = window.PbthPeriodCache();
       var t = function (k) { return Homey.__('widget.' + k); };
@@ -123,8 +131,24 @@
         });
         tabs.appendChild(b);
       });
+      UNITS.forEach(function (u) {
+        var b = document.createElement('button');
+        b.textContent = u === 'kwh' ? 'kWh' : '€';
+        b.dataset.id = u;
+        b.addEventListener('click', function () {
+          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          unit = u;
+          try { localStorage.setItem(key + '-unit', u); } catch (e) { /* not kept */ }
+          markTabs();
+          if (store.get(period)) render(store.get(period));
+        });
+        unitTabs.appendChild(b);
+      });
       function markTabs() {
-        Array.prototype.forEach.call(tabs.children, function (b) { b.classList.toggle('on', b.dataset.id === period); });
+        [[tabs, period], [unitTabs, unit]].forEach(function (x) {
+          Array.prototype.forEach.call(x[0].children, function (b) { b.classList.toggle('on', b.dataset.id === x[1]); });
+        });
+        unitTabs.style.display = period === 'now' ? 'none' : '';
       }
       markTabs();
 
@@ -160,6 +184,12 @@
         detailTimer = setTimeout(function () { detailBox.classList.remove('on'); }, 1000);
       });
 
+      function moneyText(v, m) {
+        if (typeof v !== 'number') return '';
+        var dec = typeof m.decimals === 'number' ? m.decimals : 2;
+        var f = new Intl.NumberFormat(lang, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        return (v < -0.5 * Math.pow(10, -dec) ? '−' : '') + (m.currency || '') + ' ' + f.format(Math.abs(v));
+      }
       function value(v, live) {
         var a = Math.abs(v || 0);
         if (live) return a < 1000 ? Math.round(a) + ' W' : fmt[1].format(a / 1000) + ' kW';
@@ -177,21 +207,39 @@
         H = settings.shape !== 'normal' ? 170 : 250;
         BOTTOM = H - 6;
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        var unit = W / (svg.getBoundingClientRect().width || W);
-        var fontSize = FONT_PX * unit;
+        var scale = W / (svg.getBoundingClientRect().width || W);
+        var fontSize = FONT_PX * scale;
         LABEL = fontSize * 1.3;
         var live = d.live;
+        var mo = !live && unit === 'money' && d.money ? d.money : null;
+        var rate = mo && typeof mo.home === 'number' && d.home > 0 ? mo.home / d.home : null;
+        var cost = function (x) {
+          if (typeof x.money === 'number') return x.money;
+          return rate !== null ? x.value * rate : null;
+        };
+        var add = function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a + b : null; };
+        var costSum = function (list) { return list.reduce(function (a, x) { return add(a, x.money); }, 0); };
         var nm = function (n) {
           return {
-            name: shortName(n.name), value: n.value, zone: n.zone || null, zoneOrder: n.zoneOrder,
+            name: shortName(n.name), value: n.value, zone: n.zone || null, zoneOrder: n.zoneOrder, money: cost(n),
           };
         };
         var on = function (x) { return x.value > 0; };
         var perM3 = Number(settings.gas_kwh) || 9.77;
         var gas = settings.gas !== false && typeof d.gas === 'number' ? d.gas * (live ? 60 * perM3 : perM3) : 0;
 
-        var srcs = d.sources.filter(on).map(function (x) { return { name: t(x.key), kind: x.key, value: x.value }; });
-        if (gas > 0) srcs.push({ name: t('gas'), kind: 'gas', value: gas, gas: true });
+        var srcMoney = function (k) { return mo && typeof mo[k] === 'number' ? mo[k] : null; };
+        var gasMoney = srcMoney('gas');
+        var srcs = d.sources.filter(on).map(function (x) {
+          return {
+            name: t(x.key), kind: x.key, value: x.value, money: srcMoney(x.key),
+          };
+        });
+        if (gas > 0) {
+          srcs.push({
+            name: t('gas'), kind: 'gas', value: gas, gas: true, money: gasMoney,
+          });
+        }
         var srcTotal = srcs.reduce(function (a, x) { return a + (x.gas ? 0 : x.value); }, 0);
         srcs = srcs.filter(function (x) { return x.gas || x.value >= srcTotal * MIN_SHARE; });
         var ORDER = ['solar', 'battery', 'ev', 'grid', 'gas'];
@@ -221,39 +269,85 @@
             var name = u.zone || t('home');
             var z = zones.filter(function (x) { return x.name === name; })[0];
             if (!z) {
-              z = { name: name, kind: 'zone', value: 0, kids: [], order: typeof u.zoneOrder === 'number' ? u.zoneOrder : Infinity };
+              z = {
+                name: name, kind: 'zone', value: 0, money: 0, kids: [], order: typeof u.zoneOrder === 'number' ? u.zoneOrder : Infinity,
+              };
               zones.push(z);
             }
             z.value += u.value;
-            if (big.indexOf(u) >= 0) z.kids.push({ name: u.name, kind: 'power', value: u.value });
+            z.money = add(z.money, u.money);
+            if (big.indexOf(u) >= 0) {
+              z.kids.push({
+                name: u.name, kind: 'power', value: u.value, money: u.money,
+              });
+            }
           });
           zones.sort(function (a, b) { return (a.order - b.order) || a.name.localeCompare(b.name); });
           zones.forEach(function (z) { z.kids.sort(function (a, b) { return a.name.localeCompare(b.name); }); });
           zones.forEach(function (z) {
             var homeyZone = d.zoneTotals && d.zoneTotals[z.name];
-            if (typeof homeyZone === 'number' && homeyZone > z.value) z.value = homeyZone;
+            if (typeof homeyZone === 'number' && homeyZone > z.value) {
+              z.money = add(z.money, rate !== null ? (homeyZone - z.value) * rate : null);
+              z.value = homeyZone;
+            }
           });
           var inZones = zones.reduce(function (a, z) { return a + z.value; }, 0);
-          if (d.home - inZones > 0) zones.push({ name: t('unmeasured'), kind: 'other', value: d.home - inZones, kids: [] });
+          if (d.home - inZones > 0) {
+            var zonesMoney = costSum(zones);
+            zones.push({
+              name: t('unmeasured'),
+              kind: 'other',
+              value: d.home - inZones,
+              money: mo && typeof mo.home === 'number' && zonesMoney !== null ? mo.home - zonesMoney : null,
+              kids: [],
+            });
+          }
           homeNodes = zones;
         } else {
           if (big.length) {
-            homeKids = big.map(function (u) { return { name: u.name, kind: 'power', value: u.value }; });
+            homeKids = big.map(function (u) {
+              return {
+                name: u.name, kind: 'power', value: u.value, money: u.money,
+              };
+            });
           }
-          homeNodes = [{ name: t(clim.length || gas ? 'home_other' : 'home'), kind: 'home', value: d.home, kids: homeKids }];
+          homeNodes = [{
+            name: t(clim.length || gas ? 'home_other' : 'home'), kind: 'home', value: d.home, money: mo ? mo.home : null, kids: homeKids,
+          }];
         }
         var middle = [
-          { name: cap(t('export')), kind: 'export', value: d.exported, el: d.exported },
-          { name: t('battery_charge'), kind: 'battery', value: d.batteryCharge || 0, el: d.batteryCharge || 0 },
           {
-            name: evs.length === 1 ? evs[0].name : t('ev'), kind: 'ev', value: evs.reduce(function (a, x) { return a + x.value; }, 0),
-            kids: kids(evs.map(function (x) { return { name: x.name, kind: 'ev', value: x.value }; })),
+            name: cap(t('export')), kind: 'export', value: d.exported, el: d.exported, money: mo ? mo.export : null,
+          },
+          {
+            name: t('battery_charge'), kind: 'battery', value: d.batteryCharge || 0, el: d.batteryCharge || 0, money: null,
+          },
+          {
+            name: evs.length === 1 ? evs[0].name : t('ev'),
+            kind: 'ev',
+            value: evs.reduce(function (a, x) { return a + x.value; }, 0),
+            money: costSum(evs),
+            kids: kids(evs.map(function (x) {
+              return {
+                name: x.name, kind: 'ev', value: x.value, money: x.money,
+              };
+            })),
           },
         ].concat(homeNodes, [
           {
-            name: t('climate'), kind: 'climate', value: climEl + gas, gasIn: gas,
-            kids: kids(clim.map(function (x) { return { name: x.name, kind: 'climate', value: x.value }; })
-              .concat(gas > 0 ? [{ name: t('gas'), kind: 'gas', value: gas }] : [])),
+            name: t('climate'),
+            kind: 'climate',
+            value: climEl + gas,
+            gasIn: gas,
+            money: add(costSum(clim), gas > 0 ? gasMoney : 0),
+            kids: kids(clim.map(function (x) {
+              return {
+                name: x.name, kind: 'climate', value: x.value, money: x.money,
+              };
+            })
+              .concat(gas > 0 ? [{
+                name: t('gas'), kind: 'gas', value: gas, money: gasMoney,
+              }] : [])),
           },
         ]).filter(function (m) { return m.value > 0 && m.value >= total0 * MIN_SHARE; });
         middle.forEach(function (m) { if (m.el === undefined) m.el = m.value - (m.gasIn || 0); m.kids = m.kids || []; });
@@ -398,7 +492,7 @@
           var name = l.n.name;
           var nameEl = document.createTextNode(name + ' ');
           text.appendChild(nameEl);
-          el('tspan', { class: 'val' }, text, value(l.n.value, live));
+          el('tspan', { class: 'val' }, text, mo ? moneyText(l.n.money, mo) : value(l.n.value, live));
           while (name.length > 3 && text.getComputedTextLength() > maxW) {
             name = name.slice(0, -1);
             nameEl.nodeValue = name.trim() + '… ';
@@ -479,6 +573,7 @@
         var homeyOn = settings.zones !== false && settings.zones_homey === true ? '1' : '0';
         Homey.api('GET', '/?period=' + asked + '&zones=' + zonesOn + '&homey=' + homeyOn + '&ids=' + encodeURIComponent(ids.join(',')), {})
           .then(function (d) {
+            if (d && d.money && d.money.currency) unitTabs.querySelector('[data-id="money"]').textContent = d.money.currency;
             store.put(asked, d);
             if (asked === period) render(d);
           })
