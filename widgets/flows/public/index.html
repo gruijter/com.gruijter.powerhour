@@ -339,7 +339,8 @@
             kind: 'climate',
             value: climEl + gas,
             gasIn: gas,
-            money: add(costSum(clim), gas > 0 ? gasMoney : 0),
+            money: costSum(clim),
+            gasMoney: gas > 0 ? gasMoney : null,
             kids: kids(clim.map(function (x) {
               return {
                 name: x.name, kind: 'climate', value: x.value, money: x.money,
@@ -492,7 +493,15 @@
           var name = l.n.name;
           var nameEl = document.createTextNode(name + ' ');
           text.appendChild(nameEl);
-          el('tspan', { class: 'val' }, text, mo ? moneyText(l.n.money, mo) : value(l.n.value, live));
+          if (!mo) el('tspan', { class: 'val' }, text, value(l.n.value, live));
+          else {
+            if (!clim.length && l.n.gasMoney !== undefined) {
+              el('tspan', { class: 'val', style: 'fill:var(--c-gas)' }, text, moneyText(l.n.gasMoney, mo));
+            } else {
+              el('tspan', { class: 'val' }, text, moneyText(l.n.money, mo));
+              if (typeof l.n.gasMoney === 'number') el('tspan', { class: 'val', style: 'fill:var(--c-gas)' }, text, ' ' + moneyText(l.n.gasMoney, mo));
+            }
+          }
           while (name.length > 3 && text.getComputedTextLength() > maxW) {
             name = name.slice(0, -1);
             nameEl.nodeValue = name.trim() + '… ';
