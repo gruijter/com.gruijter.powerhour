@@ -215,6 +215,8 @@
 		showField('biddingZone', !fixed);
 		showField('priceInterval', !fixed && !isGas());
 		showField('marketFloor', !fixed);
+		showField('volumeTiers', !perM3());
+		showVolumePeriods();
 		showField('export_bonus', !fixed);
 		const bonusMax = groupOf('export_bonusMax');
 		if (bonusMax) bonusMax.querySelector('.homey-form-label').textContent = `${data.defs.export_bonusMax.label} ${Homey.__('price_setup.unit_label').replace('__unit__', 'kWh')}`;
@@ -393,6 +395,114 @@
 		document.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', () => render(rows)));
 		input('priceInterval').addEventListener('change', () => render(rows));
 	};
+
+	// Another time of day schedule in some months (e.g. winter): a checkbox, the months from-until and
+	// the schedule. Its own setting, placed under the time of day markup; unticked clears the months.
+	const seasonEditor = (box, prefix) => {
+		const monthsId = `${prefix}fixedMarkupTODMonths`;
+		const seasonId = `${prefix}fixedMarkupTODSeason`;
+		const toggleId = `${prefix}seasonOn`;
+		const before = groupOf(`${prefix}fixedMarkupWeekend`);
+		const container = document.getElementById(box);
+		const place = () => container.insertBefore(container.lastElementChild, before);
+		data.defs[toggleId] = { type: 'checkbox', label: data.defs[seasonId].label };
+		data.values[toggleId] = !!String(data.values[monthsId] || '').trim();
+		field(box, toggleId, { noHint: true });
+		place();
+		delete data.defs[toggleId];
+		field(box, monthsId);
+		place();
+		field(box, seasonId, { noHint: true, label: data.defs[`${prefix}fixedMarkupTOD`].label });
+		place();
+		const seasonInput = input(seasonId);
+		const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+		seasonInput.parentNode.insertBefore(row, seasonInput);
+		row.appendChild(seasonInput);
+		const text = input(monthsId);
+		text.style.display = 'none';
+		const months = Homey.__('budget.months').split(',');
+		const [a, b] = String(text.value || '').split('-').map(Number);
+		const range = [Number.isInteger(a) ? a : 11, Number.isInteger(b) ? b : 3];
+		const line = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+		const select = (k) => {
+			const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;box-sizing:border-box' });
+			months.forEach((m, i) => sel.appendChild(el('option', { value: String(i + 1), textContent: m, selected: i + 1 === range[k] })));
+			sel.addEventListener('change', () => { range[k] = Number(sel.value); write(); });
+			return sel;
+		};
+		const toggle = input(toggleId);
+		const write = () => { text.value = toggle.checked ? `${range[0]}-${range[1]}` : ''; };
+		line.appendChild(select(0));
+		line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
+		line.appendChild(select(1));
+		text.parentNode.insertBefore(line, text);
+		const showSeason = () => {
+			showField(monthsId, toggle.checked);
+			showField(seasonId, toggle.checked);
+		};
+		toggle.addEventListener('change', () => { write(); showSeason(); });
+		showSeason();
+	};
+
+	// Volume tiers as rows 'from kWh: markup'; the text setting ('0:0;5000:0.1') stays the stored value.
+	const tierEditor = (prefix) => {
+		const id = `${prefix}volumeTiers`;
+		const text = input(id);
+		const row = text.parentNode;
+		text.style.display = 'none';
+		const list = el('div');
+		row.parentNode.insertBefore(list, row.nextSibling);
+		row.insertBefore(el('div', { style: 'flex:1 1 auto;min-width:0' }), text);
+		const parse = () => String(text.value || '').replace(/\s/g, '').split(';').filter(Boolean)
+			.map((part) => part.split(':')).filter((p) => p.length === 2)
+			.map((p) => ({ from: p[0], markup: p[1] }));
+		const write = (rows) => {
+			text.value = rows.filter((r) => r.from !== '' && r.markup !== '' && Number(r.from) >= 0 && Number.isFinite(Number(r.markup)))
+				.sort((x, y) => Number(x.from) - Number(y.from)).map((r) => `${Number(r.from)}:${Number(r.markup)}`).join(';');
+			showVolumePeriods();
+		};
+		// Without steps only the label and the add button: no VAT choice or explanation yet.
+		const render = (rows) => {
+			list.innerHTML = '';
+			row.style.display = rows.length ? '' : 'none';
+			const hint = document.getElementById(`hint_${id}`);
+			if (hint) hint.style.display = rows.length ? '' : 'none';
+			rows.forEach((r, i) => {
+				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+				line.appendChild(el('span', { className: 'homey-form-label', textContent: Homey.__('price_setup.tod_from') }));
+				const kwh = el('input', {
+					className: 'homey-form-input', type: 'number', step: 'any', min: '0', value: r.from, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
+				});
+				const amount = el('input', {
+					className: 'homey-form-input', type: 'number', step: 'any', value: r.markup, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
+				});
+				const remove = el('button', {
+					className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
+				});
+				kwh.addEventListener('input', () => { rows[i].from = kwh.value; write(rows); });
+				amount.addEventListener('input', () => { rows[i].markup = amount.value; write(rows); });
+				remove.addEventListener('click', () => { rows.splice(i, 1); write(rows); render(rows); });
+				[kwh, el('span', { textContent: 'kWh' }), amount, remove].forEach((node) => line.appendChild(node));
+				list.appendChild(line);
+			});
+		};
+		const add = el('button', {
+			className: 'homey-button-transparent', textContent: Homey.__('price_setup.tier_add'), type: 'button', style: 'width:auto;min-width:0',
+		});
+		const rows = parse();
+		add.addEventListener('click', () => {
+			const last = rows.length ? Number(rows[rows.length - 1].from) || 0 : 0;
+			rows.push({ from: String(rows.length ? last + 1000 : 0), markup: '0' });
+			write(rows);
+			render(rows);
+		});
+		list.parentNode.insertBefore(add, list.nextSibling);
+		render(rows);
+	};
+	const showVolumePeriods = () => ['', 'export_'].forEach((prefix) => {
+		const tiers = input(`${prefix}volumeTiers`);
+		showField(`${prefix}volumePeriod`, !!tiers && !!tiers.value && !(perM3() && !prefix));
+	});
 
 	// Bonus times per month as rows 'month: from until'; the text setting ('9-17;8-18;…', 12 months) stays
 	// the stored value, in the hidden input. Empty = all day in every month.
@@ -649,6 +759,14 @@
 		['', 'export_'].forEach((prefix) => PRICE_FIELDS.filter((id) => !id.endsWith('InclVat')).forEach((id) => {
 			field(prefix ? 'export' : 'import', `${prefix}${id}`, AMOUNTS.includes(id) ? { vat: `${prefix}${id}InclVat` } : {});
 		}));
+		['', 'export_'].forEach((prefix) => {
+			const box = prefix ? 'export' : 'import';
+			seasonEditor(box, prefix);
+			if (!prefix) field(box, 'holidaysAsWeekend');
+			field(box, `${prefix}volumeTiers`, { vat: `${prefix}volumeTiersInclVat` });
+			field(box, `${prefix}volumePeriod`);
+			tierEditor(prefix);
+		});
 		field('import', 'marketFloor');
 		field('export', 'export_floor');
 		field('export', 'export_bonus');
@@ -661,6 +779,8 @@
 		windowsEditor('export_bonusWindows');
 		todEditor('fixedMarkupTOD');
 		todEditor('export_fixedMarkupTOD');
+		todEditor('fixedMarkupTODSeason');
+		todEditor('export_fixedMarkupTODSeason');
 		if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
 		field('finish', 'tariff_update_group', { label: Homey.__('price_setup.group_label'), options: [], noHint: true });
 		input('tariff_update_group').addEventListener('change', showGroupFlows);

@@ -287,7 +287,9 @@
     "step_advanced": "Avanceret",
     "show_advanced": "Avancerede indstillinger (priskilde, egen formel, decimaler)",
     "error_bonus_windows": "Ugyldige bonustider.",
-    "bonus_until": "til"
+    "bonus_until": "til",
+    "error_volume": "Ugyldige måneder eller mængdetrin.",
+    "tier_add": "+ Tilføj trin"
   },
   "battery_learned": {
     "learning": "Lærer: opladning __charge__/__needed__, afladning __discharge__/__needed__",

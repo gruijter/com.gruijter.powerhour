@@ -287,7 +287,9 @@
     "step_advanced": "متقدم",
     "show_advanced": "إعدادات متقدمة (مصدر الأسعار، معادلة خاصة، المنازل العشرية)",
     "error_bonus_windows": "أوقات مكافأة غير صالحة.",
-    "bonus_until": "حتى"
+    "bonus_until": "حتى",
+    "error_volume": "أشهر أو شرائح كمية غير صالحة.",
+    "tier_add": "+ إضافة شريحة"
   },
   "battery_learned": {
     "learning": "جارٍ التعلم: الشحن __charge__/__needed__، التفريغ __discharge__/__needed__",

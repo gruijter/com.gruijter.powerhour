@@ -287,7 +287,9 @@
     "step_advanced": "Дополнительно",
     "show_advanced": "Дополнительные настройки (источник цен, своя формула, знаки после запятой)",
     "error_bonus_windows": "Неверное время бонуса.",
-    "bonus_until": "до"
+    "bonus_until": "до",
+    "error_volume": "Неверные месяцы или ступени объёма.",
+    "tier_add": "+ Добавить ступень"
   },
   "battery_learned": {
     "learning": "Обучение: заряд __charge__/__needed__, разряд __discharge__/__needed__",

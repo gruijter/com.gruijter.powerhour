@@ -287,7 +287,9 @@
     "step_advanced": "Geavanceerd",
     "show_advanced": "Geavanceerde instellingen (prijsbron, eigen formule, decimalen)",
     "error_bonus_windows": "Ongeldige bonustijden.",
-    "bonus_until": "tot"
+    "bonus_until": "tot",
+    "error_volume": "Ongeldige maanden of volumeschijven.",
+    "tier_add": "+ Schijf toevoegen"
   },
   "battery_learned": {
     "learning": "Leren: laden __charge__/__needed__, ontladen __discharge__/__needed__",

@@ -287,7 +287,9 @@
     "step_advanced": "Avanzate",
     "show_advanced": "Impostazioni avanzate (fonte dei prezzi, formula propria, decimali)",
     "error_bonus_windows": "Orari del bonus non validi.",
-    "bonus_until": "a"
+    "bonus_until": "a",
+    "error_volume": "Mesi o fasce di volume non validi.",
+    "tier_add": "+ Aggiungi fascia"
   },
   "battery_learned": {
     "learning": "Apprendimento: carica __charge__/__needed__, scarica __discharge__/__needed__",

@@ -32835,6 +32835,76 @@
               }
             },
             {
+              "id": "view_fixedMarkupTODMonths",
+              "type": "label",
+              "label": {
+                "en": "Months",
+                "nl": "Maanden",
+                "de": "Monate",
+                "fr": "Mois",
+                "it": "Mesi",
+                "sv": "Månader",
+                "no": "Måneder",
+                "es": "Meses",
+                "da": "Måneder",
+                "pl": "Miesiące",
+                "ru": "Месяцы",
+                "ar": "الأشهر",
+                "ko": "월"
+              },
+              "value": "-",
+              "hint": {
+                "en": "E.g. a winter tariff. Outside these months the times above apply.",
+                "nl": "Bijv. een wintertarief. Buiten deze maanden gelden de tijden hierboven.",
+                "de": "Z. B. ein Wintertarif. Außerhalb dieser Monate gelten die Zeiten oben.",
+                "fr": "Ex. un tarif d'hiver. Hors de ces mois, les horaires ci-dessus s'appliquent.",
+                "it": "Es. una tariffa invernale. Fuori da questi mesi valgono gli orari sopra.",
+                "sv": "T.ex. en vintertariff. Utanför dessa månader gäller tiderna ovan.",
+                "no": "F.eks. en vintertariff. Utenfor disse månedene gjelder tidene over.",
+                "es": "P. ej. una tarifa de invierno. Fuera de estos meses se aplican los horarios de arriba.",
+                "da": "F.eks. en vintertarif. Uden for disse måneder gælder tiderne ovenfor.",
+                "pl": "Np. taryfa zimowa. Poza tymi miesiącami obowiązują godziny powyżej.",
+                "ru": "Напр. зимний тариф. Вне этих месяцев действует время выше.",
+                "ar": "مثل تعرفة شتوية. خارج هذه الأشهر تسري الأوقات أعلاه.",
+                "ko": "예: 겨울 요금. 이 달 외에는 위의 시간이 적용됩니다."
+              }
+            },
+            {
+              "id": "view_fixedMarkupTODSeason",
+              "type": "label",
+              "label": {
+                "en": "Other times in some months",
+                "nl": "Andere tijden in sommige maanden",
+                "de": "Andere Zeiten in manchen Monaten",
+                "fr": "Autres horaires certains mois",
+                "it": "Orari diversi in alcuni mesi",
+                "sv": "Andra tider vissa månader",
+                "no": "Andre tider i noen måneder",
+                "es": "Otros horarios en algunos meses",
+                "da": "Andre tider i nogle måneder",
+                "pl": "Inne godziny w niektórych miesiącach",
+                "ru": "Другое время в некоторые месяцы",
+                "ar": "أوقات أخرى في بعض الأشهر",
+                "ko": "일부 달에는 다른 시간"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Time of day markup in those months.",
+                "nl": "Tijdopslag in die maanden.",
+                "de": "Tageszeitaufschlag in diesen Monaten.",
+                "fr": "Majoration horaire pendant ces mois.",
+                "it": "Maggiorazione oraria in quei mesi.",
+                "sv": "Tidspåslag under de månaderna.",
+                "no": "Tidspåslag i de månedene.",
+                "es": "Recargo horario en esos meses.",
+                "da": "Tidstillæg i de måneder.",
+                "pl": "Narzut godzinowy w tych miesiącach.",
+                "ru": "Надбавка по времени в эти месяцы.",
+                "ar": "زيادة حسب الوقت في تلك الأشهر.",
+                "ko": "해당 달의 시간대별 추가 요금."
+              }
+            },
+            {
               "id": "view_fixedMarkupWeekend",
               "type": "label",
               "label": {
@@ -32867,6 +32937,111 @@
                 "ru": "Надбавка за кВтч (газ: м³) в субботу и воскресенье вместо надбавки по времени.",
                 "ar": "إضافة لكل كيلوواط ساعة (الغاز: م³) يومي السبت والأحد، بدلًا من الإضافة حسب الوقت.",
                 "ko": "토요일과 일요일 kWh당 (가스: m³) 추가 금액, 시간대 마크업 대신 적용."
+              }
+            },
+            {
+              "id": "view_holidaysAsWeekend",
+              "type": "label",
+              "label": {
+                "en": "Public holidays as weekend",
+                "nl": "Feestdagen als weekend",
+                "de": "Feiertage wie Wochenende",
+                "fr": "Jours fériés comme le week-end",
+                "it": "Festivi come il fine settimana",
+                "sv": "Helgdagar som helg",
+                "no": "Helligdager som helg",
+                "es": "Festivos como fin de semana",
+                "da": "Helligdage som weekend",
+                "pl": "Święta jak weekend",
+                "ru": "Праздники как выходные",
+                "ar": "العطل الرسمية كعطلة نهاية الأسبوع",
+                "ko": "공휴일을 주말로"
+              },
+              "value": "-",
+              "hint": {
+                "en": "National holidays of your country get the weekend markup, for import and export.",
+                "nl": "Landelijke feestdagen krijgen de weekendopslag, voor import en export.",
+                "de": "Landesweite Feiertage erhalten den Wochenendaufschlag, für Import und Export.",
+                "fr": "Les jours fériés nationaux reçoivent la majoration du week-end, import et export.",
+                "it": "I festivi nazionali ricevono la maggiorazione del fine settimana, per importazione ed esportazione.",
+                "sv": "Nationella helgdagar får helgpåslaget, för import och export.",
+                "no": "Nasjonale helligdager får helgepåslaget, for import og eksport.",
+                "es": "Los festivos nacionales reciben el recargo de fin de semana, para importación y exportación.",
+                "da": "Nationale helligdage får weekendtillægget, for import og eksport.",
+                "pl": "Święta państwowe otrzymują narzut weekendowy, dla importu i eksportu.",
+                "ru": "Государственные праздники получают надбавку выходного дня, для импорта и экспорта.",
+                "ar": "تحصل العطل الوطنية على زيادة عطلة نهاية الأسبوع، للاستيراد والتصدير.",
+                "ko": "국가 공휴일에 주말 추가 요금이 적용됩니다(수전 및 송전)."
+              }
+            },
+            {
+              "id": "view_volumeTiers",
+              "type": "label",
+              "label": {
+                "en": "Markup by volume",
+                "nl": "Opslag naar volume",
+                "de": "Aufschlag nach Menge",
+                "fr": "Majoration selon le volume",
+                "it": "Maggiorazione per volume",
+                "sv": "Påslag efter volym",
+                "no": "Påslag etter volum",
+                "es": "Recargo según volumen",
+                "da": "Tillæg efter mængde",
+                "pl": "Narzut wg ilości",
+                "ru": "Надбавка по объёму",
+                "ar": "زيادة حسب الكمية",
+                "ko": "사용량별 추가 요금"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Extra per kWh from a number of kWh on. Counted by the grid meter in this tariff group.",
+                "nl": "Extra per kWh vanaf een aantal kWh. Telt met de grid-meter in deze tariefgroep.",
+                "de": "Extra pro kWh ab einer Anzahl kWh. Gezählt vom Netzzähler dieser Tarifgruppe.",
+                "fr": "Extra par kWh à partir d'un nombre de kWh. Compté par le compteur réseau de ce groupe tarifaire.",
+                "it": "Extra per kWh a partire da un numero di kWh. Contato dal contatore di rete di questo gruppo tariffario.",
+                "sv": "Extra per kWh från ett antal kWh. Räknas av nätmätaren i denna tariffgrupp.",
+                "no": "Ekstra per kWh fra et antall kWh. Telles av nettmåleren i denne tariffgruppen.",
+                "es": "Extra por kWh a partir de cierto número de kWh. Lo cuenta el contador de red de este grupo tarifario.",
+                "da": "Ekstra pr. kWh fra et antal kWh. Tælles af netmåleren i denne tarifgruppe.",
+                "pl": "Dodatek za kWh od określonej liczby kWh. Liczy licznik sieci w tej grupie taryfowej.",
+                "ru": "Доплата за кВт·ч начиная с некоторого объёма. Считает сетевой счётчик этой тарифной группы.",
+                "ar": "إضافة لكل كيلوواط ساعة ابتداءً من عدد معين. يحسبها عداد الشبكة في مجموعة التعرفة هذه.",
+                "ko": "일정 kWh부터 kWh당 추가 금액. 이 요금 그룹의 전력망 계량기가 계산합니다."
+              }
+            },
+            {
+              "id": "view_volumePeriod",
+              "type": "label",
+              "label": {
+                "en": "Counted per",
+                "nl": "Geteld per",
+                "de": "Gezählt pro",
+                "fr": "Compté par",
+                "it": "Conteggiato per",
+                "sv": "Räknas per",
+                "no": "Telles per",
+                "es": "Contado por",
+                "da": "Tælles pr.",
+                "pl": "Liczone na",
+                "ru": "Считается за",
+                "ar": "تُحسب لكل",
+                "ko": "집계 단위"
+              },
+              "value": "-",
+              "hint": {
+                "en": "The volume starts at 0 each period.",
+                "nl": "Het volume begint elke periode bij 0.",
+                "de": "Die Menge beginnt jede Periode bei 0.",
+                "fr": "Le volume repart de 0 à chaque période.",
+                "it": "Il volume riparte da 0 a ogni periodo.",
+                "sv": "Volymen börjar på 0 varje period.",
+                "no": "Volumet starter på 0 hver periode.",
+                "es": "El volumen empieza en 0 cada periodo.",
+                "da": "Mængden starter ved 0 hver periode.",
+                "pl": "Ilość zaczyna się od 0 w każdym okresie.",
+                "ru": "Объём начинается с 0 в каждом периоде.",
+                "ar": "تبدأ الكمية من 0 في كل فترة.",
+                "ko": "사용량은 기간마다 0부터 시작합니다."
               }
             },
             {
@@ -33135,6 +33310,76 @@
               }
             },
             {
+              "id": "view_export_fixedMarkupTODMonths",
+              "type": "label",
+              "label": {
+                "en": "Months",
+                "nl": "Maanden",
+                "de": "Monate",
+                "fr": "Mois",
+                "it": "Mesi",
+                "sv": "Månader",
+                "no": "Måneder",
+                "es": "Meses",
+                "da": "Måneder",
+                "pl": "Miesiące",
+                "ru": "Месяцы",
+                "ar": "الأشهر",
+                "ko": "월"
+              },
+              "value": "-",
+              "hint": {
+                "en": "E.g. a winter tariff. Outside these months the times above apply.",
+                "nl": "Bijv. een wintertarief. Buiten deze maanden gelden de tijden hierboven.",
+                "de": "Z. B. ein Wintertarif. Außerhalb dieser Monate gelten die Zeiten oben.",
+                "fr": "Ex. un tarif d'hiver. Hors de ces mois, les horaires ci-dessus s'appliquent.",
+                "it": "Es. una tariffa invernale. Fuori da questi mesi valgono gli orari sopra.",
+                "sv": "T.ex. en vintertariff. Utanför dessa månader gäller tiderna ovan.",
+                "no": "F.eks. en vintertariff. Utenfor disse månedene gjelder tidene over.",
+                "es": "P. ej. una tarifa de invierno. Fuera de estos meses se aplican los horarios de arriba.",
+                "da": "F.eks. en vintertarif. Uden for disse måneder gælder tiderne ovenfor.",
+                "pl": "Np. taryfa zimowa. Poza tymi miesiącami obowiązują godziny powyżej.",
+                "ru": "Напр. зимний тариф. Вне этих месяцев действует время выше.",
+                "ar": "مثل تعرفة شتوية. خارج هذه الأشهر تسري الأوقات أعلاه.",
+                "ko": "예: 겨울 요금. 이 달 외에는 위의 시간이 적용됩니다."
+              }
+            },
+            {
+              "id": "view_export_fixedMarkupTODSeason",
+              "type": "label",
+              "label": {
+                "en": "Other times in some months",
+                "nl": "Andere tijden in sommige maanden",
+                "de": "Andere Zeiten in manchen Monaten",
+                "fr": "Autres horaires certains mois",
+                "it": "Orari diversi in alcuni mesi",
+                "sv": "Andra tider vissa månader",
+                "no": "Andre tider i noen måneder",
+                "es": "Otros horarios en algunos meses",
+                "da": "Andre tider i nogle måneder",
+                "pl": "Inne godziny w niektórych miesiącach",
+                "ru": "Другое время в некоторые месяцы",
+                "ar": "أوقات أخرى في بعض الأشهر",
+                "ko": "일부 달에는 다른 시간"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Time of day markup in those months.",
+                "nl": "Tijdopslag in die maanden.",
+                "de": "Tageszeitaufschlag in diesen Monaten.",
+                "fr": "Majoration horaire pendant ces mois.",
+                "it": "Maggiorazione oraria in quei mesi.",
+                "sv": "Tidspåslag under de månaderna.",
+                "no": "Tidspåslag i de månedene.",
+                "es": "Recargo horario en esos meses.",
+                "da": "Tidstillæg i de måneder.",
+                "pl": "Narzut godzinowy w tych miesiącach.",
+                "ru": "Надбавка по времени в эти месяцы.",
+                "ar": "زيادة حسب الوقت في تلك الأشهر.",
+                "ko": "해당 달의 시간대별 추가 요금."
+              }
+            },
+            {
               "id": "view_export_fixedMarkupWeekend",
               "type": "label",
               "label": {
@@ -33167,6 +33412,76 @@
                 "ru": "Надбавка за кВтч в субботу и воскресенье вместо надбавки по времени.",
                 "ar": "إضافة لكل كيلوواط ساعة يومي السبت والأحد، بدلًا من الإضافة حسب الوقت.",
                 "ko": "토요일과 일요일 kWh당 추가 금액, 시간대 마크업 대신 적용."
+              }
+            },
+            {
+              "id": "view_export_volumeTiers",
+              "type": "label",
+              "label": {
+                "en": "Markup by volume",
+                "nl": "Opslag naar volume",
+                "de": "Aufschlag nach Menge",
+                "fr": "Majoration selon le volume",
+                "it": "Maggiorazione per volume",
+                "sv": "Påslag efter volym",
+                "no": "Påslag etter volum",
+                "es": "Recargo según volumen",
+                "da": "Tillæg efter mængde",
+                "pl": "Narzut wg ilości",
+                "ru": "Надбавка по объёму",
+                "ar": "زيادة حسب الكمية",
+                "ko": "사용량별 추가 요금"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Extra per kWh from a number of kWh on. Counted by the grid meter in this tariff group.",
+                "nl": "Extra per kWh vanaf een aantal kWh. Telt met de grid-meter in deze tariefgroep.",
+                "de": "Extra pro kWh ab einer Anzahl kWh. Gezählt vom Netzzähler dieser Tarifgruppe.",
+                "fr": "Extra par kWh à partir d'un nombre de kWh. Compté par le compteur réseau de ce groupe tarifaire.",
+                "it": "Extra per kWh a partire da un numero di kWh. Contato dal contatore di rete di questo gruppo tariffario.",
+                "sv": "Extra per kWh från ett antal kWh. Räknas av nätmätaren i denna tariffgrupp.",
+                "no": "Ekstra per kWh fra et antall kWh. Telles av nettmåleren i denne tariffgruppen.",
+                "es": "Extra por kWh a partir de cierto número de kWh. Lo cuenta el contador de red de este grupo tarifario.",
+                "da": "Ekstra pr. kWh fra et antal kWh. Tælles af netmåleren i denne tarifgruppe.",
+                "pl": "Dodatek za kWh od określonej liczby kWh. Liczy licznik sieci w tej grupie taryfowej.",
+                "ru": "Доплата за кВт·ч начиная с некоторого объёма. Считает сетевой счётчик этой тарифной группы.",
+                "ar": "إضافة لكل كيلوواط ساعة ابتداءً من عدد معين. يحسبها عداد الشبكة في مجموعة التعرفة هذه.",
+                "ko": "일정 kWh부터 kWh당 추가 금액. 이 요금 그룹의 전력망 계량기가 계산합니다."
+              }
+            },
+            {
+              "id": "view_export_volumePeriod",
+              "type": "label",
+              "label": {
+                "en": "Counted per",
+                "nl": "Geteld per",
+                "de": "Gezählt pro",
+                "fr": "Compté par",
+                "it": "Conteggiato per",
+                "sv": "Räknas per",
+                "no": "Telles per",
+                "es": "Contado por",
+                "da": "Tælles pr.",
+                "pl": "Liczone na",
+                "ru": "Считается за",
+                "ar": "تُحسب لكل",
+                "ko": "집계 단위"
+              },
+              "value": "-",
+              "hint": {
+                "en": "The volume starts at 0 each period.",
+                "nl": "Het volume begint elke periode bij 0.",
+                "de": "Die Menge beginnt jede Periode bei 0.",
+                "fr": "Le volume repart de 0 à chaque période.",
+                "it": "Il volume riparte da 0 a ogni periodo.",
+                "sv": "Volymen börjar på 0 varje period.",
+                "no": "Volumet starter på 0 hver periode.",
+                "es": "El volumen empieza en 0 cada periodo.",
+                "da": "Mængden starter ved 0 hver periode.",
+                "pl": "Ilość zaczyna się od 0 w każdym okresie.",
+                "ru": "Объём начинается с 0 в каждом периоде.",
+                "ar": "تبدأ الكمية من 0 في كل فترة.",
+                "ko": "사용량은 기간마다 0부터 시작합니다."
               }
             },
             {

@@ -287,7 +287,9 @@
     "step_advanced": "Advanced",
     "show_advanced": "Advanced settings (price source, own formula, decimals)",
     "error_bonus_windows": "Invalid bonus times.",
-    "bonus_until": "until"
+    "bonus_until": "until",
+    "error_volume": "Invalid months or volume tiers.",
+    "tier_add": "+ Add step"
   },
   "battery_learned": {
     "learning": "Learning: charging __charge__/__needed__, discharging __discharge__/__needed__",

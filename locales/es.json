@@ -287,7 +287,9 @@
     "step_advanced": "Avanzado",
     "show_advanced": "Ajustes avanzados (fuente de precios, fórmula propia, decimales)",
     "error_bonus_windows": "Horario de bonificación no válido.",
-    "bonus_until": "hasta"
+    "bonus_until": "hasta",
+    "error_volume": "Meses o tramos de volumen no válidos.",
+    "tier_add": "+ Añadir tramo"
   },
   "battery_learned": {
     "learning": "Aprendiendo: carga __charge__/__needed__, descarga __discharge__/__needed__",

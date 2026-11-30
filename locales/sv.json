@@ -287,7 +287,9 @@
     "step_advanced": "Avancerat",
     "show_advanced": "Avancerade inställningar (priskälla, egen formel, decimaler)",
     "error_bonus_windows": "Ogiltiga bonustider.",
-    "bonus_until": "till"
+    "bonus_until": "till",
+    "error_volume": "Ogiltiga månader eller volymsteg.",
+    "tier_add": "+ Lägg till steg"
   },
   "battery_learned": {
     "learning": "Lär in: laddning __charge__/__needed__, urladdning __discharge__/__needed__",

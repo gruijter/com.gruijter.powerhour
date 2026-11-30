@@ -287,7 +287,9 @@
     "step_advanced": "Zaawansowane",
     "show_advanced": "Ustawienia zaawansowane (źródło cen, własna formuła, miejsca dziesiętne)",
     "error_bonus_windows": "Nieprawidłowe godziny premii.",
-    "bonus_until": "do"
+    "bonus_until": "do",
+    "error_volume": "Nieprawidłowe miesiące lub progi ilości.",
+    "tier_add": "+ Dodaj próg"
   },
   "battery_learned": {
     "learning": "Uczenie: ładowanie __charge__/__needed__, rozładowanie __discharge__/__needed__",

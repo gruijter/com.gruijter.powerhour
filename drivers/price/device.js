@@ -30,14 +30,16 @@ const PriceDrivers = require('../../lib/helpers/PriceDrivers');
 const FileStore = require('../../lib/helpers/FileStore');
 const PriceDeviceProfile = require('../../lib/helpers/PriceDeviceProfile');
 const PriceProfile = require('../../lib/strategies/PriceProfile');
-const SolarBonus = require('../../lib/helpers/SolarBonus');
+const PriceContext = require('../../lib/helpers/PriceContext');
 
 const FORMULA_KEYS = ['formula', 'export_formula'];
 const MARKET_KEYS = ['commodity', 'tariffType', 'biddingZone', 'priceInterval'];
 const PROFILE_KEYS = ['commodity', 'tariffType', 'biddingZone', 'currency', 'fetchExchangeRate'];
 const PRICE_KEYS = [
   'tax', 'vat', 'fixedMarkupInclVat', 'taxInclVat', 'fixedMarkupTODInclVat', 'fixedMarkupWeekendInclVat', 'formula',
-].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows']);
+  'fixedMarkupTODSeason', 'fixedMarkupTODMonths', 'volumeTiers', 'volumePeriod', 'volumeTiersInclVat',
+].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows',
+  'holidaysAsWeekend']);
 const POWER_TRIGGERS = ['price_cheapest_next', 'price_cheapest_between', 'price_block_next', 'price_block_between', 'price_vs_avg'];
 const GAS_TRIGGERS = ['price_vs_avg'];
 
@@ -50,6 +52,7 @@ class PriceDevice extends GenericDevice {
     await super.onInit();
     await this.updateGroupWarning().catch((err) => this.error(err));
     await PriceDeviceProfile.load(this).catch((err) => this.error(err));
+    this.updateHolidays().catch((err) => this.error(err));
     this.homey.setTimeout(() => {
       if (!this.isDestroyed) PriceDeviceProfile.learn(this).catch((err) => this.error(err));
     }, 60000 + Math.random() * 60000);
@@ -76,6 +79,7 @@ class PriceDevice extends GenericDevice {
     await super.onHourlyEvent();
     await this.updateGroupWarning().catch((err) => this.error(err));
     await PriceDeviceProfile.learn(this).catch((err) => this.error(err));
+    await this.updateHolidays().catch((err) => this.error(err));
   }
 
   createFlows() {
@@ -117,11 +121,22 @@ class PriceDevice extends GenericDevice {
   }
 
   markupPrices(marketPrices) {
-    return PriceFormula.applyPrices(marketPrices, this.settings, this.timeZone);
+    return PriceFormula.applyPrices(marketPrices, this.settings, this.timeZone, this.priceContext || {});
   }
 
-  bonusCapped() {
-    return SolarBonus.capReached(this.homey, this.settings);
+  async refreshPriceContext() {
+    const ctx = PriceContext.build(this);
+    const key = PriceContext.keyOf(ctx, this.getSettings());
+    this.priceContext = ctx;
+    if (key === this.priceContextKey) return;
+    this.priceContextKey = key;
+    if (this.rawCombinedPrices && this.rawCombinedPrices.length) {
+      await this.storePrices(this.rawCombinedPrices, this.rawMarketPrices, this.rawForecastPrices);
+    }
+  }
+
+  async updateHolidays() {
+    if (await PriceContext.updateHolidays(this)) this.priceContextKey = null;
   }
 
   monthAvgCaps() {

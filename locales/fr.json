@@ -287,7 +287,9 @@
     "step_advanced": "Avancé",
     "show_advanced": "Réglages avancés (source des prix, formule propre, décimales)",
     "error_bonus_windows": "Horaires de bonus invalides.",
-    "bonus_until": "à"
+    "bonus_until": "à",
+    "error_volume": "Mois ou paliers de volume invalides.",
+    "tier_add": "+ Ajouter un palier"
   },
   "battery_learned": {
     "learning": "Apprentissage : charge __charge__/__needed__, décharge __discharge__/__needed__",

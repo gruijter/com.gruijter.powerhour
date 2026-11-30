@@ -287,7 +287,9 @@
     "step_advanced": "Erweitert",
     "show_advanced": "Erweiterte Einstellungen (Preisquelle, eigene Formel, Dezimalstellen)",
     "error_bonus_windows": "Ungültige Bonuszeiten.",
-    "bonus_until": "bis"
+    "bonus_until": "bis",
+    "error_volume": "Ungültige Monate oder Mengenstufen.",
+    "tier_add": "+ Stufe hinzufügen"
   },
   "battery_learned": {
     "learning": "Lernen: Laden __charge__/__needed__, Entladen __discharge__/__needed__",

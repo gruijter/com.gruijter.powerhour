@@ -287,7 +287,9 @@
     "step_advanced": "고급",
     "show_advanced": "고급 설정(가격 출처, 사용자 수식, 소수 자릿수)",
     "error_bonus_windows": "잘못된 보너스 시간입니다.",
-    "bonus_until": "~"
+    "bonus_until": "~",
+    "error_volume": "잘못된 달 또는 사용량 구간입니다.",
+    "tier_add": "+ 구간 추가"
   },
   "battery_learned": {
     "learning": "학습 중: 충전 __charge__/__needed__, 방전 __discharge__/__needed__",
