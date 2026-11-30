@@ -11,8 +11,9 @@
 
 - Electricity, gas or water. Dynamic or fixed.
 - 15-minute or hourly prices, as your supplier bills.
-- Supplier markup, taxes, VAT, time-of-day and weekend markups.
-- Own export price, with an optional minimum.
+- Supplier markup, taxes, VAT, time-of-day and weekend markups, also per season and on public holidays.
+- Own export price, with an optional minimum or a solar bonus.
+- Price steps by volume, e.g. dearer above 5000 kWh a year.
 - Lowest and highest hours of the day, coloured in chart and widget.
 - 4-week average price.
 - AI price forecast until tomorrow's prices are out.
@@ -48,10 +49,14 @@
 - **Time-of-day markup:** `7:0.05;23:0` = +0.05 from 07:00, 0 from 23:00. Quarters too: `7:30:0.05`.
 - **Market price not below zero:** the import market price counts as 0 when negative.
 - **Weekend markup:** Saturday and Sunday, replaces time-of-day.
+- **Other times in some months:** e.g. a winter tariff from November to March. Outside those months the normal times apply.
+- **Public holidays as weekend:** national holidays get the weekend markup.
+- **Markup by volume:** extra per kWh from a number of kWh per day, month or year, e.g. `from 5000 kWh: +0.05`. Counted by the grid meter in the same tariff group.
+- **Solar export bonus:** extra on export from your panels, e.g. 30% of the market price between 9:00 and 17:00. Batteries never plan for it.
 - **Minimum export price:** the higher of a fixed amount and a % of the supply or import price.
 
-**Own formula (advanced):** names `market`, `tod`, `weekend`, `markup`, `tax`, `vat`, `percent`, `abspercent`; export also `import`, `supply`. Functions `min()`, `max()`, `abs()`.
-Example: `max(market - 0.02, import * 0.5)`.
+**Own formula (advanced):** names `market`, `tod`, `weekend`, `tier`, `markup`, `tax`, `vat`, `percent`, `abspercent`; export also `import`, `supply`. Functions `min()`, `max()`, `abs()`, `if()`, and `<` `>` `==`.
+Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(market < 0, 0, 0.08)`.
 
 ---
 
@@ -91,7 +96,7 @@ Example: `max(market - 0.02, import * 0.5)`.
 - The price is P% above / below the average of …
 
 **Actions**
-- Find the cheapest / most expensive block in the next H hours, before a time (tokens: start, end, minutes until, average, price limit). A block that has already begun starts now and ends after the full duration.
+- Find the cheapest / most expensive block in the next H hours, before a time (tokens: start, end, minutes until, average, price limit). A block that has already begun starts now and ends at its own end time.
 - Provide import / export prices JSON
 - Set a price component
 - Set time-of-day markup or own formula
