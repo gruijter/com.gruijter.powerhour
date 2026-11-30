@@ -289,7 +289,19 @@
     "error_bonus_windows": "Orari del bonus non validi.",
     "bonus_until": "a",
     "error_volume": "Mesi o fasce di volume non validi.",
-    "tier_add": "+ Aggiungi fascia"
+    "tier_add": "+ Aggiungi fascia",
+    "q_title": "Seleziona ciò che vale",
+    "q_pct": "Ricarico in percentuale",
+    "q_tax": "Tassa sull'esportazione",
+    "q_tod": "Il prezzo dipende dall'ora",
+    "q_weekend": "Prezzo diverso nel fine settimana",
+    "q_volume": "Il prezzo dipende dai kWh",
+    "export_mode": "Cosa ricevi per l'esportazione?",
+    "export_market": "Prezzo di mercato",
+    "export_fixed": "Importo fisso per kWh",
+    "export_none": "Niente",
+    "now": "Ora: __price__",
+    "now_solar": "solare __price__"
   },
   "battery_learned": {
     "learning": "Apprendimento: carica __charge__/__needed__, scarica __discharge__/__needed__",

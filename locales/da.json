@@ -289,7 +289,19 @@
     "error_bonus_windows": "Ugyldige bonustider.",
     "bonus_until": "til",
     "error_volume": "Ugyldige måneder eller mængdetrin.",
-    "tier_add": "+ Tilføj trin"
+    "tier_add": "+ Tilføj trin",
+    "q_title": "Sæt kryds ved det, der gælder",
+    "q_pct": "Tillæg i procent",
+    "q_tax": "Skat på eksport",
+    "q_tod": "Prisen afhænger af tidspunktet",
+    "q_weekend": "Anden pris i weekenden",
+    "q_volume": "Prisen afhænger af antal kWh",
+    "export_mode": "Hvad får du for eksport?",
+    "export_market": "Markedspris",
+    "export_fixed": "Fast beløb pr. kWh",
+    "export_none": "Intet",
+    "now": "Nu: __price__",
+    "now_solar": "sol __price__"
   },
   "battery_learned": {
     "learning": "Lærer: opladning __charge__/__needed__, afladning __discharge__/__needed__",

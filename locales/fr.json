@@ -289,7 +289,19 @@
     "error_bonus_windows": "Horaires de bonus invalides.",
     "bonus_until": "à",
     "error_volume": "Mois ou paliers de volume invalides.",
-    "tier_add": "+ Ajouter un palier"
+    "tier_add": "+ Ajouter un palier",
+    "q_title": "Cochez ce qui s'applique",
+    "q_pct": "Majoration en pourcentage",
+    "q_tax": "Taxe sur l'export",
+    "q_tod": "Le prix dépend de l'heure",
+    "q_weekend": "Autre prix le week-end",
+    "q_volume": "Le prix dépend du nombre de kWh",
+    "export_mode": "Que recevez-vous pour l'export ?",
+    "export_market": "Prix de marché",
+    "export_fixed": "Montant fixe par kWh",
+    "export_none": "Rien",
+    "now": "Maintenant : __price__",
+    "now_solar": "solaire __price__"
   },
   "battery_learned": {
     "learning": "Apprentissage : charge __charge__/__needed__, décharge __discharge__/__needed__",

@@ -289,7 +289,19 @@
     "error_bonus_windows": "Horario de bonificación no válido.",
     "bonus_until": "hasta",
     "error_volume": "Meses o tramos de volumen no válidos.",
-    "tier_add": "+ Añadir tramo"
+    "tier_add": "+ Añadir tramo",
+    "q_title": "Marca lo que se aplica",
+    "q_pct": "Recargo en porcentaje",
+    "q_tax": "Impuesto sobre la exportación",
+    "q_tod": "El precio depende de la hora",
+    "q_weekend": "Otro precio el fin de semana",
+    "q_volume": "El precio depende de los kWh",
+    "export_mode": "¿Qué recibes por la exportación?",
+    "export_market": "Precio de mercado",
+    "export_fixed": "Importe fijo por kWh",
+    "export_none": "Nada",
+    "now": "Ahora: __price__",
+    "now_solar": "solar __price__"
   },
   "battery_learned": {
     "learning": "Aprendiendo: carga __charge__/__needed__, descarga __discharge__/__needed__",

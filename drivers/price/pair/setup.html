@@ -27,6 +27,7 @@
 		<p class="homey-subtitle" data-i18n="price_setup.hint_import"></p>
 		<p class="homey-subtitle" data-i18n="price_setup.contract_hint"></p>
 		<div id="import"></div>
+		<p class="homey-subtitle" id="importNow"></p>
 	</fieldset>
 
 	<fieldset class="homey-form-fieldset" data-step="export">
@@ -34,6 +35,7 @@
 		<p class="homey-subtitle" data-i18n="price_setup.hint_export"></p>
 		<button class="homey-button-transparent" id="copyImport" data-i18n="price_setup.copy_import"></button>
 		<div id="export"></div>
+		<p class="homey-subtitle" id="exportNow"></p>
 	</fieldset>
 
 	<fieldset class="homey-form-fieldset" data-step="floor">
@@ -78,6 +80,9 @@
 	form > [data-step] > legend { display: none; }
 	/* Fields of other pages of a step (pagination below). No Homey class hides with priority over its display. */
 	.setup-page-off { display: none !important; }
+	/* Parts behind an unticked question or another export choice. */
+	.q-off { display: none !important; }
+	.q-sub { padding-left: var(--homey-su-4); }
 </style>
 
 <script>
@@ -105,8 +110,9 @@
 	const isWater = () => commodity() === 'water';
 	const perM3 = () => commodity() !== 'power';
 	const isFixed = () => isWater() || radio('tariffType') === 'fixed';
-	const hasFloor = () => !!(input('export_floor') && input('export_floor').checked);
-	const hasBonus = () => !isFixed() && !!(input('export_bonus') && input('export_bonus').checked);
+	const exportMode = () => (input('exportMode') ? input('exportMode').value : 'market');
+	const hasFloor = () => exportMode() === 'market' && !!(input('export_floor') && input('export_floor').checked);
+	const hasBonus = () => !isFixed() && exportMode() !== 'none' && !!(input('export_bonus') && input('export_bonus').checked);
 	const hasAdvanced = () => !!(input('show_advanced') && input('show_advanced').checked);
 	const groupOf = (id) => input(id) && input(id).closest('.homey-form-group, .homey-form-checkbox-set');
 	const showField = (id, visible) => {
@@ -232,7 +238,7 @@
 		['', 'export_'].forEach((prefix) => {
 			AMOUNTS.forEach((id) => {
 				let base = data.defs[`${prefix}${id}`].label;
-				if (fixed && id === 'fixedMarkup') base = Homey.__(prefix ? 'price_setup.feed_in_price' : 'price_setup.fixed_price');
+				if ((fixed || (prefix && exportMode() === 'fixed')) && id === 'fixedMarkup') base = Homey.__(prefix ? 'price_setup.feed_in_price' : 'price_setup.fixed_price');
 				groupOf(`${prefix}${id}`).querySelector('.homey-form-label').textContent = `${base} ${perUnit}`;
 			});
 			setText(`hint_${prefix}fixedMarkup`, '');
@@ -309,6 +315,23 @@
 			if (data.defs[id].type !== 'checkbox') values[id] = inp.value;
 			else values[id] = inp.tagName === 'SELECT' ? inp.value === 'true' : inp.checked;
 		});
+		const reset = (id) => {
+			if (data.defs[id]) values[id] = defaultOf(id);
+		};
+		['', 'export_'].forEach((prefix) => questionsOf(prefix).forEach((q) => {
+			if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
+		}));
+		const weekend = QUESTIONS.find((q) => q.key === 'weekend');
+		if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
+		const mode = exportMode();
+		if (mode !== 'market') {
+			reset('export_floor');
+			if (!isFixed()) {
+				values.export_variableMarkup = -100;
+				reset('export_variableMarkupAbsPrice');
+			}
+		}
+		if (mode === 'none') ['export_fixedMarkup', 'export_bonus', 'export_show_chart_line'].forEach(reset);
 		return values;
 	};
 
@@ -504,6 +527,119 @@
 		showField(`${prefix}volumePeriod`, !!tiers && !!tiers.value && !(perM3() && !prefix));
 	});
 
+	// Optional parts behind a question: only ticked ones show; unticked ones store their defaults.
+	const QUESTIONS = [
+		{ key: 'pct', ids: ['variableMarkup'] },
+		{ key: 'tax', ids: ['tax'], exportOnly: true },
+		{ key: 'tod', ids: ['fixedMarkupTOD', 'seasonOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason'] },
+		{ key: 'weekend', ids: ['fixedMarkupWeekend', 'holidaysAsWeekend'] },
+		{ key: 'volume', ids: ['volumeTiers', 'volumePeriod'] },
+	];
+	const questionsOf = (prefix) => QUESTIONS.filter((q) => prefix || !q.exportOnly);
+	const qIds = (q, prefix) => q.ids.filter((id) => !(prefix && id === 'holidaysAsWeekend'))
+		.map((id) => (id === 'holidaysAsWeekend' ? id : `${prefix}${id}`));
+	const qShown = (q, prefix) => {
+		if (prefix && exportMode() === 'none') return false;
+		if (q.key === 'pct') return !prefix || exportMode() === 'market' || isFixed();
+		if (q.key === 'volume') return !perM3();
+		return true;
+	};
+	const qOn = (q, prefix) => qShown(q, prefix) && !!input(`${prefix}q_${q.key}`) && input(`${prefix}q_${q.key}`).checked;
+	const defaultOf = (id) => (data.defs[id] && data.defs[id].value !== undefined ? data.defs[id].value : '');
+	const isSet = (id) => {
+		const v = data.values[id];
+		if (['seasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
+		if (v === undefined || v === null || v === false || String(v).trim() === '') return false;
+		if (id === 'export_variableMarkup' && Number(v) === -100) return false;
+		const def = defaultOf(id);
+		return typeof def === 'number' ? Number(v) !== def : String(v) !== String(def);
+	};
+	const arrangeQuestions = () => ['', 'export_'].forEach((prefix) => {
+		const boxId = prefix ? 'export' : 'import';
+		const box = document.getElementById(boxId);
+		const anchor = groupOf(prefix ? 'export_floor' : 'marketFloor');
+		box.insertBefore(el('p', { className: 'homey-form-label', id: `${prefix}qTitle`, textContent: Homey.__('price_setup.q_title') }), anchor);
+		questionsOf(prefix).forEach((q) => {
+			const id = `${prefix}q_${q.key}`;
+			data.defs[id] = { type: 'checkbox', label: Homey.__(`price_setup.q_${q.key}`) };
+			data.values[id] = qIds(q, prefix).some(isSet);
+			field(boxId, id);
+			delete data.defs[id];
+			box.insertBefore(box.lastElementChild, anchor);
+			qIds(q, prefix).forEach((sub) => {
+				const group = groupOf(sub);
+				if (!group) return;
+				group.classList.add('q-sub');
+				box.insertBefore(group, anchor);
+			});
+			input(id).addEventListener('change', showQuestions);
+		});
+	});
+
+	// What export pays: the market price, a fixed amount (market times 0) or nothing.
+	let exportModeTouched = false;
+	const startExportMode = () => {
+		const vm = Number(data.values.export_variableMarkup);
+		const any = ['export_fixedMarkup', 'export_tax', 'export_fixedMarkupTOD', 'export_fixedMarkupWeekend', 'export_volumeTiers'].some(isSet)
+			|| !!data.values.export_floor || !!data.values.export_bonus;
+		if (data.repairing && !any && (vm === -100 || data.values.tariffType === 'fixed')) return 'none';
+		return vm === -100 ? 'fixed' : 'market';
+	};
+	const fillExportModes = () => {
+		const select = input('exportMode');
+		const ids = isFixed() ? ['fixed', 'none'] : ['market', 'fixed', 'none'];
+		const current = exportModeTouched ? select.value : data.exportMode;
+		select.innerHTML = '';
+		ids.forEach((id) => select.appendChild(el('option', { value: id, textContent: Homey.__(`price_setup.export_${id}`) })));
+		select.value = ids.includes(current) ? current : ids[0];
+	};
+	const showQuestions = () => {
+		['', 'export_'].forEach((prefix) => questionsOf(prefix).forEach((q) => {
+			groupOf(`${prefix}q_${q.key}`).classList.toggle('q-off', !qShown(q, prefix));
+			qIds(q, prefix).forEach((id) => {
+				const group = groupOf(id);
+				if (group) group.classList.toggle('q-off', !qOn(q, prefix));
+			});
+		}));
+		const mode = exportMode();
+		['export_vat', 'export_fixedMarkup', 'export_bonus', 'export_show_chart_line'].forEach((id) => {
+			const group = groupOf(id);
+			if (group) group.classList.toggle('q-off', mode === 'none');
+		});
+		document.getElementById('export_qTitle').classList.toggle('q-off', mode === 'none');
+		groupOf('export_floor').classList.toggle('q-off', mode !== 'market');
+		document.getElementById('copyImport').classList.toggle('q-off', mode !== 'market');
+	};
+
+	// The price now under the import and export step, after each change.
+	let nowTimer = null;
+	const showNow = () => {
+		clearTimeout(nowTimer);
+		const name = steps()[step];
+		['import', 'export'].forEach((id) => {
+			if (id !== name) document.getElementById(`${id}Now`).textContent = '';
+		});
+		if (name !== 'import' && name !== 'export') return;
+		nowTimer = setTimeout(async () => {
+			const box = document.getElementById(`${name}Now`);
+			try {
+				const p = await Homey.emit('setup_preview', collect());
+				const value = name === 'import' ? p.import : p.export;
+				if (value === null || value === undefined || steps()[step] !== name) return;
+				const unit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
+				let text = Homey.__('price_setup.now').replace('__price__', `${money(value, p.currency)} ${unit}`);
+				if (name === 'export' && hasBonus() && p.solar !== null && p.solar !== undefined) {
+					text += ` · ${Homey.__('price_setup.now_solar').replace('__price__', money(p.solar, p.currency))}`;
+				}
+				const before = box.textContent;
+				box.textContent = text;
+				if (!before) paginate();
+			} catch (error) {
+				box.textContent = '';
+			}
+		}, 400);
+	};
+
 	// Bonus times per month as rows 'month: from until'; the text setting ('9-17;8-18;…', 12 months) stays
 	// the stored value, in the hidden input. Empty = all day in every month.
 	const windowsEditor = (id) => {
@@ -644,7 +780,7 @@
 	const stepEl = () => document.querySelector(`[data-step="${steps()[step]}"]`);
 	const blocks = () => [...stepEl().children].filter((c) => c.tagName !== 'LEGEND')
 		.flatMap((c) => (CONTAINERS.includes(c.id) ? [...c.children] : [c]))
-		.filter((b) => b.style.display !== 'none');
+		.filter((b) => b.style.display !== 'none' && !b.classList.contains('q-off'));
 	const showOnly = (list) => blocks().forEach((b) => b.classList.toggle('setup-page-off', !list.includes(b)));
 	// The view's own height can follow its content (then everything 'fits'): the screen height minus
 	// Homey's title bar and the phone's status bars is the limit too.
@@ -694,8 +830,11 @@
 		document.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });
 		if (list[step] === 'takeover') fillTakeover();
 		if (list[step] === 'market') fillZones();
+		fillExportModes();
 		applyTariffType();
+		showQuestions();
 		showAdvancedFields();
+		showNow();
 		if (step === list.length - 1) {
 			fillGroups();
 			showPreview().then(paginate);
@@ -771,6 +910,17 @@
 		field('export', 'export_floor');
 		field('export', 'export_bonus');
 		field('export', 'export_show_chart_line');
+		data.exportMode = startExportMode();
+		data.defs.exportMode = { type: 'dropdown', label: Homey.__('price_setup.export_mode'), options: [] };
+		field('export', 'exportMode', { noHint: true });
+		delete data.defs.exportMode;
+		const exportBox = document.getElementById('export');
+		exportBox.insertBefore(exportBox.lastElementChild, exportBox.firstElementChild);
+		exportBox.insertBefore(document.getElementById('copyImport'), exportBox.children[1]);
+		input('exportMode').addEventListener('change', () => {
+			exportModeTouched = true;
+			show();
+		});
 		(data.advanced || []).forEach((id) => field('advanced', id));
 		document.getElementById('floorTitle').textContent = data.defs.export_floor.label;
 		['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
@@ -781,6 +931,7 @@
 		todEditor('export_fixedMarkupTOD');
 		todEditor('fixedMarkupTODSeason');
 		todEditor('export_fixedMarkupTODSeason');
+		arrangeQuestions();
 		if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
 		field('finish', 'tariff_update_group', { label: Homey.__('price_setup.group_label'), options: [], noHint: true });
 		input('tariff_update_group').addEventListener('change', showGroupFlows);
@@ -800,6 +951,11 @@
 					to.dispatchEvent(new Event('change'));
 				}
 			});
+			['pct', 'tod', 'weekend'].forEach((key) => {
+				input(`export_q_${key}`).checked = input(`q_${key}`).checked;
+			});
+			input('export_q_tax').checked = Number(input('tax').value) !== 0;
+			showQuestions();
 		});
 	};
 
@@ -811,7 +967,10 @@
 		}
 		toStep(step - 1);
 	});
-	document.querySelector('form').addEventListener('change', () => setTimeout(paginate));
+	document.querySelector('form').addEventListener('change', () => {
+		setTimeout(paginate);
+		showNow();
+	});
 	// A font that loads later makes the text longer.
 	if (document.fonts) document.fonts.addEventListener('loadingdone', paginate);
 

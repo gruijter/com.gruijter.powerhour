@@ -289,7 +289,19 @@
     "error_bonus_windows": "Nieprawidłowe godziny premii.",
     "bonus_until": "do",
     "error_volume": "Nieprawidłowe miesiące lub progi ilości.",
-    "tier_add": "+ Dodaj próg"
+    "tier_add": "+ Dodaj próg",
+    "q_title": "Zaznacz, co dotyczy",
+    "q_pct": "Narzut procentowy",
+    "q_tax": "Podatek od eksportu",
+    "q_tod": "Cena zależy od pory dnia",
+    "q_weekend": "Inna cena w weekend",
+    "q_volume": "Cena zależy od liczby kWh",
+    "export_mode": "Co dostajesz za eksport?",
+    "export_market": "Cena rynkowa",
+    "export_fixed": "Stała kwota za kWh",
+    "export_none": "Nic",
+    "now": "Teraz: __price__",
+    "now_solar": "PV __price__"
   },
   "battery_learned": {
     "learning": "Uczenie: ładowanie __charge__/__needed__, rozładowanie __discharge__/__needed__",

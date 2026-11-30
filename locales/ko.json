@@ -289,7 +289,19 @@
     "error_bonus_windows": "잘못된 보너스 시간입니다.",
     "bonus_until": "~",
     "error_volume": "잘못된 달 또는 사용량 구간입니다.",
-    "tier_add": "+ 구간 추가"
+    "tier_add": "+ 구간 추가",
+    "q_title": "해당 항목 선택",
+    "q_pct": "백분율 할증",
+    "q_tax": "송전 세금",
+    "q_tod": "시간대별 가격",
+    "q_weekend": "주말 가격 다름",
+    "q_volume": "kWh 사용량별 가격",
+    "export_mode": "송전 시 받는 금액",
+    "export_market": "시장 가격",
+    "export_fixed": "kWh당 고정 금액",
+    "export_none": "없음",
+    "now": "현재: __price__",
+    "now_solar": "태양광 __price__"
   },
   "battery_learned": {
     "learning": "학습 중: 충전 __charge__/__needed__, 방전 __discharge__/__needed__",

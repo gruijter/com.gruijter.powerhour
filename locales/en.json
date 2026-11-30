@@ -289,7 +289,19 @@
     "error_bonus_windows": "Invalid bonus times.",
     "bonus_until": "until",
     "error_volume": "Invalid months or volume tiers.",
-    "tier_add": "+ Add step"
+    "tier_add": "+ Add step",
+    "q_title": "Tick what applies",
+    "q_pct": "Markup as a percentage",
+    "q_tax": "Tax on export",
+    "q_tod": "Price depends on the time of day",
+    "q_weekend": "Other price at weekends",
+    "q_volume": "Price depends on the number of kWh",
+    "export_mode": "What do you get for export?",
+    "export_market": "Market price",
+    "export_fixed": "Fixed amount per kWh",
+    "export_none": "Nothing",
+    "now": "Now: __price__",
+    "now_solar": "solar __price__"
   },
   "battery_learned": {
     "learning": "Learning: charging __charge__/__needed__, discharging __discharge__/__needed__",

@@ -289,7 +289,19 @@
     "error_bonus_windows": "Ongeldige bonustijden.",
     "bonus_until": "tot",
     "error_volume": "Ongeldige maanden of volumeschijven.",
-    "tier_add": "+ Schijf toevoegen"
+    "tier_add": "+ Schijf toevoegen",
+    "q_title": "Vink aan wat geldt",
+    "q_pct": "Opslag als percentage",
+    "q_tax": "Belasting op export",
+    "q_tod": "Prijs hangt af van de tijd",
+    "q_weekend": "Andere prijs in het weekend",
+    "q_volume": "Prijs hangt af van het aantal kWh",
+    "export_mode": "Wat krijg je voor export?",
+    "export_market": "Marktprijs",
+    "export_fixed": "Vast bedrag per kWh",
+    "export_none": "Niets",
+    "now": "Nu: __price__",
+    "now_solar": "zon __price__"
   },
   "battery_learned": {
     "learning": "Leren: laden __charge__/__needed__, ontladen __discharge__/__needed__",
