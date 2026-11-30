@@ -301,7 +301,9 @@
     "export_fixed": "kWh당 고정 금액",
     "export_none": "없음",
     "now": "현재: __price__",
-    "now_solar": "태양광 __price__"
+    "now_solar": "태양광 __price__",
+    "bonus_every_month": "매월",
+    "bonus_per_month": "월별"
   },
   "battery_learned": {
     "learning": "학습 중: 충전 __charge__/__needed__, 방전 __discharge__/__needed__",

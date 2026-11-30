@@ -301,7 +301,9 @@
     "export_fixed": "Montant fixe par kWh",
     "export_none": "Rien",
     "now": "Maintenant : __price__",
-    "now_solar": "solaire __price__"
+    "now_solar": "solaire __price__",
+    "bonus_every_month": "Chaque mois",
+    "bonus_per_month": "Par mois"
   },
   "battery_learned": {
     "learning": "Apprentissage : charge __charge__/__needed__, décharge __discharge__/__needed__",

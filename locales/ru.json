@@ -301,7 +301,9 @@
     "export_fixed": "Фиксированная сумма за кВт·ч",
     "export_none": "Ничего",
     "now": "Сейчас: __price__",
-    "now_solar": "солнце __price__"
+    "now_solar": "солнце __price__",
+    "bonus_every_month": "Каждый месяц",
+    "bonus_per_month": "По месяцам"
   },
   "battery_learned": {
     "learning": "Обучение: заряд __charge__/__needed__, разряд __discharge__/__needed__",

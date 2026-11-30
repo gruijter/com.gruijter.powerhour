@@ -301,7 +301,9 @@
     "export_fixed": "مبلغ ثابت لكل كيلوواط ساعة",
     "export_none": "لا شيء",
     "now": "الآن: __price__",
-    "now_solar": "الشمسي __price__"
+    "now_solar": "الشمسي __price__",
+    "bonus_every_month": "كل شهر",
+    "bonus_per_month": "لكل شهر"
   },
   "battery_learned": {
     "learning": "جارٍ التعلم: الشحن __charge__/__needed__، التفريغ __discharge__/__needed__",

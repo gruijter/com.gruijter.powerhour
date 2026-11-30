@@ -301,7 +301,9 @@
     "export_fixed": "Vast bedrag per kWh",
     "export_none": "Niets",
     "now": "Nu: __price__",
-    "now_solar": "zon __price__"
+    "now_solar": "zon __price__",
+    "bonus_every_month": "Elke maand",
+    "bonus_per_month": "Per maand"
   },
   "battery_learned": {
     "learning": "Leren: laden __charge__/__needed__, ontladen __discharge__/__needed__",

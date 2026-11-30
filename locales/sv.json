@@ -301,7 +301,9 @@
     "export_fixed": "Fast belopp per kWh",
     "export_none": "Inget",
     "now": "Nu: __price__",
-    "now_solar": "sol __price__"
+    "now_solar": "sol __price__",
+    "bonus_every_month": "Varje månad",
+    "bonus_per_month": "Per månad"
   },
   "battery_learned": {
     "learning": "Lär in: laddning __charge__/__needed__, urladdning __discharge__/__needed__",

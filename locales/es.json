@@ -301,7 +301,9 @@
     "export_fixed": "Importe fijo por kWh",
     "export_none": "Nada",
     "now": "Ahora: __price__",
-    "now_solar": "solar __price__"
+    "now_solar": "solar __price__",
+    "bonus_every_month": "Cada mes",
+    "bonus_per_month": "Por mes"
   },
   "battery_learned": {
     "learning": "Aprendiendo: carga __charge__/__needed__, descarga __discharge__/__needed__",

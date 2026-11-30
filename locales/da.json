@@ -301,7 +301,9 @@
     "export_fixed": "Fast beløb pr. kWh",
     "export_none": "Intet",
     "now": "Nu: __price__",
-    "now_solar": "sol __price__"
+    "now_solar": "sol __price__",
+    "bonus_every_month": "Hver måned",
+    "bonus_per_month": "Pr. måned"
   },
   "battery_learned": {
     "learning": "Lærer: opladning __charge__/__needed__, afladning __discharge__/__needed__",

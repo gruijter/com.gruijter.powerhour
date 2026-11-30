@@ -122,9 +122,17 @@
 	// Old dap devices of the chosen energy and tariff type, to take over.
 	const matchingDaps = () => (data.daps || []).filter((d) => d.commodity === commodity()
 		&& d.tariffType === (isFixed() ? 'fixed' : 'dynamic'));
-	const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'market', 'import',
+	// Finish only with a choice of tariff group or a flow that sets its price.
+	const skipFinish = () => {
+		const groups = data.groups[commodity()] || [];
+		const select = input('tariff_update_group');
+		const current = Number((select && select.value) || data.values.tariff_update_group || 1);
+		const flows = ((data.tariffFlows || {})[commodity()] || {})[String(current)] || [];
+		return groups.length <= 1 && (!groups.length || groups[0].group === current) && !flows.length;
+	};
+	const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'import',
 		...(perM3() ? [] : ['export', ...(hasFloor() ? ['floor'] : []), ...(hasBonus() ? ['bonus'] : [])]),
-		...(hasAdvanced() ? ['advanced'] : []), 'finish'];
+		...(hasAdvanced() ? ['advanced'] : []), ...(skipFinish() ? [] : ['finish'])];
 
 	const fillTakeover = () => {
 		const select = input('importFrom');
@@ -140,6 +148,8 @@
 		data.values.gasZone = isGas() ? v.biddingZone : data.values.gasZone;
 		data.values.tariff_update_group = v.tariff_update_group;
 		groupsFilled = true;
+		input('tariff_update_group').innerHTML = '';
+		fillZones();
 		// Zone and group are in data.values: their lists are filled when their step shows.
 		Object.keys(v).filter((id) => !['biddingZone', 'tariff_update_group'].includes(id)).forEach((id) => {
 			const inp = input(id);
@@ -289,6 +299,7 @@
 		showField('variableMarkupAbsPrice', market);
 		showField('export_variableMarkupAbsPrice', market && !perM3());
 		showField('export_formula', !perM3());
+		showField('export_show_chart_line', !perM3());
 	};
 	const currencyChosen = () => {
 		const value = input('currencyChoice').value;
@@ -602,7 +613,7 @@
 			});
 		}));
 		const mode = exportMode();
-		['export_vat', 'export_fixedMarkup', 'export_bonus', 'export_show_chart_line'].forEach((id) => {
+		['export_vat', 'export_fixedMarkup', 'export_bonus'].forEach((id) => {
 			const group = groupOf(id);
 			if (group) group.classList.toggle('q-off', mode === 'none');
 		});
@@ -669,11 +680,19 @@
 		const quarters = () => input('priceInterval').value === '15';
 		const box = document.getElementById('bonus');
 		let lines = [];
+		// The same times every month on one row, until 'Per month' shows all twelve.
+		let perMonth = false;
+		const perMonthButton = el('button', {
+			className: 'homey-button-transparent', type: 'button', textContent: Homey.__('price_setup.bonus_per_month'), style: 'width:auto;min-width:0',
+		});
 		const render = (rows) => {
 			lines.forEach((line) => line.remove());
-			lines = rows.map((r, i) => {
+			const shown = perMonth ? rows : [rows[0]];
+			lines = shown.map((r, i) => {
 				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
-				line.appendChild(el('span', { className: 'homey-form-label', textContent: months[i], style: 'flex:1 1 auto;min-width:0' }));
+				line.appendChild(el('span', {
+					className: 'homey-form-label', textContent: perMonth ? months[i] : Homey.__('price_setup.bonus_every_month'), style: 'flex:1 1 auto;min-width:0',
+				}));
 				const select = (k) => {
 					const sel = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
 					const step = quarters() ? 15 : 60;
@@ -684,8 +703,10 @@
 						value: String(m), textContent: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, selected: m === r[k],
 					})));
 					sel.addEventListener('change', () => {
-						rows[i][k] = Number(sel.value);
-						if (rows[i][1] < rows[i][0]) rows[i][1 - k] = rows[i][k];
+						(perMonth ? [rows[i]] : rows).forEach((row) => {
+							row[k] = Number(sel.value);
+							if (row[1] < row[0]) row[1 - k] = row[k];
+						});
 						write(rows);
 						render(rows);
 					});
@@ -697,8 +718,18 @@
 				box.appendChild(line);
 				return line;
 			});
+			if (!perMonth) {
+				box.appendChild(perMonthButton);
+				lines.push(perMonthButton);
+			}
 		};
 		let rows = parse();
+		perMonth = rows.some((r) => r[0] !== rows[0][0] || r[1] !== rows[0][1]);
+		perMonthButton.addEventListener('click', () => {
+			perMonth = true;
+			render(rows);
+			paginate();
+		});
 		render(rows);
 		input('priceInterval').addEventListener('change', () => render(rows));
 	};
@@ -829,16 +860,14 @@
 		step = Math.max(0, Math.min(step, list.length - 1));
 		document.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });
 		if (list[step] === 'takeover') fillTakeover();
-		if (list[step] === 'market') fillZones();
+		if (list[step] === 'energy') fillZones();
+		fillGroups();
 		fillExportModes();
 		applyTariffType();
 		showQuestions();
 		showAdvancedFields();
 		showNow();
-		if (step === list.length - 1) {
-			fillGroups();
-			showPreview().then(paginate);
-		}
+		if (list[step] === 'finish') showPreview().then(paginate);
 		paginate();
 	};
 	// A new step starts at its first page, back at its last.
@@ -873,13 +902,15 @@
 		};
 		document.querySelectorAll('input[name="commodity"]').forEach((r) => r.addEventListener('change', showTariffType));
 		showTariffType();
-		const changed = (data.advanced || []).some((id) => data.defs[id] && data.values[id] !== undefined
+		const changed = [...(data.advanced || []), 'export_show_chart_line'].some((id) => data.defs[id] && data.values[id] !== undefined
 			&& String(data.values[id] ?? '') !== String(data.defs[id].value ?? ''));
 		data.defs.show_advanced = { type: 'checkbox', label: Homey.__('price_setup.show_advanced') };
 		data.values.show_advanced = changed;
 		field('advancedToggle', 'show_advanced');
 		input('show_advanced').addEventListener('change', show);
 		delete data.defs.show_advanced;
+		document.querySelector('[data-step="energy"]').insertBefore(document.getElementById('market'), document.getElementById('advancedToggle'));
+		document.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', show));
 		field('market', 'biddingZone', { options: [], noHint: true });
 		field('market', 'priceInterval', { noHint: true });
 		field('market', 'currencyChoice', {
@@ -907,9 +938,9 @@
 			tierEditor(prefix);
 		});
 		field('import', 'marketFloor');
-		field('export', 'export_floor');
-		field('export', 'export_bonus');
-		field('export', 'export_show_chart_line');
+		field('export', 'export_floor', { noHint: true });
+		field('export', 'export_bonus', { noHint: true });
+		field('advanced', 'export_show_chart_line');
 		data.exportMode = startExportMode();
 		data.defs.exportMode = { type: 'dropdown', label: Homey.__('price_setup.export_mode'), options: [] };
 		field('export', 'exportMode', { noHint: true });
@@ -923,8 +954,10 @@
 		});
 		(data.advanced || []).forEach((id) => field('advanced', id));
 		document.getElementById('floorTitle').textContent = data.defs.export_floor.label;
+		document.getElementById('floor').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_floor.hint }));
 		['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
 		document.getElementById('bonusTitle').textContent = data.defs.export_bonus.label;
+		document.getElementById('bonus').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_bonus.hint }));
 		['export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
 		windowsEditor('export_bonusWindows');
 		todEditor('fixedMarkupTOD');
