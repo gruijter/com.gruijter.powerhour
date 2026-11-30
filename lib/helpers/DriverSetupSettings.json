@@ -2852,19 +2852,19 @@
         "ko": "태양광 송전 보너스"
       },
       "info": {
-        "en": "Extra on export from your solar panels. Batteries do not plan for it.",
-        "nl": "Extra op export van je zonnepanelen. Batterijen plannen er niet op.",
-        "de": "Extra auf den Export deiner Solarmodule. Batterien planen nicht damit.",
-        "fr": "Extra sur l'export de vos panneaux solaires. Les batteries n'en tiennent pas compte.",
-        "it": "Extra sull'esportazione dai pannelli solari. Le batterie non lo pianificano.",
-        "sv": "Extra på export från dina solpaneler. Batterier planerar inte för det.",
-        "no": "Ekstra på eksport fra solcellene dine. Batterier planlegger ikke for det.",
-        "es": "Extra por la exportación de tus paneles solares. Las baterías no lo planifican.",
-        "da": "Ekstra på eksport fra dine solpaneler. Batterier planlægger ikke efter det.",
-        "pl": "Dodatek do eksportu z paneli słonecznych. Baterie go nie planują.",
-        "ru": "Надбавка за экспорт с солнечных панелей. Батареи её не планируют.",
-        "ar": "إضافة على التصدير من ألواحك الشمسية. البطاريات لا تخطط لها.",
-        "ko": "태양광 패널 송전에 대한 추가 금액. 배터리는 이를 계획하지 않습니다."
+        "en": "Extra on export from your solar panels, not on export from a battery.",
+        "nl": "Extra op export van je zonnepanelen, niet op export uit een batterij.",
+        "de": "Extra auf Export deiner Solarmodule, nicht auf Export aus einer Batterie.",
+        "fr": "Supplément sur l'export de vos panneaux solaires, pas sur l'export d'une batterie.",
+        "it": "Extra sull'esportazione dei pannelli solari, non sull'esportazione da una batteria.",
+        "sv": "Extra på export från dina solpaneler, inte på export från ett batteri.",
+        "no": "Ekstra på eksport fra solcellepanelene, ikke på eksport fra et batteri.",
+        "da": "Ekstra på eksport fra dine solpaneler, ikke på eksport fra et batteri.",
+        "es": "Extra en la exportación de tus paneles solares, no en la exportación de una batería.",
+        "pl": "Dodatek do eksportu z paneli słonecznych, nie do eksportu z baterii.",
+        "ru": "Надбавка к экспорту с солнечных панелей, но не к экспорту из батареи.",
+        "ar": "إضافة على التصدير من ألواحك الشمسية، وليس على التصدير من البطارية.",
+        "ko": "태양광 패널 송전에 대한 추가금이며, 배터리 송전에는 적용되지 않습니다."
       }
     },
     "export_bonusPercent": {
