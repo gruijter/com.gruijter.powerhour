@@ -285,7 +285,9 @@
     "import_hint": "이후 기존 디바이스는 그룹에 가격을 보내지 않습니다.",
     "name_water": "수도 요금",
     "step_advanced": "고급",
-    "show_advanced": "고급 설정(가격 출처, 사용자 수식, 소수 자릿수)"
+    "show_advanced": "고급 설정(가격 출처, 사용자 수식, 소수 자릿수)",
+    "error_bonus_windows": "잘못된 보너스 시간입니다.",
+    "bonus_until": "~"
   },
   "battery_learned": {
     "learning": "학습 중: 충전 __charge__/__needed__, 방전 __discharge__/__needed__",

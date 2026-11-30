@@ -1118,8 +1118,8 @@ class CarChargeDevice extends GenericDevice {
     const limit = typeof this.carLimit === 'number' ? Math.min(maxSoc, this.carLimit) : maxSoc;
     if (!(this.lastKnownSoc < limit)) return false;
     if (mode === 'solar_only') return true;
-    const { exportPrices } = this.pricesFromNow();
-    const exportPrice = exportPrices && exportPrices[0];
+    const { exportPrices, solarExportPrices } = this.pricesFromNow();
+    const exportPrice = (solarExportPrices || exportPrices || [])[0];
     return !!this.cheapThreshold && typeof exportPrice === 'number' && exportPrice <= this.cheapThreshold.solar;
   }
 
@@ -1879,7 +1879,7 @@ class CarChargeDevice extends GenericDevice {
       slotStartMs,
       intervalMin,
       prices,
-      exportPrices: toPlan(fromNow.exportPrices),
+      exportPrices: toPlan(fromNow.solarExportPrices || fromNow.exportPrices),
       expectedPrice: this.expectedPriceFn(known, tz, now),
       solarKwh: home ? home.solarKwh : null,
       deficitKwh: home ? home.deficitKwh : null,

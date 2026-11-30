@@ -285,7 +285,9 @@
     "import_hint": "Il vecchio dispositivo non invia più il suo prezzo al gruppo.",
     "name_water": "Prezzo dell'acqua",
     "step_advanced": "Avanzate",
-    "show_advanced": "Impostazioni avanzate (fonte dei prezzi, formula propria, decimali)"
+    "show_advanced": "Impostazioni avanzate (fonte dei prezzi, formula propria, decimali)",
+    "error_bonus_windows": "Orari del bonus non validi.",
+    "bonus_until": "a"
   },
   "battery_learned": {
     "learning": "Apprendimento: carica __charge__/__needed__, scarica __discharge__/__needed__",

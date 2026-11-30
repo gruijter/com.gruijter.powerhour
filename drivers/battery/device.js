@@ -951,6 +951,9 @@ class BatDevice extends GenericDevice {
     const startMs = TimeHelpers.startOfLocalBlock(now, planMin, tz);
     const { prices: planPrices, exportPrices } = this.extendPlanPrices(this.toPlanSlots(fromNow.prices, now),
       fromNow.exportPrices ? this.toPlanSlots(fromNow.exportPrices, now) : null, startMs, planMin);
+    const solarExportPrices = fromNow.solarExportPrices
+      ? this.extendPlanPrices(this.toPlanSlots(fromNow.prices, now), this.toPlanSlots(fromNow.solarExportPrices, now), startMs, planMin).exportPrices
+      : null;
     const forecast = this.planNetForecast(startMs, planPrices.length, planMin, members);
     if (!group && this.calibrationActive()) this.refreshCalibrationTargets(now);
     const socBounds = !group && this.calibrationActive()
@@ -958,6 +961,7 @@ class BatDevice extends GenericDevice {
     return {
       prices: planPrices,
       exportPrices,
+      ...(solarExportPrices ? { solarExportPrices } : {}),
       minPriceDelta,
       wearCost: this.wearCostFor(members),
       ...(group ? { batteries: members.map((d) => ({ ...d.planBattery(), ...d.useInfo() })) } : this.planBattery()),

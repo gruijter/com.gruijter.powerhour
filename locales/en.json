@@ -285,7 +285,9 @@
     "import_hint": "The old device then stops sending its price to the group.",
     "name_water": "Water price",
     "step_advanced": "Advanced",
-    "show_advanced": "Advanced settings (price source, own formula, decimals)"
+    "show_advanced": "Advanced settings (price source, own formula, decimals)",
+    "error_bonus_windows": "Invalid bonus times.",
+    "bonus_until": "until"
   },
   "battery_learned": {
     "learning": "Learning: charging __charge__/__needed__, discharging __discharge__/__needed__",

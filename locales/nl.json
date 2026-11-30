@@ -285,7 +285,9 @@
     "import_hint": "Het oude apparaat stuurt daarna geen prijs meer naar de groep.",
     "name_water": "Waterprijs",
     "step_advanced": "Geavanceerd",
-    "show_advanced": "Geavanceerde instellingen (prijsbron, eigen formule, decimalen)"
+    "show_advanced": "Geavanceerde instellingen (prijsbron, eigen formule, decimalen)",
+    "error_bonus_windows": "Ongeldige bonustijden.",
+    "bonus_until": "tot"
   },
   "battery_learned": {
     "learning": "Leren: laden __charge__/__needed__, ontladen __discharge__/__needed__",

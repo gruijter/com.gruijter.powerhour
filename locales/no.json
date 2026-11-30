@@ -285,7 +285,9 @@
     "import_hint": "Den gamle enheten sender deretter ikke lenger prisen til gruppen.",
     "name_water": "Vannpris",
     "step_advanced": "Avansert",
-    "show_advanced": "Avanserte innstillinger (priskilde, egen formel, desimaler)"
+    "show_advanced": "Avanserte innstillinger (priskilde, egen formel, desimaler)",
+    "error_bonus_windows": "Ugyldige bonustider.",
+    "bonus_until": "til"
   },
   "battery_learned": {
     "learning": "Lærer: lading __charge__/__needed__, utlading __discharge__/__needed__",

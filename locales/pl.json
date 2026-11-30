@@ -285,7 +285,9 @@
     "import_hint": "Stare urządzenie przestaje wtedy wysyłać cenę do grupy.",
     "name_water": "Cena wody",
     "step_advanced": "Zaawansowane",
-    "show_advanced": "Ustawienia zaawansowane (źródło cen, własna formuła, miejsca dziesiętne)"
+    "show_advanced": "Ustawienia zaawansowane (źródło cen, własna formuła, miejsca dziesiętne)",
+    "error_bonus_windows": "Nieprawidłowe godziny premii.",
+    "bonus_until": "do"
   },
   "battery_learned": {
     "learning": "Uczenie: ładowanie __charge__/__needed__, rozładowanie __discharge__/__needed__",

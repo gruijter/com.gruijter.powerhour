@@ -285,7 +285,9 @@
     "import_hint": "Den gamla enheten skickar sedan inte längre sitt pris till gruppen.",
     "name_water": "Vattenpris",
     "step_advanced": "Avancerat",
-    "show_advanced": "Avancerade inställningar (priskälla, egen formel, decimaler)"
+    "show_advanced": "Avancerade inställningar (priskälla, egen formel, decimaler)",
+    "error_bonus_windows": "Ogiltiga bonustider.",
+    "bonus_until": "till"
   },
   "battery_learned": {
     "learning": "Lär in: laddning __charge__/__needed__, urladdning __discharge__/__needed__",

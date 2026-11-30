@@ -1,0 +1,108 @@
+/* eslint-disable no-console */
+
+'use strict';
+
+// lib/helpers/SolarBonus.js: bonus price per slot, meters, planners. Run: node test/cases/solar_bonus.js
+
+const assert = require('assert');
+const SolarBonus = require('../../lib/helpers/SolarBonus');
+const PriceFormula = require('../../lib/PriceFormula');
+const PriceShift = require('../../lib/helpers/PriceShift');
+const light = require('../../lib/strategies/LightPlanner');
+const lp = require('../../lib/strategies/PrecisePlanner');
+
+let failed = 0;
+const test = (name, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${name}`);
+  } catch (err) {
+    failed += 1;
+    console.log(`FAIL ${name}\n     ${err.message}`);
+  }
+};
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
+
+const BUDGET = '9-17;8-18;7-19;7-21;6-21;5-22;6-22;6-21;7-20;8-19;8-17;9-17';
+const settings = {
+  exchangeRate: 1,
+  export_vat: 21,
+  export_bonus: true,
+  export_bonusPercent: 30,
+  export_bonusMax: 0.2,
+  export_bonusWindows: BUDGET,
+};
+
+test('windows parse', () => {
+  assert.strictEqual(SolarBonus.parseWindows(''), null);
+  const w = SolarBonus.parseWindows(BUDGET);
+  assert.deepStrictEqual(w[0], [9 * 60, 17 * 60]);
+  assert.deepStrictEqual(w[5], [5 * 60, 22 * 60]);
+  assert.deepStrictEqual(SolarBonus.parseWindows('0-24;-;9:30-17:15;0-0;1-2;1-2;1-2;1-2;1-2;1-2;1-2;1-2').slice(0, 4),
+    [[0, 1440], null, [570, 1035], null]);
+  ['9-17', '9-17;'.repeat(12), '17-9;8-18;7-19;7-21;6-21;5-22;6-22;6-21;7-20;8-19;8-17;9-17', '9:20-17;8-18;7-19;7-21;6-21;5-22;6-22;6-21;7-20;8-19;8-17;9-17']
+    .forEach((v) => assert.throws(() => SolarBonus.parseWindows(v), v));
+});
+
+test('bonus per slot: month window, end excluded, price cap, none at 0 or below', () => {
+  const at = (iso, price) => PriceFormula.applyPrices([{ time: new Date(iso), price }], settings, 'Europe/Amsterdam')[0];
+  const jan10 = at('2027-01-15T09:00:00Z', 100);
+  near(jan10.exportPrice, 0.121, 'export');
+  near(jan10.solarExportPrice, 0.121 + 0.3 * 0.121, 'jan 10:00 bonus');
+  near(at('2027-01-15T07:45:00Z', 100).solarExportPrice, 0.121, 'jan 08:45 outside');
+  near(at('2027-01-15T15:45:00Z', 100).solarExportPrice, 0.121 + 0.3 * 0.121, 'jan 16:45 inside');
+  near(at('2027-01-15T16:00:00Z', 100).solarExportPrice, 0.121, 'jan 17:00 end excluded');
+  near(at('2027-06-15T03:00:00Z', 100).solarExportPrice, 0.121 + 0.3 * 0.121, 'june 05:00 CEST inside');
+  near(at('2027-01-15T11:00:00Z', 250).solarExportPrice, 0.3025 + 0.06, 'cap 0.20');
+  near(at('2027-01-15T11:00:00Z', 0).solarExportPrice, 0, 'zero');
+  near(at('2027-01-15T11:00:00Z', -20).solarExportPrice, -0.0242, 'negative');
+  assert.strictEqual(PriceFormula.applyPrices([{ time: new Date('2027-01-15T11:00:00Z'), price: 100 }], { ...settings, export_bonus: false }, 'UTC')[0]
+    .solarExportPrice, undefined, 'off');
+});
+
+test('meters count export at the bonus price', () => {
+  const args = {
+    exportTariff: 0.1, exportPricesNextHours: [0.1, 0.2], solarExportTariff: 0.13, solarExportPricesNextHours: [0.13, 0.2],
+  };
+  const m = SolarBonus.forMeters(args);
+  assert.strictEqual(m.exportTariff, 0.13);
+  assert.deepStrictEqual(m.exportPricesNextHours, [0.13, 0.2]);
+  assert.strictEqual(SolarBonus.forMeters({ exportTariff: 0.1 }).exportTariff, 0.1);
+});
+
+test('a changed bonus list is a full broadcast', () => {
+  const prev = {
+    pricesStartTm: 0, priceInterval: 60, pricesNextHours: [1, 2], exportPricesNextHours: [1, 2], solarExportPricesNextHours: [1.3, 2],
+  };
+  assert.strictEqual(PriceShift.isShiftOnly(prev, { ...prev }), true);
+  assert.strictEqual(PriceShift.isShiftOnly(prev, { ...prev, solarExportPricesNextHours: undefined }), false);
+});
+
+const N = 96;
+const hour = (i) => Math.floor(i / 4);
+const net = Array.from({ length: N }, (_, i) => {
+  const h = hour(i);
+  if (h >= 10 && h < 16) return { surplusW: 2000, deficitW: 0 };
+  return { surplusW: 0, deficitW: h >= 17 && h < 22 ? 800 : 300 };
+}).map((n) => ({ ...n, usableSurplusW: n.surplusW, usableDeficitW: n.deficitW }));
+const prices = Array.from({ length: N }, (_, i) => (hour(i) >= 17 && hour(i) < 22 ? 0.3 : 0.2));
+const exportPrices = prices.map((p, i) => (hour(i) >= 10 && hour(i) < 16 ? 0.05 : p - 0.1));
+const solarExportPrices = exportPrices.map((p, i) => (hour(i) >= 10 && hour(i) < 16 ? 0.29 : p));
+const opts = {
+  prices, exportPrices, net, priceInterval: 15, minPriceDelta: 0.02, batCapacity: 5, soc: 0, allowGridCharge: false,
+};
+const charged = (plan) => Object.values(plan).reduce((a, s) => a + (s.power > 0 ? (s.power * s.duration) / 60000 : 0), 0);
+const exported = (plan) => Object.values(plan).filter((s) => s.block === 'discharge').length;
+
+[['light', light.plan], ['LP', lp.plan]].forEach(([name, plan]) => {
+  test(`${name}: solar stored without bonus, exported with a bonus above the stored value`, () => {
+    const without = plan(opts);
+    const withBonus = plan({ ...opts, solarExportPrices });
+    assert.ok(charged(without) > 1, `stores without bonus: ${charged(without)}`);
+    assert.ok(charged(withBonus) < 0.1, `exports with bonus: ${charged(withBonus)}`);
+    assert.strictEqual(exported(withBonus), 0, 'no battery export');
+  });
+});
+
+console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+process.exit(failed ? 1 : 0);

@@ -30,13 +30,14 @@ const PriceDrivers = require('../../lib/helpers/PriceDrivers');
 const FileStore = require('../../lib/helpers/FileStore');
 const PriceDeviceProfile = require('../../lib/helpers/PriceDeviceProfile');
 const PriceProfile = require('../../lib/strategies/PriceProfile');
+const SolarBonus = require('../../lib/helpers/SolarBonus');
 
 const FORMULA_KEYS = ['formula', 'export_formula'];
 const MARKET_KEYS = ['commodity', 'tariffType', 'biddingZone', 'priceInterval'];
 const PROFILE_KEYS = ['commodity', 'tariffType', 'biddingZone', 'currency', 'fetchExchangeRate'];
 const PRICE_KEYS = [
   'tax', 'vat', 'fixedMarkupInclVat', 'taxInclVat', 'fixedMarkupTODInclVat', 'fixedMarkupWeekendInclVat', 'formula',
-].flatMap((id) => [id, `export_${id}`]);
+].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows']);
 const POWER_TRIGGERS = ['price_cheapest_next', 'price_cheapest_between', 'price_block_next', 'price_block_between', 'price_vs_avg'];
 const GAS_TRIGGERS = ['price_vs_avg'];
 
@@ -117,6 +118,10 @@ class PriceDevice extends GenericDevice {
 
   markupPrices(marketPrices) {
     return PriceFormula.applyPrices(marketPrices, this.settings, this.timeZone);
+  }
+
+  bonusCapped() {
+    return SolarBonus.capReached(this.homey, this.settings);
   }
 
   monthAvgCaps() {

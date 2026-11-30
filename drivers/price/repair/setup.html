@@ -41,6 +41,11 @@
 		<div id="floor"></div>
 	</fieldset>
 
+	<fieldset class="homey-form-fieldset" data-step="bonus">
+		<legend class="homey-form-legend" id="bonusTitle"></legend>
+		<div id="bonus"></div>
+	</fieldset>
+
 	<fieldset class="homey-form-fieldset" data-step="advanced">
 		<legend class="homey-form-legend" data-i18n="price_setup.step_advanced"></legend>
 		<div id="advanced"></div>
@@ -101,6 +106,7 @@
 	const perM3 = () => commodity() !== 'power';
 	const isFixed = () => isWater() || radio('tariffType') === 'fixed';
 	const hasFloor = () => !!(input('export_floor') && input('export_floor').checked);
+	const hasBonus = () => !isFixed() && !!(input('export_bonus') && input('export_bonus').checked);
 	const hasAdvanced = () => !!(input('show_advanced') && input('show_advanced').checked);
 	const groupOf = (id) => input(id) && input(id).closest('.homey-form-group, .homey-form-checkbox-set');
 	const showField = (id, visible) => {
@@ -111,7 +117,8 @@
 	const matchingDaps = () => (data.daps || []).filter((d) => d.commodity === commodity()
 		&& d.tariffType === (isFixed() ? 'fixed' : 'dynamic'));
 	const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'market', 'import',
-		...(perM3() ? [] : ['export', ...(hasFloor() ? ['floor'] : [])]), ...(hasAdvanced() ? ['advanced'] : []), 'finish'];
+		...(perM3() ? [] : ['export', ...(hasFloor() ? ['floor'] : []), ...(hasBonus() ? ['bonus'] : [])]),
+		...(hasAdvanced() ? ['advanced'] : []), 'finish'];
 
 	const fillTakeover = () => {
 		const select = input('importFrom');
@@ -208,6 +215,9 @@
 		showField('biddingZone', !fixed);
 		showField('priceInterval', !fixed && !isGas());
 		showField('marketFloor', !fixed);
+		showField('export_bonus', !fixed);
+		const bonusMax = groupOf('export_bonusMax');
+		if (bonusMax) bonusMax.querySelector('.homey-form-label').textContent = `${data.defs.export_bonusMax.label} ${Homey.__('price_setup.unit_label').replace('__unit__', 'kWh')}`;
 		showCurrencyFields();
 		// Labels with the unit of the energy (kWh or m³); a fixed tariff names its prices.
 		const perUnit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
@@ -384,6 +394,69 @@
 		input('priceInterval').addEventListener('change', () => render(rows));
 	};
 
+	// Bonus times per month as rows 'month: from until'; the text setting ('9-17;8-18;…', 12 months) stays
+	// the stored value, in the hidden input. Empty = all day in every month.
+	const windowsEditor = (id) => {
+		const text = input(id);
+		text.style.display = 'none';
+		const months = Homey.__('budget.months').split(',');
+		const DAY = 24 * 60;
+		const pad = (n) => String(n).padStart(2, '0');
+		const toMin = (t) => {
+			const [h, m = '0'] = t.split(':');
+			return Number(h) * 60 + Number(m);
+		};
+		const parse = () => {
+			const parts = String(text.value || '').replace(/\s/g, '').split(';');
+			return months.map((_, i) => {
+				if (parts.length !== 12) return [0, DAY];
+				const [from, to] = (parts[i] || '').split('-');
+				if (!from || !to) return [0, 0];
+				return [toMin(from), toMin(to)];
+			});
+		};
+		const time = (min) => (min % 60 ? `${Math.floor(min / 60)}:${pad(min % 60)}` : `${min / 60}`);
+		const write = (rows) => {
+			text.value = rows.every((r) => r[0] === 0 && r[1] === DAY) ? ''
+				: rows.map((r) => (r[1] > r[0] ? `${time(r[0])}-${time(r[1])}` : '-')).join(';');
+		};
+		const quarters = () => input('priceInterval').value === '15';
+		const box = document.getElementById('bonus');
+		let lines = [];
+		const render = (rows) => {
+			lines.forEach((line) => line.remove());
+			lines = rows.map((r, i) => {
+				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+				line.appendChild(el('span', { className: 'homey-form-label', textContent: months[i], style: 'flex:1 1 auto;min-width:0' }));
+				const select = (k) => {
+					const sel = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
+					const step = quarters() ? 15 : 60;
+					const times = [];
+					for (let m = 0; m <= DAY; m += step) times.push(m);
+					if (!times.includes(r[k])) times.push(r[k]);
+					times.sort((a, b) => a - b).forEach((m) => sel.appendChild(el('option', {
+						value: String(m), textContent: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, selected: m === r[k],
+					})));
+					sel.addEventListener('change', () => {
+						rows[i][k] = Number(sel.value);
+						if (rows[i][1] < rows[i][0]) rows[i][1 - k] = rows[i][k];
+						write(rows);
+						render(rows);
+					});
+					return sel;
+				};
+				line.appendChild(select(0));
+				line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
+				line.appendChild(select(1));
+				box.appendChild(line);
+				return line;
+			});
+		};
+		let rows = parse();
+		render(rows);
+		input('priceInterval').addEventListener('change', () => render(rows));
+	};
+
 	const money = (value, currency) => (value === null || value === undefined ? '-' : `${currency} ${Number(value).toFixed(4)}`);
 
 	const showPreview = async () => {
@@ -457,7 +530,7 @@
 	// the next one no longer fits. Again after a change that shows or hides fields, from the same field.
 	let pages = [];
 	let sub = 0;
-	const CONTAINERS = ['takeover', 'market', 'import', 'export', 'floor', 'advanced', 'finish'];
+	const CONTAINERS = ['takeover', 'market', 'import', 'export', 'floor', 'bonus', 'advanced', 'finish'];
 	const stepEl = () => document.querySelector(`[data-step="${steps()[step]}"]`);
 	const blocks = () => [...stepEl().children].filter((c) => c.tagName !== 'LEGEND')
 		.flatMap((c) => (CONTAINERS.includes(c.id) ? [...c.children] : [c]))
@@ -578,10 +651,14 @@
 		}));
 		field('import', 'marketFloor');
 		field('export', 'export_floor');
+		field('export', 'export_bonus');
 		field('export', 'export_show_chart_line');
 		(data.advanced || []).forEach((id) => field('advanced', id));
 		document.getElementById('floorTitle').textContent = data.defs.export_floor.label;
 		['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
+		document.getElementById('bonusTitle').textContent = data.defs.export_bonus.label;
+		['export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
+		windowsEditor('export_bonusWindows');
 		todEditor('fixedMarkupTOD');
 		todEditor('export_fixedMarkupTOD');
 		if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
