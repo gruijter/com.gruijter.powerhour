@@ -432,19 +432,19 @@
     },
     "value": 0,
     "info": {
-      "en": "E.g. a standing charge.",
-      "nl": "Bijv. vastrecht.",
-      "de": "Z. B. eine Grundgebühr.",
-      "fr": "P. ex. un abonnement.",
-      "it": "Ad es. una quota fissa.",
-      "sv": "T.ex. en fast avgift.",
-      "no": "F.eks. et fastledd.",
-      "es": "P. ej. una cuota fija.",
-      "da": "F.eks. et fast abonnement.",
-      "pl": "Np. opłata stała.",
-      "ru": "Например, абонентская плата.",
-      "ar": "مثل رسوم ثابتة.",
-      "ko": "예) 기본요금."
+      "en": "The same, if you pay it per day.",
+      "nl": "Hetzelfde, als je het per dag betaalt.",
+      "de": "Dasselbe, wenn Sie es pro Tag zahlen.",
+      "fr": "Idem, si vous le payez par jour.",
+      "it": "Lo stesso, se lo paghi al giorno.",
+      "sv": "Samma, om du betalar den per dag.",
+      "no": "Det samme, hvis du betaler det per dag.",
+      "es": "Lo mismo, si lo pagas por día.",
+      "da": "Det samme, hvis du betaler det pr. dag.",
+      "pl": "To samo, jeśli płacisz za dzień.",
+      "ru": "То же, если оплата посуточная.",
+      "ar": "نفس الشيء إذا كنت تدفعها يوميًا.",
+      "ko": "일 단위로 낸다면 여기에."
     }
   },
   "markup_hour": {
@@ -464,6 +464,21 @@
       "ru": "Фиксированные почасовые расходы",
       "ar": "التكاليف الساعية الثابتة",
       "ko": "고정 시간별 비용"
+    },
+    "info": {
+      "en": "Usually 0.",
+      "nl": "Meestal 0.",
+      "de": "Meistens 0.",
+      "fr": "Généralement 0.",
+      "it": "Di solito 0.",
+      "sv": "Oftast 0.",
+      "no": "Vanligvis 0.",
+      "es": "Normalmente 0.",
+      "da": "Normalt 0.",
+      "pl": "Zwykle 0.",
+      "ru": "Обычно 0.",
+      "ar": "عادةً 0.",
+      "ko": "보통 0."
     },
     "value": 0
   },

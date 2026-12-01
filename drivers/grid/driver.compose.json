@@ -1530,19 +1530,19 @@
           },
           "value": "-",
           "hint": {
-            "en": "E.g. a standing charge.",
-            "nl": "Bijv. vastrecht.",
-            "de": "Z. B. eine Grundgebühr.",
-            "fr": "P. ex. un abonnement.",
-            "it": "Ad es. una quota fissa.",
-            "sv": "T.ex. en fast avgift.",
-            "no": "F.eks. et fastledd.",
-            "es": "P. ej. una cuota fija.",
-            "da": "F.eks. et fast abonnement.",
-            "pl": "Np. opłata stała.",
-            "ru": "Например, абонентская плата.",
-            "ar": "مثل رسوم ثابتة.",
-            "ko": "예) 기본요금."
+            "en": "The same, if you pay it per day.",
+            "nl": "Hetzelfde, als je het per dag betaalt.",
+            "de": "Dasselbe, wenn Sie es pro Tag zahlen.",
+            "fr": "Idem, si vous le payez par jour.",
+            "it": "Lo stesso, se lo paghi al giorno.",
+            "sv": "Samma, om du betalar den per dag.",
+            "no": "Det samme, hvis du betaler det per dag.",
+            "es": "Lo mismo, si lo pagas por día.",
+            "da": "Det samme, hvis du betaler det pr. dag.",
+            "pl": "To samo, jeśli płacisz za dzień.",
+            "ru": "То же, если оплата посуточная.",
+            "ar": "نفس الشيء إذا كنت تدفعها يوميًا.",
+            "ko": "일 단위로 낸다면 여기에."
           }
         },
         {
@@ -1585,19 +1585,19 @@
           },
           "value": "-",
           "hint": {
-            "en": "Extra totals per contract year from this date (not on 1 January).",
-            "nl": "Extra totalen per contractjaar vanaf deze datum (niet op 1 januari).",
-            "de": "Zusätzliche Summen je Vertragsjahr ab diesem Datum (nicht am 1. Januar).",
-            "fr": "Totaux supplémentaires par année de contrat à partir de cette date (pas le 1er janvier).",
-            "it": "Totali extra per anno contrattuale da questa data (non il 1° gennaio).",
-            "sv": "Extra summor per avtalsår från detta datum (inte 1 januari).",
-            "no": "Ekstra totaler per avtaleår fra denne datoen (ikke 1. januar).",
-            "es": "Totales extra por año de contrato desde esta fecha (no el 1 de enero).",
-            "da": "Ekstra totaler pr. kontraktår fra denne dato (ikke 1. januar).",
-            "pl": "Dodatkowe sumy za rok umowy od tej daty (nie 1 stycznia).",
-            "ru": "Доп. итоги за год договора с этой даты (не 1 января).",
-            "ar": "مجاميع إضافية لكل سنة عقد من هذا التاريخ (ليس في 1 يناير).",
-            "ko": "이 날짜부터 계약 연도별 추가 합계를 표시합니다(1월 1일 제외)."
+            "en": "Only needed if your contract does not start on 1 January.",
+            "nl": "Alleen nodig als je contract niet op 1 januari begint.",
+            "de": "Nur wenn Ihr Vertrag nicht am 1. Januar beginnt.",
+            "fr": "Seulement si votre contrat ne commence pas le 1er janvier.",
+            "it": "Solo se il contratto non inizia il 1° gennaio.",
+            "sv": "Bara om ditt avtal inte börjar 1 januari.",
+            "no": "Bare hvis avtalen din ikke starter 1. januar.",
+            "es": "Solo si tu contrato no empieza el 1 de enero.",
+            "da": "Kun hvis din kontrakt ikke starter 1. januar.",
+            "pl": "Tylko jeśli umowa nie zaczyna się 1 stycznia.",
+            "ru": "Только если договор начинается не 1 января.",
+            "ar": "فقط إذا لم يبدأ عقدك في 1 يناير.",
+            "ko": "계약이 1월 1일에 시작하지 않을 때만."
           }
         }
       ]
@@ -1758,6 +1758,41 @@
             "ru": "Держаться на столько % ниже главного предохранителя.",
             "ar": "البقاء بهذه النسبة دون المصهر الرئيسي.",
             "ko": "메인 퓨즈보다 이 %만큼 낮게 유지합니다."
+          }
+        },
+        {
+          "id": "view_peakHardLimitW",
+          "type": "label",
+          "label": {
+            "en": "Max. import (W)",
+            "nl": "Max. import (W)",
+            "de": "Max. Import (W)",
+            "fr": "Prélèvement max. (W)",
+            "it": "Importazione max. (W)",
+            "sv": "Max. import (W)",
+            "no": "Maks. import (W)",
+            "es": "Consumo máx. (W)",
+            "da": "Maks. forbrug (W)",
+            "pl": "Maks. import (W)",
+            "ru": "Макс. потребление (Вт)",
+            "ar": "الحد الأقصى للسحب (واط)",
+            "ko": "최대 수전 (W)"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Contracted power, never exceeded. 0 = main fuse.",
+            "nl": "Gecontracteerd vermogen, nooit overschreden. 0 = hoofdzekering.",
+            "de": "Vertragsleistung, nie überschritten. 0 = Hauptsicherung.",
+            "fr": "Puissance souscrite, jamais dépassée. 0 = fusible principal.",
+            "it": "Potenza impegnata, mai superata. 0 = fusibile principale.",
+            "sv": "Avtalad effekt, överskrids aldrig. 0 = huvudsäkring.",
+            "no": "Avtalt effekt, overskrides aldri. 0 = hovedsikring.",
+            "es": "Potencia contratada, nunca se supera. 0 = fusible principal.",
+            "da": "Aftalt effekt, overskrides aldrig. 0 = hovedsikring.",
+            "pl": "Moc umowna, nigdy nieprzekraczana. 0 = bezpiecznik główny.",
+            "ru": "Договорная мощность, никогда не превышается. 0 = главный предохранитель.",
+            "ar": "القدرة المتعاقد عليها، لا تُتجاوز أبدًا. 0 = المصهر الرئيسي.",
+            "ko": "계약 전력, 초과하지 않음. 0 = 메인 퓨즈."
           }
         }
       ]
@@ -2168,41 +2203,6 @@
             "ru": "До кВт: цена в месяц, напр. 2:190; 5:300; 10:410",
             "ar": "حتى كيلوواط: السعر شهريًا، مثلاً 2:190; 5:300; 10:410",
             "ko": "kW까지: 월 요금, 예: 2:190; 5:300; 10:410"
-          }
-        },
-        {
-          "id": "view_peakHardLimitW",
-          "type": "label",
-          "label": {
-            "en": "Max. import (W)",
-            "nl": "Max. import (W)",
-            "de": "Max. Import (W)",
-            "fr": "Prélèvement max. (W)",
-            "it": "Importazione max. (W)",
-            "sv": "Max. import (W)",
-            "no": "Maks. import (W)",
-            "es": "Consumo máx. (W)",
-            "da": "Maks. forbrug (W)",
-            "pl": "Maks. import (W)",
-            "ru": "Макс. потребление (Вт)",
-            "ar": "الحد الأقصى للسحب (واط)",
-            "ko": "최대 수전 (W)"
-          },
-          "value": "-",
-          "hint": {
-            "en": "Contracted power, never exceeded. 0 = main fuse.",
-            "nl": "Gecontracteerd vermogen, nooit overschreden. 0 = hoofdzekering.",
-            "de": "Vertragsleistung, nie überschritten. 0 = Hauptsicherung.",
-            "fr": "Puissance souscrite, jamais dépassée. 0 = fusible principal.",
-            "it": "Potenza impegnata, mai superata. 0 = fusibile principale.",
-            "sv": "Avtalad effekt, överskrids aldrig. 0 = huvudsäkring.",
-            "no": "Avtalt effekt, overskrides aldri. 0 = hovedsikring.",
-            "es": "Potencia contratada, nunca se supera. 0 = fusible principal.",
-            "da": "Aftalt effekt, overskrides aldrig. 0 = hovedsikring.",
-            "pl": "Moc umowna, nigdy nieprzekraczana. 0 = bezpiecznik główny.",
-            "ru": "Договорная мощность, никогда не превышается. 0 = главный предохранитель.",
-            "ar": "القدرة المتعاقد عليها، لا تُتجاوز أبدًا. 0 = المصهر الرئيسي.",
-            "ko": "계약 전력, 초과하지 않음. 0 = 메인 퓨즈."
           }
         }
       ]

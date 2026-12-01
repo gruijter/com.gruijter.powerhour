@@ -25,7 +25,7 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['homey_device_daily_reset'], roles: true },
-  { id: 'price', ids: ['tariff_update_group', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'] },
+  { id: 'price', title: 'step_tariff', ids: ['tariff_update_group', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'] },
   { id: 'year', ids: [], optional: 'pair' },
   { id: 'advanced', ids: ['decimals_meter'], repairOnly: true },
 ];

@@ -25,13 +25,13 @@ const PriceZones = require('../../lib/helpers/PriceZones');
 const PeakTariff = require('../../lib/strategies/PeakTariff');
 
 const PEAK_IDS = ['peakPreset', 'peakLoadIntervalMinutes', 'peakSelection', 'peakCount', 'peakDistinctDays', 'peakHours',
-  'peakWeekdaysOnly', 'peakMonths', 'peakWeightOutside', 'peakMinimumW', 'peakPrice', 'peakSteps', 'peakHardLimitW'];
+  'peakWeekdaysOnly', 'peakMonths', 'peakWeightOutside', 'peakMinimumW', 'peakPrice', 'peakSteps'];
 const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'] },
-  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct'] },
+  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW'] },
   { id: 'peak', ids: PEAK_IDS },
   { id: 'year', ids: [], optional: 'pair' },
   { id: 'advanced', ids: ['tariff_type', 'directionalNettingScheme', 'directionalBlockMinutes', 'decimals_meter'], repairOnly: true },

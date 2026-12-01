@@ -198,7 +198,7 @@ const run = async () => {
         children.unshift(note);
         noteShown = true;
       }
-      const title = driverId === 'price' ? PRICE_TITLES[g.id] : `repair.step_${g.id}`;
+      const title = driverId === 'price' ? PRICE_TITLES[g.id] : PairSetup.stepTitle(g);
       settings.push(group(tr(title, `title ${driverId}`), children));
     });
     (layout.status || []).forEach((g) => settings.push(group(existing(g.group), g.ids.map(keep))));

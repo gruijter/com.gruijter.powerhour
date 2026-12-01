@@ -620,6 +620,41 @@
           }
         },
         {
+          "id": "view_forecastEnable",
+          "type": "label",
+          "label": {
+            "en": "Forecast prices",
+            "nl": "Prijsvoorspelling",
+            "de": "Preisprognose",
+            "fr": "Prévisions de prix",
+            "it": "Previsioni dei prezzi",
+            "sv": "Prisprognos",
+            "no": "Prisprognose",
+            "es": "Previsión de precios",
+            "da": "Prisprognose",
+            "pl": "Prognoza cen",
+            "ru": "Прогноз цен",
+            "ar": "توقعات الأسعار",
+            "ko": "가격 예측"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Adds expected prices after the published ones, where available.",
+            "nl": "Voegt verwachte prijzen toe na de gepubliceerde, waar beschikbaar.",
+            "de": "Fügt erwartete Preise nach den veröffentlichten hinzu, sofern verfügbar.",
+            "fr": "Ajoute des prix attendus après les prix publiés, si disponibles.",
+            "it": "Aggiunge prezzi attesi dopo quelli pubblicati, se disponibili.",
+            "sv": "Lägger till väntade priser efter de publicerade, där det finns.",
+            "no": "Legger til forventede priser etter de publiserte, der det finnes.",
+            "es": "Añade precios previstos tras los publicados, si están disponibles.",
+            "da": "Tilføjer forventede priser efter de offentliggjorte, hvor de findes.",
+            "pl": "Dodaje przewidywane ceny po opublikowanych, jeśli są dostępne.",
+            "ru": "Добавляет ожидаемые цены после опубликованных, если есть.",
+            "ar": "يضيف الأسعار المتوقعة بعد المنشورة، عند توفرها.",
+            "ko": "가능한 경우 공개된 가격 이후의 예상 가격을 추가합니다."
+          }
+        },
+        {
           "id": "view_tariff_update_group",
           "type": "label",
           "label": {
@@ -1972,41 +2007,6 @@
             "ru": "Пусто: ключ по умолчанию. Свой ключ: transparency.entsoe.eu",
             "ar": "فارغ: المفتاح الافتراضي. مفتاحك الخاص: transparency.entsoe.eu",
             "ko": "비워 두면 기본 키. 개인 키: transparency.entsoe.eu"
-          }
-        },
-        {
-          "id": "view_forecastEnable",
-          "type": "label",
-          "label": {
-            "en": "Forecast prices",
-            "nl": "Prijsvoorspelling",
-            "de": "Preisprognose",
-            "fr": "Prévisions de prix",
-            "it": "Previsioni dei prezzi",
-            "sv": "Prisprognos",
-            "no": "Prisprognose",
-            "es": "Previsión de precios",
-            "da": "Prisprognose",
-            "pl": "Prognoza cen",
-            "ru": "Прогноз цен",
-            "ar": "توقعات الأسعار",
-            "ko": "가격 예측"
-          },
-          "value": "-",
-          "hint": {
-            "en": "Adds expected prices after the published ones, where available.",
-            "nl": "Voegt verwachte prijzen toe na de gepubliceerde, waar beschikbaar.",
-            "de": "Fügt erwartete Preise nach den veröffentlichten hinzu, sofern verfügbar.",
-            "fr": "Ajoute des prix attendus après les prix publiés, si disponibles.",
-            "it": "Aggiunge prezzi attesi dopo quelli pubblicati, se disponibili.",
-            "sv": "Lägger till väntade priser efter de publicerade, där det finns.",
-            "no": "Legger til forventede priser etter de publiserte, der det finnes.",
-            "es": "Añade precios previstos tras los publicados, si están disponibles.",
-            "da": "Tilføjer forventede priser efter de offentliggjorte, hvor de findes.",
-            "pl": "Dodaje przewidywane ceny po opublikowanych, jeśli są dostępne.",
-            "ru": "Добавляет ожидаемые цены после опубликованных, если есть.",
-            "ar": "يضيف الأسعار المتوقعة بعد المنشورة، عند توفرها.",
-            "ko": "가능한 경우 공개된 가격 이후의 예상 가격을 추가합니다."
           }
         },
         {

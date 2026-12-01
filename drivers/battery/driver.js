@@ -517,6 +517,7 @@ class BatteryDriver extends GenericDriver {
     };
     items.forEach((item) => {
       if (STEP_OF[item.key]) item.step = STEP_OF[item.key];
+      if (STEP_OF[item.key] === 'control') item.setting = 'batteryControl';
     });
     return {
       deviceId: source.id,

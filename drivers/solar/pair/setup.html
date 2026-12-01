@@ -117,7 +117,8 @@
 		};
 		// A role with alt only shows without that role in use (e.g. a charge power without a power),
 		// one with needs only with it (e.g. the sign of the power).
-		const roleShown = (r) => (!r.alt || !roleUsed(r.alt)) && (!r.needs || roleUsed(r.needs));
+		const settingOn = (id) => !input(id) || input(id).checked;
+		const roleShown = (r) => (!r.alt || !roleUsed(r.alt)) && (!r.needs || roleUsed(r.needs)) && (!r.setting || settingOn(r.setting));
 		const shown = (s) => {
 			if (s.showIf && s.showIf.role) return roleUsed(s.showIf.role);
 			if (!s.showIf) return true;
@@ -239,6 +240,7 @@
 					// A role with a step goes to that screen, before its settings; with the device screen
 					// hidden (only the settings change) it stays there, hidden too.
 					const firsts = {};
+					const lastAfter = {};
 					roleItems.forEach((role) => {
 						const target = role.step && !rolesStep.hidden && steps.find((st) => st.id === role.step);
 						if (!target || target.roles) {
@@ -249,6 +251,12 @@
 						if (!(target.id in firsts)) firsts[target.id] = stepBody.firstChild;
 						const holder = el('div');
 						roleField(holder, role);
+						const after = role.setting && (lastAfter[role.setting] || root.querySelector(`#grp_${role.setting}`));
+						if (after && after.parentNode === stepBody) {
+							lastAfter[role.setting] = holder.firstChild;
+							stepBody.insertBefore(holder.firstChild, after.nextSibling);
+							return;
+						}
 						stepBody.insertBefore(holder.firstChild, firsts[target.id]);
 					});
 					// The checkbox of an optional step stays last.

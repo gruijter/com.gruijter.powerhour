@@ -16,5 +16,6 @@ Case file: `lang`, `height` (700 small, 850 normal phone), `mode` (pair/repair),
 Checks (`!! CHECK`): a label without a visible control, a title at the end of a page, an empty page, a page taller than the screen.
 `!! NOTFOUND` = a failed click: always a failure.
 
-Other drivers use the generic `PairSetup.js` view (`drivers/*/pair/setup.html`, plus repair_start, fix_values, budget,
-custom_budget): `server.js` needs their session handlers and a fake source device list before it can walk them.
+Other drivers (generic `PairSetup.js` view): case key `driver` (grid, power, gas, water, solar, battery, evCharger) and
+`view` (setup, budget, repair_start); `generic.js` runs the real driver handlers on the fake source devices in `devices.js`.
+Preset: `fromList` (repair via source choice), `settings`, `source` (list name), `noPrice`. All: `./gmatrix.sh` (cases/g_*).

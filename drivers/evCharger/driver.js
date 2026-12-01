@@ -270,7 +270,7 @@ class CarChargeDriver extends GenericDriver {
     const items = [
       ...EvChargerCaps.chargerCapRows(charger, chargerChosen, label),
       ...(car ? EvCarCaps.carCapRows(car, carChosen, label) : []),
-    ];
+    ].filter((item) => item.auto || item.selected !== 'auto' || item.options.length);
     const names = car ? `${charger.name}, ${car.name}` : `${charger.name}. ${this.homey.__('repair.car_no_car')}`;
     return {
       deviceId: chargerId, title: this.homey.__('repair.ev_caps_title'), text: `${names}. ${this.homey.__('repair.ev_caps_text')}`, items,
