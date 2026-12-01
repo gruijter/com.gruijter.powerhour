@@ -1305,37 +1305,37 @@
         {
           "id": "dynamic",
           "label": {
-            "en": "Dynamic (market price)",
-            "nl": "Dynamisch (marktprijs)",
-            "de": "Dynamisch (Marktpreis)",
-            "fr": "Dynamique (prix du marché)",
-            "it": "Dinamica (prezzo di mercato)",
-            "sv": "Dynamiskt (marknadspris)",
-            "no": "Dynamisk (markedspris)",
-            "es": "Dinámica (precio de mercado)",
-            "da": "Dynamisk (markedspris)",
-            "pl": "Dynamiczna (cena rynkowa)",
-            "ru": "Динамический (рыночная цена)",
-            "ar": "ديناميكية (سعر السوق)",
-            "ko": "동적 (시장 가격)"
+            "en": "Dynamic (follows the market price)",
+            "nl": "Dynamisch (volgt de marktprijs)",
+            "de": "Dynamisch (folgt dem Marktpreis)",
+            "fr": "Dynamique (suit le prix de marché)",
+            "it": "Dinamica (segue il prezzo di mercato)",
+            "sv": "Dynamiskt (följer marknadspriset)",
+            "no": "Dynamisk (følger markedsprisen)",
+            "es": "Dinámica (sigue el precio de mercado)",
+            "da": "Dynamisk (følger markedsprisen)",
+            "pl": "Dynamiczna (zgodnie z ceną rynkową)",
+            "ru": "Динамический (по рыночной цене)",
+            "ar": "ديناميكية (تتبع سعر السوق)",
+            "ko": "동적 (시장 가격을 따름)"
           }
         },
         {
           "id": "fixed",
           "label": {
-            "en": "Fixed",
-            "nl": "Vast",
-            "de": "Fest",
-            "fr": "Fixe",
-            "it": "Fissa",
-            "sv": "Fast",
-            "no": "Fast",
-            "es": "Fija",
-            "da": "Fast",
-            "pl": "Stała",
-            "ru": "Фиксированный",
-            "ar": "ثابتة",
-            "ko": "고정"
+            "en": "Fixed price",
+            "nl": "Vaste prijs",
+            "de": "Festpreis",
+            "fr": "Prix fixe",
+            "it": "Prezzo fisso",
+            "sv": "Fast pris",
+            "no": "Fast pris",
+            "es": "Precio fijo",
+            "da": "Fast pris",
+            "pl": "Stała cena",
+            "ru": "Фиксированная цена",
+            "ar": "سعر ثابت",
+            "ko": "고정 가격"
           }
         }
       ],

@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* eslint-disable no-console, max-classes-per-file */
 
 'use strict';
 
@@ -96,50 +96,65 @@ const rising = (t0, n) => ({
   });
 
   await test('an older year start moves once to the calendar; a main meter keeps it as contract year', async () => {
-    const t0 = Date.UTC(2026, 0, 1);
-    const run = async (driverId, startDate) => {
-      const store = { lastReadingMonth: { month: 10, year: 2026, meterValue: 5 }, lastReadingYear: { month: 2, year: 2026, meterValue: 1 } };
-      const calls = [];
-      const device = Object.assign(Object.create(MeterDeviceMixin), {
-        homey: { ...homeyWith([]), app: { api: apiWith({ 'homey:device:d:meter_power': rising(t0, 1400) }) } },
-        driver: { id: driverId, ds: { energyCaps: { meter_power: 'meter_power_hidden' } } },
-        ds: { cmap: { meter_source: 'meter_power_hidden' } },
-        getId: () => 'd',
-        getName: () => 'Meter',
-        log: () => {},
-        error: () => {},
-        hasCapability: () => false,
-        getSettings: () => ({ start_date: startDate }),
-        getStoreValue: (k) => store[k],
-        setStoreValue: async (k, v) => {
-          store[k] = v;
-        },
-        unsetStoreValue: async (k) => {
-          delete store[k];
-        },
-        keepYearAsContract: async () => calls.push(`keep ${store.lastReadingYear.month}`),
-        followContract: async () => calls.push('contract'),
-      });
-      await device.followPeriodStarts();
-      return { device, store, calls };
+    const RealDate = Date;
+    const NOW = RealDate.UTC(2026, 10, 20, 12);
+    global.Date = class extends RealDate {
+      constructor(...args) {
+        super(...(args.length ? args : [NOW]));
+      }
+
+      static now() {
+        return NOW;
+      }
     };
-    const { device, store, calls } = await run('power', '1503');
-    assert.deepStrictEqual([device.startDay, device.startMonth, device.contractStart], [1, 0, null]);
-    assert.strictEqual(store.periodStart, '0101');
-    // 1 January (local) is within a step before the first bucket: its value.
-    assert.strictEqual(store.lastReadingYear.meterValue, 103);
-    assert.strictEqual(store.lastReadingYear.month, 0);
-    const monthStart = ContractYear.localStartMs(new Date(2026, 10, 1), 'Europe/Amsterdam');
-    assert.ok(Math.abs(store.lastReadingMonth.meterValue - (100 + (monthStart - t0) / HOUR)) < 1e-6);
-    assert.deepStrictEqual(calls, ['contract']);
-    // Once: a later start changes nothing.
-    store.lastReadingYear.meterValue = 7;
-    await device.followPeriodStarts();
-    assert.strictEqual(store.lastReadingYear.meterValue, 7);
-    // A gas meter with that start: its year (before the move) becomes the contract year.
-    const gas = await run('gas', '1503');
-    assert.strictEqual(gas.device.contractStart, '1503');
-    assert.deepStrictEqual(gas.calls, ['keep 2', 'contract']);
+    try {
+      const t0 = Date.UTC(2026, 0, 1);
+      const run = async (driverId, startDate) => {
+        const store = { lastReadingMonth: { month: 10, year: 2026, meterValue: 5 }, lastReadingYear: { month: 2, year: 2026, meterValue: 1 } };
+        const calls = [];
+        const device = Object.assign(Object.create(MeterDeviceMixin), {
+          homey: { ...homeyWith([]), app: { api: apiWith({ 'homey:device:d:meter_power': rising(t0, 1400) }) } },
+          driver: { id: driverId, ds: { energyCaps: { meter_power: 'meter_power_hidden' } } },
+          ds: { cmap: { meter_source: 'meter_power_hidden' } },
+          getId: () => 'd',
+          getName: () => 'Meter',
+          log: () => {},
+          error: () => {},
+          hasCapability: () => false,
+          getSettings: () => ({ start_date: startDate }),
+          getStoreValue: (k) => store[k],
+          setStoreValue: async (k, v) => {
+            store[k] = v;
+          },
+          unsetStoreValue: async (k) => {
+            delete store[k];
+          },
+          keepYearAsContract: async () => calls.push(`keep ${store.lastReadingYear.month}`),
+          followContract: async () => calls.push('contract'),
+        });
+        await device.followPeriodStarts();
+        return { device, store, calls };
+      };
+      const { device, store, calls } = await run('power', '1503');
+      assert.deepStrictEqual([device.startDay, device.startMonth, device.contractStart], [1, 0, null]);
+      assert.strictEqual(store.periodStart, '0101');
+      // 1 January (local) is within a step before the first bucket: its value.
+      assert.strictEqual(store.lastReadingYear.meterValue, 103);
+      assert.strictEqual(store.lastReadingYear.month, 0);
+      const monthStart = ContractYear.localStartMs(new Date(2026, 10, 1), 'Europe/Amsterdam');
+      assert.ok(Math.abs(store.lastReadingMonth.meterValue - (100 + (monthStart - t0) / HOUR)) < 1e-6);
+      assert.deepStrictEqual(calls, ['contract']);
+      // Once: a later start changes nothing.
+      store.lastReadingYear.meterValue = 7;
+      await device.followPeriodStarts();
+      assert.strictEqual(store.lastReadingYear.meterValue, 7);
+      // A gas meter with that start: its year (before the move) becomes the contract year.
+      const gas = await run('gas', '1503');
+      assert.strictEqual(gas.device.contractStart, '1503');
+      assert.deepStrictEqual(gas.calls, ['keep 2', 'contract']);
+    } finally {
+      global.Date = RealDate;
+    }
   });
 
   await test('Insights jobs run one at a time, also after a failing one', async () => {
