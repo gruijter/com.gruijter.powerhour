@@ -149,6 +149,43 @@ const device = (settings, store = {}) => {
     assert.strictEqual(Math.round(prices[0].exportPrice * 1000) / 1000, 0.2);
   });
 
+  await test('failed apply returns false: init goes on', async () => {
+    const dev = device({}, { pendingSetup: { from: '2020-01-01', settings: { tariff: 2 } } });
+    dev.applyPendingSetup = async () => {
+      throw Error('boom');
+    };
+    assert.strictEqual(await PendingSetup.applyIfDue(dev), false);
+    assert.strictEqual(PendingSetup.get(dev), null);
+  });
+
+  await test('later with an empty date is a date error, not now', async () => {
+    const PairSetup = require('../../lib/helpers/PairSetup'); // eslint-disable-line global-require
+    const dev = device({});
+    const choices = [{ id: 'step_price', plan: true }, { id: 'plan_cancel', plan: true, now: false }];
+    await assert.rejects(PairSetup.startSet({ homey }, dev, choices, { id: 'step_price', from: '' }), { message: en.repair.plan_date_error });
+    assert.strictEqual((await PairSetup.startSet({ homey }, dev, choices, { id: 'step_price', from: null })).plan, null);
+    assert.strictEqual((await PairSetup.startSet({ homey }, dev, choices, { id: 'plan_cancel', from: '' })).saved, 'cancelled');
+  });
+
+  await test('context change reprices only from the current slot', async () => {
+    const start = Date.parse('2026-12-01T10:00:00Z');
+    const slots = [start - 3600000, start, start + 3600000].map((t) => ({ time: new Date(t), price: 100 }));
+    const dev = device({});
+    let stored = null;
+    Object.assign(dev, {
+      priceContextKey: 'old',
+      rawCombinedPrices: slots,
+      rawMarketPrices: slots,
+      getUTCPeriods: () => ({ periodStart: new Date(start) }),
+      storePrices: async (combined, market) => {
+        stored = { combined, market };
+      },
+    });
+    await PriceDevice.prototype.refreshPriceContext.call(dev);
+    assert.deepStrictEqual(stored.combined.map((p) => p.time.getTime()), [start, start + 3600000]);
+    assert.deepStrictEqual(stored.market.map((p) => p.time.getTime()), [start, start + 3600000]);
+  });
+
   if (failed) {
     console.log(`\n${failed} failed`);
     process.exit(1);
