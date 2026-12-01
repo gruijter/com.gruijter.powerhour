@@ -31,6 +31,7 @@
 - **Price now** shows the result while you type.
 - Each amount: incl. or excl. VAT, as on your contract.
 - **Repair:** same wizard, to change anything. The device settings only show the values.
+- **New contract later?** In Repair choose **From a date**. The change starts at midnight on that date; planners already use the new prices.
 - Only one price device per tariff group. Two? You get a warning.
 
 **Terms:** **import** = from the grid to your home (bill: consumption, supply). **Export** = from your home to the grid (bill: feed-in). Grid power: + import, − export.

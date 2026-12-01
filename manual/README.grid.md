@@ -25,6 +25,7 @@
 - Source: a cumulative main meter in Homey Energy. Only a signed power? Tick **Use Watt as source**.
 - Totals and the load forecast are restored from Homey Insights at pairing.
 - **Repair:** new meter (totals stay correct), budget, settings, fix totals. The device settings only show the values.
+- **Tariff change from a date:** in Repair choose **From a date**; the new price starts at midnight on that date.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**.
 
 ---

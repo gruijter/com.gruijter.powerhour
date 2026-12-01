@@ -80,15 +80,15 @@ const data = await phApi.get('/prices');
 | `prices[].deviceId` | string | Device data ID (unique per device) |
 | `prices[].deviceName` | string | Name as set by the user in Homey |
 | `prices[].driverType` | `"price"` \| `"dap"` \| `"dap15"` \| `"dapg"` | Energy Price driver \| deprecated: hourly electricity \| 15-min electricity \| gas |
-| `prices[].commodity` | `"power"` \| `"gas"` | What the price is for. Use this instead of `driverType` to tell electricity from gas |
+| `prices[].commodity` | `"power"` \| `"gas"` \| `"water"` | What the price is for. Use this instead of `driverType` to tell electricity from gas |
 | `prices[].tariffType` | `"dynamic"` \| `"fixed"` | Market based price, or a fixed tariff (with its time of day and weekend changes) |
-| `prices[].biddingZone` | string | ENTSO-E bidding zone code or gas hub; `"fixed"` for a fixed tariff |
+| `prices[].biddingZone` | string | ENTSO-E bidding zone code or gas hub; may be empty for a fixed tariff |
 | `prices[].currency` | string | Currency of the price values (e.g. `"€"`) |
-| `prices[].priceInterval` | number | Slot duration in minutes (`15`, `30` or `60`) |
+| `prices[].priceInterval` | number | Slot duration in minutes (`15` or `60`) |
 | `slots[].time` | ISO 8601 UTC string | Start time of the slot |
-| `slots[].importPrice` | number | Consumer import price incl. all markups, taxes and VAT, in currency per kWh (gas: per m³) |
-| `slots[].exportPrice` | number | Consumer export (feed-in) price, in currency per kWh. Not meaningful for gas |
-| `slots[].isForecast` | boolean | `true` = Stekker AI forecast, `false` = confirmed market price or fixed tariff |
+| `slots[].importPrice` | number | Consumer import price incl. all markups, taxes and VAT, in currency per kWh (gas and water: per m³) |
+| `slots[].exportPrice` | number | Consumer export (feed-in) price, in currency per kWh. Not meaningful for gas and water |
+| `slots[].isForecast` | boolean | `true` = AI price forecast, `false` = confirmed market price or fixed tariff |
 
 > **Note:** All prices are the user's final prices: markups, taxes, VAT and exchange rate included. Raw market prices are intentionally omitted.
 
