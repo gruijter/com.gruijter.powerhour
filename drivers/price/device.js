@@ -31,6 +31,7 @@ const FileStore = require('../../lib/helpers/FileStore');
 const PriceDeviceProfile = require('../../lib/helpers/PriceDeviceProfile');
 const PriceProfile = require('../../lib/strategies/PriceProfile');
 const PriceContext = require('../../lib/helpers/PriceContext');
+const PendingSetup = require('../../lib/helpers/PendingSetup');
 
 const FORMULA_KEYS = ['formula', 'export_formula'];
 const MARKET_KEYS = ['commodity', 'tariffType', 'biddingZone', 'priceInterval'];
@@ -46,12 +47,14 @@ const GAS_TRIGGERS = ['price_vs_avg'];
 class PriceDevice extends GenericDevice {
 
   async onInit() {
+    if (PendingSetup.isDue(this) && await PendingSetup.applyIfDue(this)) return;
     if (this.getStoreValue('tariffFlowWarning')) await this.unsetStoreValue('tariffFlowWarning').catch((err) => this.error(err));
     await this.syncFormulaLabels().catch((err) => this.error(err));
     await DapTakeover.applyMonthAvg(this).catch((err) => this.error(err));
     await super.onInit();
     await this.updateGroupWarning().catch((err) => this.error(err));
     await PriceDeviceProfile.load(this).catch((err) => this.error(err));
+    PendingSetup.watch(this);
     this.updateHolidays().catch((err) => this.error(err));
     this.homey.setTimeout(() => {
       if (!this.isDestroyed) PriceDeviceProfile.learn(this).catch((err) => this.error(err));
@@ -121,7 +124,39 @@ class PriceDevice extends GenericDevice {
   }
 
   markupPrices(marketPrices) {
-    return PriceFormula.applyPrices(marketPrices, this.settings, this.timeZone, this.priceContext || {});
+    const apply = (list, settings) => PriceFormula.applyPrices(list, settings, this.timeZone, this.priceContext || {});
+    const pending = PendingSetup.get(this);
+    const fromMs = PendingSetup.fromMs(this, pending);
+    if (!pending || !Number.isFinite(fromMs) || MARKET_KEYS.some((id) => id in pending.settings)) return apply(marketPrices, this.settings);
+    const at = (p) => new Date(p.time).getTime();
+    const split = marketPrices.findIndex((p) => at(p) >= fromMs);
+    if (split < 0) return apply(marketPrices, this.settings);
+    const before = marketPrices.filter((p) => at(p) < fromMs);
+    const after = marketPrices.filter((p) => at(p) >= fromMs);
+    return [...apply(before, this.settings), ...apply(after, { ...this.settings, ...pending.settings })];
+  }
+
+  async onUninit() {
+    PendingSetup.stop(this);
+    return super.onUninit();
+  }
+
+  async applyPendingSetup(settings) {
+    await this.applySetup(settings);
+  }
+
+  async onPendingSetupChanged() {
+    if (!this.rawCombinedPrices || !this.rawCombinedPrices.length) return;
+    await this.storePrices(this.rawCombinedPrices, this.rawMarketPrices, this.rawForecastPrices);
+    await this.setCapabilitiesAndFlows({ noTriggers: true });
+  }
+
+  async planSetup(from, settings) {
+    if (settings.commodity !== undefined && settings.commodity !== this.getSettings().commodity) {
+      throw Error(this.homey.__('error_device_corrupt'));
+    }
+    this.validatePriceSettings({ ...PendingSetup.planned(this), ...settings });
+    return PendingSetup.save(this, from, settings);
   }
 
   async refreshPriceContext() {

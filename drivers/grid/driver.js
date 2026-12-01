@@ -30,11 +30,13 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'] },
+  { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'], plan: true },
   { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW'] },
-  { id: 'peak', ids: PEAK_IDS },
+  { id: 'peak', ids: PEAK_IDS, plan: true },
   { id: 'year', ids: [], optional: 'pair' },
-  { id: 'advanced', ids: ['tariff_type', 'directionalNettingScheme', 'directionalBlockMinutes', 'decimals_meter'], repairOnly: true },
+  {
+    id: 'advanced', ids: ['tariff_type', 'directionalNettingScheme', 'directionalBlockMinutes', 'decimals_meter'], repairOnly: true, plan: true,
+  },
 ];
 
 const driverSpecifics = {

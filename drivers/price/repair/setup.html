@@ -874,7 +874,7 @@
 	const showSub = () => {
 		showOnly(pages[sub]);
 		const last = step === steps().length - 1 && sub === pages.length - 1;
-		document.getElementById('back').style.visibility = step > 0 || sub > 0 ? '' : 'hidden';
+		document.getElementById('back').style.visibility = step > 0 || sub > 0 || data.back ? '' : 'hidden';
 		document.getElementById('nextText').textContent = last ? Homey.__(data.repairing ? 'price_setup.save' : 'price_setup.add') : Homey.__('repair.nav_next');
 		document.getElementById('nextIcon').style.display = last ? 'none' : '';
 		Homey.setTitle(stepEl().querySelector('legend').textContent);
@@ -964,6 +964,7 @@
 		field('takeover', 'importFrom', { label: Homey.__('price_setup.import_label'), options: [], value: '' });
 		document.getElementById('takeover').appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__('price_setup.import_hint') }));
 		radioSet('commodity', 'power');
+		if (data.plan) document.getElementById('commodity').closest('.homey-form-group').style.display = 'none';
 		radioSet('tariffType', 'dynamic');
 		const showTariffType = () => {
 			document.getElementById('tariffType').closest('.homey-form-group').style.display = isWater() ? 'none' : '';
@@ -1051,6 +1052,10 @@
 		if (sub > 0) {
 			sub -= 1;
 			showSub();
+			return;
+		}
+		if (step === 0 && data.back) {
+			Homey.showView(data.back);
 			return;
 		}
 		toStep(step - 1);

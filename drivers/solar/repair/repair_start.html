@@ -1,8 +1,19 @@
 <form class="homey-form" onsubmit="return false;" data-view="repair_start">
 	<fieldset class="homey-form-fieldset">
 		<p class="homey-subtitle" id="saved" style="display: none;"></p>
-		<legend class="homey-form-legend" data-i18n="repair.start_question"></legend>
-		<fieldset class="homey-form-radio-set" id="choice"></fieldset>
+		<div id="when" style="display: none;">
+			<legend class="homey-form-legend" data-i18n="repair.plan_question"></legend>
+			<fieldset class="homey-form-radio-set" id="whenChoice"></fieldset>
+			<div class="homey-form-group" id="fromGroup" style="display: none;">
+				<label class="homey-form-label" for="from" data-i18n="repair.plan_from"></label>
+				<input class="homey-form-input" type="date" id="from">
+			</div>
+			<p class="homey-subtitle" id="pending" style="display: none;"></p>
+		</div>
+		<div id="what">
+			<legend class="homey-form-legend" data-i18n="repair.start_question"></legend>
+			<fieldset class="homey-form-radio-set" id="choice"></fieldset>
+		</div>
 	</fieldset>
 	<div class="pbth-nav-space"></div>
 	<div class="pbth-nav">
@@ -31,29 +42,65 @@
 		root.querySelector('#startClose').addEventListener('click', () => Homey.done());
 		const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 		const set = root.querySelector('#choice');
+		const radio = (parent, name, value, label, checked) => {
+			const node = el('label', { className: 'homey-form-radio' });
+			node.appendChild(el('input', {
+				className: 'homey-form-radio-input', type: 'radio', name, value, checked,
+			}));
+			node.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
+			node.appendChild(el('span', { className: 'homey-form-radio-text', textContent: label }));
+			parent.appendChild(node);
+			return node;
+		};
+		let choices = [];
+		let plan = null;
+		const later = () => {
+			const checked = root.querySelector('input[name="when"]:checked');
+			return !!plan && !!checked && checked.value === 'later';
+		};
 		// The choices from the driver: source, each setup step, and per device fix values and the year budget.
-		Homey.emit('start_get').then(({ choices, saved }) => {
-			if (saved) {
-				const note = root.querySelector('#saved');
-				note.textContent = Homey.__('repair.start_saved');
-				note.style.display = '';
-			}
-			choices.forEach((c, i) => {
-				const label = el('label', { className: 'homey-form-radio' });
-				label.appendChild(el('input', {
-					className: 'homey-form-radio-input', type: 'radio', name: 'choice', value: c.id, checked: i === 0,
-				}));
-				label.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
-				label.appendChild(el('span', { className: 'homey-form-radio-text', textContent: c.label }));
-				set.appendChild(label);
+		// Planning a change for later offers only the steps that can wait for a date.
+		const showChoices = () => {
+			root.querySelector('#fromGroup').style.display = later() ? '' : 'none';
+			const shown = choices.filter((c) => (later() ? c.plan : c.now !== false));
+			set.innerHTML = '';
+			shown.forEach((c, i) => {
+				radio(set, 'choice', c.id, c.label, i === 0);
 				if (c.info) set.appendChild(el('p', { className: 'homey-subtitle', textContent: c.info }));
 			});
+			root.querySelector('#what').style.display = shown.length > 1 ? '' : 'none';
+		};
+		Homey.emit('start_get').then((result) => {
+			const note = root.querySelector('#saved');
+			if (result.saved) {
+				note.textContent = typeof result.saved === 'string' ? result.saved : Homey.__('repair.start_saved');
+				note.style.display = '';
+			}
+			choices = result.choices;
+			plan = result.plan || null;
+			if (plan) {
+				const whenSet = root.querySelector('#whenChoice');
+				radio(whenSet, 'when', 'now', Homey.__('repair.plan_now'), !plan.pending);
+				radio(whenSet, 'when', 'later', Homey.__('repair.plan_later'), !!plan.pending);
+				whenSet.addEventListener('change', showChoices);
+				const from = root.querySelector('#from');
+				from.value = plan.from;
+				from.min = plan.min;
+				if (plan.pending) {
+					const pending = root.querySelector('#pending');
+					pending.textContent = plan.pending;
+					pending.style.display = '';
+				}
+				root.querySelector('#when').style.display = '';
+			}
+			showChoices();
 		}).catch((error) => Homey.alert(error.message || error, 'error'));
 
 		root.querySelector('#startNext').addEventListener('click', () => {
 			const checked = root.querySelector('input[name="choice"]:checked');
 			if (!checked) return;
-			Homey.emit('start_set', checked.value).then((view) => Homey.showView(view))
+			const from = later() ? root.querySelector('#from').value : null;
+			Homey.emit('start_set', { id: checked.value, from }).then((view) => Homey.showView(view))
 				.catch((error) => Homey.alert(error.message || error, 'error'));
 		});
 		Homey.hideLoadingOverlay();

@@ -50,6 +50,7 @@ const FlowPairs = require('../../lib/helpers/FlowPairs');
 const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
 const PeakTariff = require('../../lib/strategies/PeakTariff');
+const PendingSetup = require('../../lib/helpers/PendingSetup');
 
 const PHASE_CAPS = ['measure_power.l1', 'measure_power.l2', 'measure_power.l3'];
 const PHASE_HISTORY_MS = 90 * 1000;
@@ -235,27 +236,32 @@ class GridDevice extends GenericDevice {
       this.peakSettingsPending = { custom: true };
     }
     if (changedKeys.includes('directionalNettingScheme')) {
-      this.meterMoney = {
-        ...this.meterMoney,
-        hour: 0,
-        day: 0,
-        month: 0,
-        year: 0,
-        ...(typeof this.meterMoney?.contract === 'number' ? { contract: 0 } : {}),
-      };
-      this.fixedMoney = { month: 0, year: 0 };
-      await this.setStoreValue('fixedMoney', this.fixedMoney).catch((err) => this.error(err));
+      const resetMoney = !this.applyingPending;
+      if (resetMoney) {
+        this.meterMoney = {
+          ...this.meterMoney,
+          hour: 0,
+          day: 0,
+          month: 0,
+          year: 0,
+          ...(typeof this.meterMoney?.contract === 'number' ? { contract: 0 } : {}),
+        };
+        this.fixedMoney = { month: 0, year: 0 };
+        await this.setStoreValue('fixedMoney', this.fixedMoney).catch((err) => this.error(err));
+      }
       this.directionalBlockState = null;
       this.lastDirectionalSnapshot = null;
       this.markStoreDirty('directionalBlockState');
       this.markStoreDirty('lastDirectionalSnapshot');
       await this.flushDirtyStore({ force: true });
-      for (const cap of ['meter_money_this_hour', 'meter_money_this_day',
-        'meter_money_this_month', 'meter_money_this_year',
-        'meter_money_this_month_avg', 'meter_money_this_year_avg']) {
-        await this.setCapability(cap, 0).catch(this.error);
+      if (resetMoney) {
+        for (const cap of ['meter_money_this_hour', 'meter_money_this_day',
+          'meter_money_this_month', 'meter_money_this_year',
+          'meter_money_this_month_avg', 'meter_money_this_year_avg']) {
+          await this.setCapability(cap, 0).catch(this.error);
+        }
+        if (typeof this.meterMoney.contract === 'number') await this.setCapability('meter_money_this_contract', 0).catch(this.error);
       }
-      if (typeof this.meterMoney.contract === 'number') await this.setCapability('meter_money_this_contract', 0).catch(this.error);
     }
     if (changedKeys.includes('peakLoadIntervalMinutes')) {
       this.resetPeakWindow();
@@ -442,6 +448,7 @@ class GridDevice extends GenericDevice {
   }
 
   async handleUpdateMeter(reading) {
+    if (PendingSetup.isDue(this)) await PendingSetup.applyIfDue(this).catch((err) => this.error(err));
     if (typeof this.directionalLastWatt === 'number') {
       await this.integrateDirectionalFromSignedPower(this.directionalLastWatt).catch((err) => this.error(err));
     } else {

@@ -32236,8 +32236,12 @@
       ],
       "repair": [
         {
+          "id": "repair_start"
+        },
+        {
           "id": "setup",
           "navigation": {
+            "prev": "repair_start",
             "next": "loading"
           }
         },
