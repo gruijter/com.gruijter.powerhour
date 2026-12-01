@@ -1,4 +1,7 @@
 {
+  "9.0.7": {
+    "en": "Plan a tariff change from a date. Solar export bonus. Simpler price setup with more contract options. Energy widgets split import and export."
+  },
   "9.0.6": {
     "en": "Choose your price forecast source. Flows widget: tap for more or less detail. Better solar forecast learning. Fix block starting in the current slot."
   },
