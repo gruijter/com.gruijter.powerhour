@@ -197,7 +197,9 @@
     "plan_none": "Tak samo jak teraz: nic nie zaplanowano.",
     "plan_date_error": "Wybierz datę po dzisiejszej.",
     "plan_applied": "__name__: zaplanowana zmiana jest teraz aktywna.",
-    "plan_failed": "__name__: zaplanowana zmiana nie powiodła się: __error__"
+    "plan_failed": "__name__: zaplanowana zmiana nie powiodła się: __error__",
+    "nav_done": "Gotowe",
+    "change_more": "Zmień więcej"
   },
   "load_forecast_accuracy": "Śr. błąd __mae__ W (__pct__%), odchylenie __bias__ W, __days__ dni",
   "load_forecast_accuracy_collecting": "Zbieranie danych",

@@ -197,7 +197,9 @@
     "plan_none": "Same as now: nothing planned.",
     "plan_date_error": "Choose a date after today.",
     "plan_applied": "__name__: the planned change is now in use.",
-    "plan_failed": "__name__: the planned change failed: __error__"
+    "plan_failed": "__name__: the planned change failed: __error__",
+    "nav_done": "Done",
+    "change_more": "Change more"
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",

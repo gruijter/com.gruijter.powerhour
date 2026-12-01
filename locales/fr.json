@@ -197,7 +197,9 @@
     "plan_none": "Identique à maintenant : rien de prévu.",
     "plan_date_error": "Choisissez une date après aujourd'hui.",
     "plan_applied": "__name__ : le changement prévu est maintenant actif.",
-    "plan_failed": "__name__ : le changement prévu a échoué : __error__"
+    "plan_failed": "__name__ : le changement prévu a échoué : __error__",
+    "nav_done": "Terminé",
+    "change_more": "Modifier plus"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",

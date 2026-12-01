@@ -197,7 +197,9 @@
     "plan_none": "Samme som nu: intet planlagt.",
     "plan_date_error": "Vælg en dato efter i dag.",
     "plan_applied": "__name__: den planlagte ændring gælder nu.",
-    "plan_failed": "__name__: den planlagte ændring mislykkedes: __error__"
+    "plan_failed": "__name__: den planlagte ændring mislykkedes: __error__",
+    "nav_done": "Færdig",
+    "change_more": "Ændr mere"
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",
   "load_forecast_accuracy_collecting": "Indsamler data",

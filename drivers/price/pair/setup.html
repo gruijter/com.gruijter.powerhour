@@ -1,4 +1,4 @@
-<form class="homey-form" onsubmit="return false;">
+<form class="homey-form" onsubmit="return false;" data-view="price_setup">
 	<fieldset class="homey-form-fieldset" data-step="energy">
 		<legend class="homey-form-legend" data-i18n="price_setup.step_energy"></legend>
 		<div class="homey-form-group">
@@ -84,1039 +84,1046 @@
 </style>
 
 <script>
-	// The same file in pair/ and repair/ of the price driver (lib/helpers/PriceSetup.js).
-	Homey.setTitle(Homey.__('price_setup.title'));
-	document.getElementById('backText').textContent = Homey.__('repair.nav_previous');
-	const PRICE_FIELDS = [
-		'vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
-		'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat',
-	];
-	// Amounts per kWh or m³, each with its own incl. VAT checkbox.
-	const AMOUNTS = ['fixedMarkup', 'tax', 'fixedMarkupTOD', 'fixedMarkupWeekend'];
-	let data = null;
-	let step = 0;
+	// The views of a repair session share one document (the start view comes first and this view can
+	// show twice): own scope, lookups within its own form.
+	(() => {
+		const forms = document.querySelectorAll('form[data-view="price_setup"]');
+		const root = forms[forms.length - 1];
+		const byId = (id) => root.querySelector(`#${CSS.escape(id)}`);
+		// The same file in pair/ and repair/ of the price driver (lib/helpers/PriceSetup.js).
+		Homey.setTitle(Homey.__('price_setup.title'));
+		byId('backText').textContent = Homey.__('repair.nav_previous');
+		const PRICE_FIELDS = [
+			'vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
+			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat',
+		];
+		// Amounts per kWh or m³, each with its own incl. VAT checkbox.
+		const AMOUNTS = ['fixedMarkup', 'tax', 'fixedMarkupTOD', 'fixedMarkupWeekend'];
+		let data = null;
+		let step = 0;
 
-	const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-	const input = (id) => document.getElementById(`set_${id}`);
-	const radio = (name) => {
-		const checked = document.querySelector(`input[name="${name}"]:checked`);
-		return checked ? checked.value : null;
-	};
-	const commodity = () => radio('commodity') || 'power';
-	const isGas = () => commodity() === 'gas';
-	// Water has no market: always a fixed tariff.
-	const isWater = () => commodity() === 'water';
-	const perM3 = () => commodity() !== 'power';
-	const isFixed = () => isWater() || radio('tariffType') === 'fixed';
-	const exportMode = () => (input('exportMode') ? input('exportMode').value : 'market');
-	const hasFloor = () => exportMode() === 'market' && !!(input('export_floor') && input('export_floor').checked);
-	const hasBonus = () => !isFixed() && !['none', 'same'].includes(exportMode()) && !!(input('export_bonus') && input('export_bonus').checked);
-	const hasAdvanced = () => !!(input('show_advanced') && input('show_advanced').checked);
-	const groupOf = (id) => input(id) && input(id).closest('.homey-form-group, .homey-form-checkbox-set');
-	const showField = (id, visible) => {
-		const group = groupOf(id);
-		if (group) group.style.display = visible ? '' : 'none';
-	};
-	// Old dap devices of the chosen energy and tariff type, to take over.
-	const matchingDaps = () => (data.daps || []).filter((d) => d.commodity === commodity()
-		&& d.tariffType === (isFixed() ? 'fixed' : 'dynamic'));
-	// Finish only with a choice of tariff group or a flow that sets its price.
-	const skipFinish = () => {
-		const groups = data.groups[commodity()] || [];
-		const select = input('tariff_update_group');
-		const current = Number((select && select.value) || data.values.tariff_update_group || 1);
-		const flows = ((data.tariffFlows || {})[commodity()] || {})[String(current)] || [];
-		return groups.length <= 1 && (!groups.length || groups[0].group === current) && !flows.length;
-	};
-	const qSteps = (prefix) => QUESTIONS.filter((q) => qOn(q, prefix)).map((q) => `${prefix}q_${q.key}`);
-	const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'import', ...qSteps(''),
-		...(perM3() ? [] : ['export', ...qSteps('export_'), ...(hasFloor() ? ['floor'] : []), ...(hasBonus() ? ['bonus'] : [])]),
-		...(hasAdvanced() ? ['advanced'] : []), ...(skipFinish() ? [] : ['finish'])];
-
-	const fillTakeover = () => {
-		const select = input('importFrom');
-		const current = select.value;
-		select.innerHTML = '';
-		select.appendChild(el('option', { value: '', textContent: Homey.__('price_setup.import_none') }));
-		matchingDaps().forEach((d) => select.appendChild(el('option', { value: d.key, textContent: d.name, selected: d.key === current })));
-	};
-
-	// The values of a taken over device into the fields.
-	const applyValues = (v) => {
-		data.values.powerZone = isGas() ? data.values.powerZone : v.biddingZone;
-		data.values.gasZone = isGas() ? v.biddingZone : data.values.gasZone;
-		data.values.tariff_update_group = v.tariff_update_group;
-		groupsFilled = true;
-		input('tariff_update_group').innerHTML = '';
-		fillZones();
-		// Zone and group are in data.values: their lists are filled when their step shows.
-		Object.keys(v).filter((id) => !['biddingZone', 'tariff_update_group'].includes(id)).forEach((id) => {
-			const inp = input(id);
-			if (!inp || !data.defs[id]) return;
-			if (data.defs[id].type === 'checkbox') {
-				if (inp.tagName === 'SELECT') inp.value = String(!!v[id]);
-				else inp.checked = !!v[id];
-			} else {
-				inp.value = v[id];
-				inp.dispatchEvent(new Event('change'));
-			}
-		});
-		if (input('name')) input('name').value = v.name || '';
-		selectCurrency();
-	};
-
-	// One setting: a checkbox, or a group with a number, text or dropdown.
-	const field = (parent, id, opts = {}) => {
-		const def = data.defs[id] || { type: 'text', label: '' };
-		const value = data.values[id];
-		const box = document.getElementById(parent);
-		if (def.type === 'checkbox') {
-			const set = el('fieldset', { className: 'homey-form-checkbox-set' });
-			const label = el('label', { className: 'homey-form-checkbox' });
-			label.appendChild(el('input', { className: 'homey-form-checkbox-input', type: 'checkbox', id: `set_${id}`, checked: !!value }));
-			label.appendChild(el('span', { className: 'homey-form-checkbox-checkmark' }));
-			label.appendChild(el('span', { className: 'homey-form-checkbox-text', textContent: opts.label || def.label }));
-			set.appendChild(label);
-			if (def.hint && !opts.noHint) set.appendChild(el('p', { className: 'homey-subtitle', textContent: def.hint }));
-			box.appendChild(set);
-			return;
-		}
-		const group = el('div', { className: 'homey-form-group' });
-		group.appendChild(el('label', { className: 'homey-form-label', htmlFor: `set_${id}`, textContent: opts.label || def.label }));
-		if (def.type === 'dropdown' || opts.options) {
-			const select = el('select', { className: 'homey-form-select', id: `set_${id}` });
-			(opts.options || def.options).forEach((o) => select.appendChild(el('option', {
-				value: String(o.id), textContent: o.label, selected: String(o.id) === String(opts.value ?? value),
-			})));
-			group.appendChild(select);
-		} else {
-			const inp = el('input', {
-				className: 'homey-form-input', type: def.type === 'number' ? 'number' : 'text', id: `set_${id}`, value: opts.value ?? value ?? '',
-			});
-			if (def.type === 'number') inp.step = 'any';
-			if (opts.placeholder) inp.placeholder = opts.placeholder;
-			if (opts.vat) {
-				// The amount and whether it includes VAT on one row (no Homey class for a row).
-				const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
-				inp.style.cssText = 'flex:1 1 auto;min-width:0;box-sizing:border-box';
-				const vat = el('select', { className: 'homey-form-select', id: `set_${opts.vat}`, style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
-				[['false', 'price_setup.vat_excl'], ['true', 'price_setup.vat_incl']].forEach(([v, key]) => vat.appendChild(el('option', {
-					value: v, textContent: Homey.__(key), selected: String(!!data.values[opts.vat]) === v,
-				})));
-				row.appendChild(inp);
-				row.appendChild(vat);
-				group.appendChild(row);
-			} else {
-				group.appendChild(inp);
-			}
-		}
-		if (def.hint && !opts.noHint) group.appendChild(el('p', { className: 'homey-subtitle', id: `hint_${id}`, textContent: def.hint }));
-		box.appendChild(group);
-	};
-
-	// The zone list and currency follow the energy type.
-	const fillZones = () => {
-		const select = input('biddingZone');
-		const gas = isGas();
-		const current = gas ? data.values.gasZone : data.values.powerZone;
-		select.innerHTML = '';
-		data.zones[gas ? 'gas' : 'power'].forEach((z) => select.appendChild(el('option', { value: z.id, textContent: z.label, selected: z.id === current })));
-	};
-
-	// A fixed tariff has no market: only the currency, no % markups, and named prices.
-	const applyTariffType = () => {
-		const fixed = isFixed();
-		document.getElementById('marketTitle').textContent = fixed ? data.defs.currency.label : Homey.__('price_setup.step_market');
-		document.getElementById('importTitle').textContent = Homey.__(perM3() ? 'price_setup.step_price' : 'price_setup.step_import');
-		document.getElementById('importHint').style.display = perM3() ? 'none' : '';
-		document.getElementById('importBase').textContent = Homey.__(fixed ? 'price_setup.import_base_fixed' : 'price_setup.import_base_market');
-		showField('biddingZone', !fixed);
-		showField('priceInterval', !fixed && !isGas());
-		showField('marketFloor', !fixed);
-		showField('volumeTiers', !perM3());
-		showVolumePeriods();
-		showField('export_bonus', !fixed);
-		const bonusMax = groupOf('export_bonusMax');
-		if (bonusMax) bonusMax.querySelector('.homey-form-label').textContent = `${data.defs.export_bonusMax.label} ${Homey.__('price_setup.unit_label').replace('__unit__', 'kWh')}`;
-		showCurrencyFields();
-		// Labels with the unit of the energy (kWh or m³); a fixed tariff names its prices.
-		const perUnit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
-		const setText = (id, text) => {
-			const node = typeof id === 'string' ? document.getElementById(id) : id;
-			if (!node) return;
-			node.textContent = text;
-			node.style.display = text ? '' : 'none';
+		const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+		const input = (id) => byId(`set_${id}`);
+		const radio = (name) => {
+			const checked = root.querySelector(`input[name="${name}"]:checked`);
+			return checked ? checked.value : null;
 		};
-		['', 'export_'].forEach((prefix) => {
-			AMOUNTS.forEach((id) => {
-				let base = data.defs[`${prefix}${id}`].label;
-				if (id === 'tax') base = Homey.__(`price_setup.${prefix ? 'label_tax_export' : `label_tax${isWater() ? '_water' : ''}`}`);
-				if ((fixed || (prefix && exportMode() === 'fixed')) && id === 'fixedMarkup') {
-					base = Homey.__(perM3() ? 'price_setup.step_price' : `price_setup.${prefix ? 'feed_in_price' : 'fixed_price'}`);
-				}
-				groupOf(`${prefix}${id}`).querySelector('.homey-form-label').textContent = `${base} ${perUnit}`;
-			});
-			const fixedSide = fixed || (prefix && exportMode() === 'fixed');
-			setText(`hint_${prefix}fixedMarkup`, fixedSide ? '' : Homey.__(prefix ? 'price_setup.hint_markup_export' : 'price_setup.hint_markup'));
-			setText(`hint_${prefix}vat`, prefix ? '' : Homey.__('price_setup.hint_vat'));
-			setText(`hint_${prefix}tax`, isWater() ? '' : Homey.__(prefix ? 'price_setup.q_tax_hint' : 'price_setup.hint_tax'));
-			setText(`hint_${prefix}variableMarkup`, Homey.__(fixed ? 'price_setup.pct_supply' : 'price_setup.pct_market'));
-			const pct = groupOf(`${prefix}q_pct`);
-			if (pct) {
-				pct.querySelector('.homey-form-checkbox-text').textContent = Homey.__(fixed ? 'price_setup.q_pct_fixed' : 'price_setup.q_pct');
-				setText(pct.querySelector('.homey-subtitle'), fixed ? '' : Homey.__('price_setup.q_pct_hint'));
-			}
-			document.querySelectorAll(`[data-side="${prefix || 'import_'}"]`).forEach((node) => {
-				node.textContent = Homey.__(perM3() ? 'price_setup.step_price' : `price_setup.step_${prefix ? 'export' : 'import'}`);
-			});
-			setText(`hint_${prefix}fixedMarkupTOD`, Homey.__('price_setup.tod_hint'));
-			setText(`hint_${prefix}fixedMarkupWeekend`, Homey.__('price_setup.weekend_hint'));
-		});
-	};
-
-	const zoneChanged = () => {
-		const zone = input('biddingZone').value;
-		if (isGas()) data.values.gasZone = zone;
-		else data.values.powerZone = zone;
-		const cur = data.currencies[zone];
-		if (!cur || isGas()) return;
-		input('currency').value = cur.symbol;
-		input('fetchExchangeRate').value = cur.code;
-		input('moneyDecimals').value = cur.decimals;
-		selectCurrency();
-	};
-
-	// One dropdown for currency and exchange rate; 'other' shows both fields to fill in.
-	const currencyKey = (c) => `${c.symbol}|${c.code}`;
-	const selectCurrency = () => {
-		const key = currencyKey({ symbol: input('currency').value, code: input('fetchExchangeRate').value });
-		const select = input('currencyChoice');
-		select.value = data.currencyList.some((c) => currencyKey(c) === key) ? key : 'other';
-		showCurrencyFields();
-	};
-	const showCurrencyFields = () => {
-		const other = input('currencyChoice').value === 'other';
-		showField('currency', other);
-		showField('fetchExchangeRate', other && !isFixed());
-		// A rate of its own only without the daily update; a fixed tariff is in the currency itself.
-		showField('exchangeRate', other && !isFixed() && input('fetchExchangeRate').value === 'NONE');
-		showField('moneyDecimals', other);
-	};
-
-	// The advanced step: market settings only with a market price, export ones only for electricity.
-	const showAdvancedFields = () => {
-		const market = !isFixed();
-		showField('priceProvider', market);
-		showField('entsoeApiKey', market && input('priceProvider').value === 'ENTSOE');
-		showField('forecastEnable', market && !perM3());
-		showField('forecastProvider', market && !perM3() && input('forecastEnable').checked);
-		showField('energyForecastApiKey', market && !perM3() && input('forecastEnable').checked);
-		showField('variableMarkupAbsPrice', market);
-		showField('export_variableMarkupAbsPrice', market && !perM3());
-		showField('export_formula', !perM3());
-		showField('export_show_chart_line', !perM3());
-	};
-	const currencyChosen = () => {
-		const value = input('currencyChoice').value;
-		if (value !== 'other') {
-			const [symbol, code] = value.split('|');
-			input('currency').value = symbol;
-			input('fetchExchangeRate').value = code;
-			const chosen = data.currencyList.find((c) => currencyKey(c) === value);
-			if (chosen) input('moneyDecimals').value = chosen.decimals;
-		}
-		showCurrencyFields();
-	};
-
-	const collect = () => {
-		const values = {
-			commodity: commodity(),
-			tariffType: isFixed() ? 'fixed' : 'dynamic',
-			name: input('name') ? input('name').value : '',
-			importFrom: matchingDaps().length && input('importFrom') ? input('importFrom').value : '',
-		};
-		Object.keys(data.defs).forEach((id) => {
-			const inp = input(id);
-			if (!inp) return;
-			if (data.defs[id].type !== 'checkbox') values[id] = inp.value;
-			else values[id] = inp.tagName === 'SELECT' ? inp.value === 'true' : inp.checked;
-		});
-		const reset = (id) => {
-			if (data.defs[id]) values[id] = defaultOf(id);
-		};
-		['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
-			if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
-		}));
-		const weekend = QUESTIONS.find((q) => q.key === 'weekend');
-		if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
-		const mode = exportMode();
-		if (mode === 'same') {
-			SAME.forEach((id) => { values[`export_${id}`] = values[id]; });
-			['export_bonus', 'export_variableMarkupAbsPrice'].forEach(reset);
-		}
-		if (mode !== 'market') {
-			reset('export_floor');
-			if (!isFixed() && mode !== 'same') {
-				values.export_variableMarkup = -100;
-				reset('export_variableMarkupAbsPrice');
-			}
-		}
-		if (mode === 'none') ['export_fixedMarkup', 'export_bonus', 'export_show_chart_line'].forEach(reset);
-		return values;
-	};
-
-	// Time of day markup as rows 'from time: markup'; the text setting ('7:0.05;22:30:0') stays the
-	// stored value, in the hidden input. Times within the hour only with 15 minute electricity prices.
-	const dayNightDefault = {};
-	const todEditor = (id) => {
-		const text = input(id);
-		const row = text.parentNode;
-		text.style.display = 'none';
-		const list = el('div');
-		row.parentNode.insertBefore(list, row.nextSibling);
-		// The incl./excl. VAT choice stays on the label row, right aligned like the other amounts.
-		row.insertBefore(el('div', { style: 'flex:1 1 auto;min-width:0' }), text);
-		const parse = () => String(text.value || '').replace(/\s/g, '').split(';').filter(Boolean)
-			.map((part) => part.split(':'))
-			.filter((p) => (p.length === 2 || p.length === 3) && Number.isInteger(Number(p[0])) && Number(p[0]) >= 0 && Number(p[0]) < 24
-				&& [0, 15, 30, 45].includes(p.length === 3 ? Number(p[1]) : 0))
-			.map((p) => ({ hour: Number(p[0]) + (p.length === 3 ? Number(p[1]) / 60 : 0), markup: p[p.length - 1] }));
-		const time = (hour) => {
-			const h = Math.floor(hour);
-			const m = Math.round((hour - h) * 60);
-			return m ? `${h}:${pad(m)}` : `${h}`;
-		};
-		const write = (rows) => {
-			text.value = rows.filter((r) => r.markup !== '' && Number.isFinite(Number(r.markup)))
-				.sort((a, b) => a.hour - b.hour).map((r) => `${time(r.hour)}:${Number(r.markup)}`).join(';');
-		};
-		const quarters = () => !perM3() && (isFixed() || input('priceInterval').value === '15');
-		const pad = (n) => String(n).padStart(2, '0');
-		const render = (rows) => {
-			list.innerHTML = '';
-			rows.forEach((r, i) => {
-				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
-				line.appendChild(el('span', { className: 'homey-form-label', textContent: Homey.__('price_setup.tod_from') }));
-				const hour = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
-				const step = quarters() ? 0.25 : 1;
-				const times = [];
-				for (let h = 0; h < 24; h += step) times.push(h);
-				if (!times.includes(r.hour)) times.push(r.hour);
-				times.sort((a, b) => a - b).forEach((h) => {
-					const m = Math.round((h - Math.floor(h)) * 60);
-					hour.appendChild(el('option', { value: String(h), textContent: `${pad(Math.floor(h))}:${pad(m)}`, selected: h === r.hour }));
-				});
-				const amount = el('input', {
-					className: 'homey-form-input', type: 'number', step: 'any', value: r.markup, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
-				});
-				const remove = el('button', {
-					className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
-				});
-				hour.addEventListener('change', () => { rows[i].hour = Number(hour.value); write(rows); });
-				amount.addEventListener('input', () => { rows[i].markup = amount.value; write(rows); });
-				remove.addEventListener('click', () => { rows.splice(i, 1); write(rows); render(rows); });
-				[hour, amount, remove].forEach((node) => line.appendChild(node));
-				list.appendChild(line);
-			});
-		};
-		const buttons = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
-		const small = 'width:auto;min-width:0;flex:0 0 auto';
-		const add = el('button', {
-			className: 'homey-button-transparent', textContent: Homey.__('price_setup.tod_add'), type: 'button', style: small,
-		});
-		const dayNight = el('button', {
-			className: 'homey-button-transparent', textContent: Homey.__('price_setup.tod_daynight'), type: 'button', style: small,
-		});
-		let rows = parse();
-		dayNightDefault[id] = () => {
-			if (!rows.length) dayNight.click();
-		};
-		add.addEventListener('click', () => {
-			const last = rows.length ? rows[rows.length - 1].hour : 6;
-			rows.push({ hour: (last + 1) % 24, markup: '0' });
-			write(rows);
-			render(rows);
-		});
-		dayNight.addEventListener('click', () => {
-			rows = [{ hour: 7, markup: '0' }, { hour: 23, markup: '0' }];
-			write(rows);
-			render(rows);
-		});
-		buttons.appendChild(add);
-		buttons.appendChild(dayNight);
-		list.parentNode.insertBefore(buttons, list.nextSibling);
-		render(rows);
-		// 'Same as import' copies the text: show it as rows again.
-		text.addEventListener('change', () => { rows = parse(); render(rows); });
-		// The time choices follow energy type, tariff type and price interval.
-		document.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', () => render(rows)));
-		input('priceInterval').addEventListener('change', () => render(rows));
-	};
-
-	// Another time of day schedule in some months (e.g. winter): a checkbox, the months from-until and
-	// the schedule. Its own setting, placed under the time of day markup; unticked clears the months.
-	const seasonEditor = (box, prefix) => {
-		const monthsId = `${prefix}fixedMarkupTODMonths`;
-		const seasonId = `${prefix}fixedMarkupTODSeason`;
-		const toggleId = `${prefix}seasonOn`;
-		const before = groupOf(`${prefix}fixedMarkupWeekend`);
-		const container = document.getElementById(box);
-		const place = () => container.insertBefore(container.lastElementChild, before);
-		data.defs[toggleId] = { type: 'checkbox', label: data.defs[seasonId].label };
-		data.values[toggleId] = !!String(data.values[monthsId] || '').trim();
-		field(box, toggleId, { noHint: true });
-		place();
-		delete data.defs[toggleId];
-		field(box, monthsId);
-		place();
-		field(box, seasonId, { noHint: true, label: data.defs[`${prefix}fixedMarkupTOD`].label });
-		place();
-		const seasonInput = input(seasonId);
-		const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
-		seasonInput.parentNode.insertBefore(row, seasonInput);
-		row.appendChild(seasonInput);
-		const text = input(monthsId);
-		text.style.display = 'none';
-		const months = Homey.__('budget.months').split(',');
-		const month = (m) => Number.isInteger(m) && m >= 1 && m <= 12;
-		const [a, b] = String(text.value || '').split('-').filter(Boolean).map(Number);
-		const range = [month(a) ? a : 11, month(b) ? b : 3];
-		const line = el('div', { style: 'display:flex;gap:8px;align-items:center' });
-		const select = (k) => {
-			const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;box-sizing:border-box' });
-			months.forEach((m, i) => sel.appendChild(el('option', { value: String(i + 1), textContent: m, selected: i + 1 === range[k] })));
-			sel.addEventListener('change', () => { range[k] = Number(sel.value); write(); });
-			return sel;
-		};
-		const toggle = input(toggleId);
-		const write = () => { text.value = toggle.checked ? `${range[0]}-${range[1]}` : ''; };
-		line.appendChild(select(0));
-		line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
-		line.appendChild(select(1));
-		text.parentNode.insertBefore(line, text);
-		const showSeason = () => {
-			showField(monthsId, toggle.checked);
-			showField(seasonId, toggle.checked);
-		};
-		toggle.addEventListener('change', () => { write(); showSeason(); });
-		showSeason();
-	};
-
-	// Volume tiers as rows 'from kWh: markup'; the text setting ('0:0;5000:0.1') stays the stored value.
-	const tierEditor = (prefix) => {
-		const id = `${prefix}volumeTiers`;
-		const text = input(id);
-		const row = text.parentNode;
-		text.style.display = 'none';
-		const list = el('div');
-		row.parentNode.insertBefore(list, row.nextSibling);
-		row.insertBefore(el('div', { style: 'flex:1 1 auto;min-width:0' }), text);
-		const parse = () => String(text.value || '').replace(/\s/g, '').split(';').filter(Boolean)
-			.map((part) => part.split(':')).filter((p) => p.length === 2)
-			.map((p) => ({ from: p[0], markup: p[1] }));
-		const write = (rows) => {
-			text.value = rows.filter((r) => r.from !== '' && r.markup !== '' && Number(r.from) >= 0 && Number.isFinite(Number(r.markup)))
-				.sort((x, y) => Number(x.from) - Number(y.from)).map((r) => `${Number(r.from)}:${Number(r.markup)}`).join(';');
-			showVolumePeriods();
-		};
-		// Without steps only the label and the add button: no VAT choice or explanation yet.
-		const render = (rows) => {
-			list.innerHTML = '';
-			row.style.display = rows.length ? '' : 'none';
-			const hint = document.getElementById(`hint_${id}`);
-			if (hint) hint.style.display = rows.length ? '' : 'none';
-			rows.forEach((r, i) => {
-				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
-				line.appendChild(el('span', { className: 'homey-form-label', textContent: Homey.__('price_setup.tod_from') }));
-				const kwh = el('input', {
-					className: 'homey-form-input', type: 'number', step: 'any', min: '0', value: r.from, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
-				});
-				const amount = el('input', {
-					className: 'homey-form-input', type: 'number', step: 'any', value: r.markup, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
-				});
-				const remove = el('button', {
-					className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
-				});
-				kwh.addEventListener('input', () => { rows[i].from = kwh.value; write(rows); });
-				amount.addEventListener('input', () => { rows[i].markup = amount.value; write(rows); });
-				remove.addEventListener('click', () => { rows.splice(i, 1); write(rows); render(rows); });
-				[kwh, el('span', { textContent: 'kWh' }), amount, remove].forEach((node) => line.appendChild(node));
-				list.appendChild(line);
-			});
-		};
-		const add = el('button', {
-			className: 'homey-button-transparent', textContent: Homey.__('price_setup.tier_add'), type: 'button', style: 'width:auto;min-width:0',
-		});
-		const rows = parse();
-		add.addEventListener('click', () => {
-			const last = rows.length ? Number(rows[rows.length - 1].from) || 0 : 0;
-			rows.push({ from: String(rows.length ? last + 1000 : 0), markup: '0' });
-			write(rows);
-			render(rows);
-		});
-		list.parentNode.insertBefore(add, list.nextSibling);
-		render(rows);
-	};
-	const showVolumePeriods = () => ['', 'export_'].forEach((prefix) => {
-		const tiers = input(`${prefix}volumeTiers`);
-		showField(`${prefix}volumePeriod`, !!tiers && !!tiers.value && !(perM3() && !prefix));
-	});
-
-	// Optional parts behind a question: only ticked ones show; unticked ones store their defaults.
-	const QUESTIONS = [
-		{ key: 'pct', ids: ['variableMarkup'] },
-		{ key: 'tod', ids: ['fixedMarkupTOD', 'seasonOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason'] },
-		{ key: 'weekend', ids: ['fixedMarkupWeekend', 'holidaysAsWeekend'] },
-		{ key: 'volume', ids: ['volumeTiers', 'volumePeriod'] },
-	];
-	const qIds = (q, prefix) => q.ids.filter((id) => !(prefix && id === 'holidaysAsWeekend'))
-		.map((id) => (id === 'holidaysAsWeekend' ? id : `${prefix}${id}`));
-	const qShown = (q, prefix) => {
-		if (prefix && ['none', 'same'].includes(exportMode())) return false;
-		if (q.key === 'pct') return (prefix ? exportMode() === 'market' : !isFixed()) || isSet(`${prefix}variableMarkup`);
-		if (q.key === 'volume') return !perM3();
-		if (isWater() && ['tod', 'weekend'].includes(q.key)) return qIds(q, prefix).some(isSet);
-		return true;
-	};
-	const qOn = (q, prefix) => qShown(q, prefix) && !!input(`${prefix}q_${q.key}`) && input(`${prefix}q_${q.key}`).checked;
-	const defaultOf = (id) => (data.defs[id] && data.defs[id].value !== undefined ? data.defs[id].value : '');
-	const isSet = (id) => {
-		const v = data.values[id];
-		if (['seasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
-		if (v === undefined || v === null || v === false || String(v).trim() === '') return false;
-		if (id === 'export_variableMarkup' && Number(v) === -100) return false;
-		const def = defaultOf(id);
-		return typeof def === 'number' ? Number(v) !== def : String(v) !== String(def);
-	};
-	// Each ticked question is a step of its own after the checklist: ticking never moves the fields on the page.
-	const arrangeQuestions = () => ['', 'export_'].forEach((prefix) => {
-		const boxId = prefix ? 'export' : 'import';
-		const box = document.getElementById(boxId);
-		const anchor = groupOf(prefix ? 'export_floor' : 'marketFloor');
-		const title = el('p', { className: 'homey-form-label', id: `${prefix}qTitle`, textContent: Homey.__('price_setup.q_title') });
-		title.dataset.pageBreak = 'true';
-		box.insertBefore(title, anchor);
-		const form = document.querySelector('form');
-		const before = document.querySelector(`[data-step="${prefix ? 'floor' : 'export'}"]`);
-		QUESTIONS.forEach((q) => {
-			const id = `${prefix}q_${q.key}`;
-			data.defs[id] = { type: 'checkbox', label: Homey.__(`price_setup.q_${q.key}`), hint: Homey.__(`price_setup.q_${q.key}_hint`) };
-			data.values[id] = qIds(q, prefix).some(isSet);
-			field(boxId, id);
-			delete data.defs[id];
-			box.insertBefore(box.lastElementChild, anchor);
-			const set = el('fieldset', { className: 'homey-form-fieldset' });
-			set.dataset.step = id;
-			set.style.display = 'none';
-			set.appendChild(el('legend', { className: 'homey-form-legend', textContent: Homey.__(`price_setup.step_q_${q.key}`) }));
-			const side = el('p', { className: 'homey-subtitle' });
-			side.dataset.side = prefix || 'import_';
-			set.appendChild(side);
-			const container = el('div', { id: `${id}_box` });
-			set.appendChild(container);
-			CONTAINERS.push(container.id);
-			qIds(q, prefix).forEach((sub) => {
-				const group = groupOf(sub);
-				if (group) container.appendChild(group);
-			});
-			set.appendChild(el('p', { className: 'homey-subtitle', id: `${id}Now` }));
-			form.insertBefore(set, before);
-		});
-		if (prefix) {
-			[['export_floor', 'q_floor_hint'], ['export_bonus', 'q_bonus_hint']].forEach(([fid, key]) => {
-				groupOf(fid).appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__(`price_setup.${key}`) }));
-			});
-		}
-	});
-
-	// What export pays: the market price, the import price (net metering), a fixed amount (market times 0) or nothing.
-	const SAME = ['vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
-		'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
-	let exportModeTouched = false;
-	const startExportMode = () => {
-		const v = data.values;
-		const same = SAME.every((id) => String(v[id] ?? '') === String(v[`export_${id}`] ?? ''));
-		if (data.repairing && same && SAME.some(isSet) && !v.export_floor && !v.export_bonus) return 'same';
-		const vm = Number(data.values.export_variableMarkup);
-		const any = ['export_fixedMarkup', 'export_tax', 'export_fixedMarkupTOD', 'export_fixedMarkupWeekend', 'export_volumeTiers'].some(isSet)
-			|| !!data.values.export_floor || !!data.values.export_bonus;
-		if (data.repairing && !any && (vm === -100 || data.values.tariffType === 'fixed')) return 'none';
-		return vm === -100 ? 'fixed' : 'market';
-	};
-	const fillExportModes = () => {
-		const select = input('exportMode');
-		const ids = isFixed() ? ['fixed', 'same', 'none'] : ['market', 'same', 'fixed', 'none'];
-		const current = exportModeTouched ? select.value : data.exportMode;
-		select.innerHTML = '';
-		ids.forEach((id) => select.appendChild(el('option', { value: id, textContent: Homey.__(`price_setup.export_${id}`) })));
-		select.value = ids.includes(current) ? current : ids[0];
-	};
-	const showQuestions = () => {
-		['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
-			groupOf(`${prefix}q_${q.key}`).classList.toggle('q-off', !qShown(q, prefix));
-		}));
-		const mode = exportMode();
-		['export_vat', 'export_fixedMarkup', 'export_tax', 'export_bonus'].forEach((id) => {
+		const commodity = () => radio('commodity') || 'power';
+		const isGas = () => commodity() === 'gas';
+		// Water has no market: always a fixed tariff.
+		const isWater = () => commodity() === 'water';
+		const perM3 = () => commodity() !== 'power';
+		const isFixed = () => isWater() || radio('tariffType') === 'fixed';
+		const exportMode = () => (input('exportMode') ? input('exportMode').value : 'market');
+		const hasFloor = () => exportMode() === 'market' && !!(input('export_floor') && input('export_floor').checked);
+		const hasBonus = () => !isFixed() && !['none', 'same'].includes(exportMode()) && !!(input('export_bonus') && input('export_bonus').checked);
+		const hasAdvanced = () => !!(input('show_advanced') && input('show_advanced').checked);
+		const groupOf = (id) => input(id) && input(id).closest('.homey-form-group, .homey-form-checkbox-set');
+		const showField = (id, visible) => {
 			const group = groupOf(id);
-			if (group) group.classList.toggle('q-off', mode === 'none' || mode === 'same');
-		});
-		document.getElementById('export_qTitle').classList.toggle('q-off', mode === 'none' || mode === 'same');
-		document.getElementById('qTitle').classList.toggle('q-off', !QUESTIONS.some((q) => qShown(q, '')) && isFixed());
-		groupOf('export_floor').classList.toggle('q-off', mode !== 'market');
-	};
+			if (group) group.style.display = visible ? '' : 'none';
+		};
+		// Old dap devices of the chosen energy and tariff type, to take over.
+		const matchingDaps = () => (data.daps || []).filter((d) => d.commodity === commodity()
+			&& d.tariffType === (isFixed() ? 'fixed' : 'dynamic'));
+		// Finish only with a choice of tariff group or a flow that sets its price.
+		const skipFinish = () => {
+			const groups = data.groups[commodity()] || [];
+			const select = input('tariff_update_group');
+			const current = Number((select && select.value) || data.values.tariff_update_group || 1);
+			const flows = ((data.tariffFlows || {})[commodity()] || {})[String(current)] || [];
+			return groups.length <= 1 && (!groups.length || groups[0].group === current) && !flows.length;
+		};
+		const qSteps = (prefix) => QUESTIONS.filter((q) => qOn(q, prefix)).map((q) => `${prefix}q_${q.key}`);
+		const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'import', ...qSteps(''),
+			...(perM3() ? [] : ['export', ...qSteps('export_'), ...(hasFloor() ? ['floor'] : []), ...(hasBonus() ? ['bonus'] : [])]),
+			...(hasAdvanced() ? ['advanced'] : []), ...(skipFinish() ? [] : ['finish'])];
 
-	// The price now under the import and export step, after each change.
-	let nowTimer = null;
-	const showNow = () => {
-		clearTimeout(nowTimer);
-		const name = steps()[step];
-		const kind = name === 'export' || name.startsWith('export_q_') ? 'export' : 'import';
-		document.querySelectorAll('[id$="Now"]').forEach((node) => {
-			if (node.id !== `${name}Now`) node.textContent = '';
+		const fillTakeover = () => {
+			const select = input('importFrom');
+			const current = select.value;
+			select.innerHTML = '';
+			select.appendChild(el('option', { value: '', textContent: Homey.__('price_setup.import_none') }));
+			matchingDaps().forEach((d) => select.appendChild(el('option', { value: d.key, textContent: d.name, selected: d.key === current })));
+		};
+
+		// The values of a taken over device into the fields.
+		const applyValues = (v) => {
+			data.values.powerZone = isGas() ? data.values.powerZone : v.biddingZone;
+			data.values.gasZone = isGas() ? v.biddingZone : data.values.gasZone;
+			data.values.tariff_update_group = v.tariff_update_group;
+			groupsFilled = true;
+			input('tariff_update_group').innerHTML = '';
+			fillZones();
+			// Zone and group are in data.values: their lists are filled when their step shows.
+			Object.keys(v).filter((id) => !['biddingZone', 'tariff_update_group'].includes(id)).forEach((id) => {
+				const inp = input(id);
+				if (!inp || !data.defs[id]) return;
+				if (data.defs[id].type === 'checkbox') {
+					if (inp.tagName === 'SELECT') inp.value = String(!!v[id]);
+					else inp.checked = !!v[id];
+				} else {
+					inp.value = v[id];
+					inp.dispatchEvent(new Event('change'));
+				}
+			});
+			if (input('name')) input('name').value = v.name || '';
+			selectCurrency();
+		};
+
+		// One setting: a checkbox, or a group with a number, text or dropdown.
+		const field = (parent, id, opts = {}) => {
+			const def = data.defs[id] || { type: 'text', label: '' };
+			const value = data.values[id];
+			const box = byId(parent);
+			if (def.type === 'checkbox') {
+				const set = el('fieldset', { className: 'homey-form-checkbox-set' });
+				const label = el('label', { className: 'homey-form-checkbox' });
+				label.appendChild(el('input', { className: 'homey-form-checkbox-input', type: 'checkbox', id: `set_${id}`, checked: !!value }));
+				label.appendChild(el('span', { className: 'homey-form-checkbox-checkmark' }));
+				label.appendChild(el('span', { className: 'homey-form-checkbox-text', textContent: opts.label || def.label }));
+				set.appendChild(label);
+				if (def.hint && !opts.noHint) set.appendChild(el('p', { className: 'homey-subtitle', textContent: def.hint }));
+				box.appendChild(set);
+				return;
+			}
+			const group = el('div', { className: 'homey-form-group' });
+			group.appendChild(el('label', { className: 'homey-form-label', htmlFor: `set_${id}`, textContent: opts.label || def.label }));
+			if (def.type === 'dropdown' || opts.options) {
+				const select = el('select', { className: 'homey-form-select', id: `set_${id}` });
+				(opts.options || def.options).forEach((o) => select.appendChild(el('option', {
+					value: String(o.id), textContent: o.label, selected: String(o.id) === String(opts.value ?? value),
+				})));
+				group.appendChild(select);
+			} else {
+				const inp = el('input', {
+					className: 'homey-form-input', type: def.type === 'number' ? 'number' : 'text', id: `set_${id}`, value: opts.value ?? value ?? '',
+				});
+				if (def.type === 'number') inp.step = 'any';
+				if (opts.placeholder) inp.placeholder = opts.placeholder;
+				if (opts.vat) {
+					// The amount and whether it includes VAT on one row (no Homey class for a row).
+					const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+					inp.style.cssText = 'flex:1 1 auto;min-width:0;box-sizing:border-box';
+					const vat = el('select', { className: 'homey-form-select', id: `set_${opts.vat}`, style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
+					[['false', 'price_setup.vat_excl'], ['true', 'price_setup.vat_incl']].forEach(([v, key]) => vat.appendChild(el('option', {
+						value: v, textContent: Homey.__(key), selected: String(!!data.values[opts.vat]) === v,
+					})));
+					row.appendChild(inp);
+					row.appendChild(vat);
+					group.appendChild(row);
+				} else {
+					group.appendChild(inp);
+				}
+			}
+			if (def.hint && !opts.noHint) group.appendChild(el('p', { className: 'homey-subtitle', id: `hint_${id}`, textContent: def.hint }));
+			box.appendChild(group);
+		};
+
+		// The zone list and currency follow the energy type.
+		const fillZones = () => {
+			const select = input('biddingZone');
+			const gas = isGas();
+			const current = gas ? data.values.gasZone : data.values.powerZone;
+			select.innerHTML = '';
+			data.zones[gas ? 'gas' : 'power'].forEach((z) => select.appendChild(el('option', { value: z.id, textContent: z.label, selected: z.id === current })));
+		};
+
+		// A fixed tariff has no market: only the currency, no % markups, and named prices.
+		const applyTariffType = () => {
+			const fixed = isFixed();
+			byId('marketTitle').textContent = fixed ? data.defs.currency.label : Homey.__('price_setup.step_market');
+			byId('importTitle').textContent = Homey.__(perM3() ? 'price_setup.step_price' : 'price_setup.step_import');
+			byId('importHint').style.display = perM3() ? 'none' : '';
+			byId('importBase').textContent = Homey.__(fixed ? 'price_setup.import_base_fixed' : 'price_setup.import_base_market');
+			showField('biddingZone', !fixed);
+			showField('priceInterval', !fixed && !isGas());
+			showField('marketFloor', !fixed);
+			showField('volumeTiers', !perM3());
+			showVolumePeriods();
+			showField('export_bonus', !fixed);
+			const bonusMax = groupOf('export_bonusMax');
+			if (bonusMax) bonusMax.querySelector('.homey-form-label').textContent = `${data.defs.export_bonusMax.label} ${Homey.__('price_setup.unit_label').replace('__unit__', 'kWh')}`;
+			showCurrencyFields();
+			// Labels with the unit of the energy (kWh or m³); a fixed tariff names its prices.
+			const perUnit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
+			const setText = (id, text) => {
+				const node = typeof id === 'string' ? byId(id) : id;
+				if (!node) return;
+				node.textContent = text;
+				node.style.display = text ? '' : 'none';
+			};
+			['', 'export_'].forEach((prefix) => {
+				AMOUNTS.forEach((id) => {
+					let base = data.defs[`${prefix}${id}`].label;
+					if (id === 'tax') base = Homey.__(`price_setup.${prefix ? 'label_tax_export' : `label_tax${isWater() ? '_water' : ''}`}`);
+					if ((fixed || (prefix && exportMode() === 'fixed')) && id === 'fixedMarkup') {
+						base = Homey.__(perM3() ? 'price_setup.step_price' : `price_setup.${prefix ? 'feed_in_price' : 'fixed_price'}`);
+					}
+					groupOf(`${prefix}${id}`).querySelector('.homey-form-label').textContent = `${base} ${perUnit}`;
+				});
+				const fixedSide = fixed || (prefix && exportMode() === 'fixed');
+				setText(`hint_${prefix}fixedMarkup`, fixedSide ? '' : Homey.__(prefix ? 'price_setup.hint_markup_export' : 'price_setup.hint_markup'));
+				setText(`hint_${prefix}vat`, prefix ? '' : Homey.__('price_setup.hint_vat'));
+				setText(`hint_${prefix}tax`, isWater() ? '' : Homey.__(prefix ? 'price_setup.q_tax_hint' : 'price_setup.hint_tax'));
+				setText(`hint_${prefix}variableMarkup`, Homey.__(fixed ? 'price_setup.pct_supply' : 'price_setup.pct_market'));
+				const pct = groupOf(`${prefix}q_pct`);
+				if (pct) {
+					pct.querySelector('.homey-form-checkbox-text').textContent = Homey.__(fixed ? 'price_setup.q_pct_fixed' : 'price_setup.q_pct');
+					setText(pct.querySelector('.homey-subtitle'), fixed ? '' : Homey.__('price_setup.q_pct_hint'));
+				}
+				root.querySelectorAll(`[data-side="${prefix || 'import_'}"]`).forEach((node) => {
+					node.textContent = Homey.__(perM3() ? 'price_setup.step_price' : `price_setup.step_${prefix ? 'export' : 'import'}`);
+				});
+				setText(`hint_${prefix}fixedMarkupTOD`, Homey.__('price_setup.tod_hint'));
+				setText(`hint_${prefix}fixedMarkupWeekend`, Homey.__('price_setup.weekend_hint'));
+			});
+		};
+
+		const zoneChanged = () => {
+			const zone = input('biddingZone').value;
+			if (isGas()) data.values.gasZone = zone;
+			else data.values.powerZone = zone;
+			const cur = data.currencies[zone];
+			if (!cur || isGas()) return;
+			input('currency').value = cur.symbol;
+			input('fetchExchangeRate').value = cur.code;
+			input('moneyDecimals').value = cur.decimals;
+			selectCurrency();
+		};
+
+		// One dropdown for currency and exchange rate; 'other' shows both fields to fill in.
+		const currencyKey = (c) => `${c.symbol}|${c.code}`;
+		const selectCurrency = () => {
+			const key = currencyKey({ symbol: input('currency').value, code: input('fetchExchangeRate').value });
+			const select = input('currencyChoice');
+			select.value = data.currencyList.some((c) => currencyKey(c) === key) ? key : 'other';
+			showCurrencyFields();
+		};
+		const showCurrencyFields = () => {
+			const other = input('currencyChoice').value === 'other';
+			showField('currency', other);
+			showField('fetchExchangeRate', other && !isFixed());
+			// A rate of its own only without the daily update; a fixed tariff is in the currency itself.
+			showField('exchangeRate', other && !isFixed() && input('fetchExchangeRate').value === 'NONE');
+			showField('moneyDecimals', other);
+		};
+
+		// The advanced step: market settings only with a market price, export ones only for electricity.
+		const showAdvancedFields = () => {
+			const market = !isFixed();
+			showField('priceProvider', market);
+			showField('entsoeApiKey', market && input('priceProvider').value === 'ENTSOE');
+			showField('forecastEnable', market && !perM3());
+			showField('forecastProvider', market && !perM3() && input('forecastEnable').checked);
+			showField('energyForecastApiKey', market && !perM3() && input('forecastEnable').checked);
+			showField('variableMarkupAbsPrice', market);
+			showField('export_variableMarkupAbsPrice', market && !perM3());
+			showField('export_formula', !perM3());
+			showField('export_show_chart_line', !perM3());
+		};
+		const currencyChosen = () => {
+			const value = input('currencyChoice').value;
+			if (value !== 'other') {
+				const [symbol, code] = value.split('|');
+				input('currency').value = symbol;
+				input('fetchExchangeRate').value = code;
+				const chosen = data.currencyList.find((c) => currencyKey(c) === value);
+				if (chosen) input('moneyDecimals').value = chosen.decimals;
+			}
+			showCurrencyFields();
+		};
+
+		const collect = () => {
+			const values = {
+				commodity: commodity(),
+				tariffType: isFixed() ? 'fixed' : 'dynamic',
+				name: input('name') ? input('name').value : '',
+				importFrom: matchingDaps().length && input('importFrom') ? input('importFrom').value : '',
+			};
+			Object.keys(data.defs).forEach((id) => {
+				const inp = input(id);
+				if (!inp) return;
+				if (data.defs[id].type !== 'checkbox') values[id] = inp.value;
+				else values[id] = inp.tagName === 'SELECT' ? inp.value === 'true' : inp.checked;
+			});
+			const reset = (id) => {
+				if (data.defs[id]) values[id] = defaultOf(id);
+			};
+			['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
+				if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
+			}));
+			const weekend = QUESTIONS.find((q) => q.key === 'weekend');
+			if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
+			const mode = exportMode();
+			if (mode === 'same') {
+				SAME.forEach((id) => { values[`export_${id}`] = values[id]; });
+				['export_bonus', 'export_variableMarkupAbsPrice'].forEach(reset);
+			}
+			if (mode !== 'market') {
+				reset('export_floor');
+				if (!isFixed() && mode !== 'same') {
+					values.export_variableMarkup = -100;
+					reset('export_variableMarkupAbsPrice');
+				}
+			}
+			if (mode === 'none') ['export_fixedMarkup', 'export_bonus', 'export_show_chart_line'].forEach(reset);
+			return values;
+		};
+
+		// Time of day markup as rows 'from time: markup'; the text setting ('7:0.05;22:30:0') stays the
+		// stored value, in the hidden input. Times within the hour only with 15 minute electricity prices.
+		const dayNightDefault = {};
+		const todEditor = (id) => {
+			const text = input(id);
+			const row = text.parentNode;
+			text.style.display = 'none';
+			const list = el('div');
+			row.parentNode.insertBefore(list, row.nextSibling);
+			// The incl./excl. VAT choice stays on the label row, right aligned like the other amounts.
+			row.insertBefore(el('div', { style: 'flex:1 1 auto;min-width:0' }), text);
+			const parse = () => String(text.value || '').replace(/\s/g, '').split(';').filter(Boolean)
+				.map((part) => part.split(':'))
+				.filter((p) => (p.length === 2 || p.length === 3) && Number.isInteger(Number(p[0])) && Number(p[0]) >= 0 && Number(p[0]) < 24
+					&& [0, 15, 30, 45].includes(p.length === 3 ? Number(p[1]) : 0))
+				.map((p) => ({ hour: Number(p[0]) + (p.length === 3 ? Number(p[1]) / 60 : 0), markup: p[p.length - 1] }));
+			const time = (hour) => {
+				const h = Math.floor(hour);
+				const m = Math.round((hour - h) * 60);
+				return m ? `${h}:${pad(m)}` : `${h}`;
+			};
+			const write = (rows) => {
+				text.value = rows.filter((r) => r.markup !== '' && Number.isFinite(Number(r.markup)))
+					.sort((a, b) => a.hour - b.hour).map((r) => `${time(r.hour)}:${Number(r.markup)}`).join(';');
+			};
+			const quarters = () => !perM3() && (isFixed() || input('priceInterval').value === '15');
+			const pad = (n) => String(n).padStart(2, '0');
+			const render = (rows) => {
+				list.innerHTML = '';
+				rows.forEach((r, i) => {
+					const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+					line.appendChild(el('span', { className: 'homey-form-label', textContent: Homey.__('price_setup.tod_from') }));
+					const hour = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
+					const step = quarters() ? 0.25 : 1;
+					const times = [];
+					for (let h = 0; h < 24; h += step) times.push(h);
+					if (!times.includes(r.hour)) times.push(r.hour);
+					times.sort((a, b) => a - b).forEach((h) => {
+						const m = Math.round((h - Math.floor(h)) * 60);
+						hour.appendChild(el('option', { value: String(h), textContent: `${pad(Math.floor(h))}:${pad(m)}`, selected: h === r.hour }));
+					});
+					const amount = el('input', {
+						className: 'homey-form-input', type: 'number', step: 'any', value: r.markup, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
+					});
+					const remove = el('button', {
+						className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
+					});
+					hour.addEventListener('change', () => { rows[i].hour = Number(hour.value); write(rows); });
+					amount.addEventListener('input', () => { rows[i].markup = amount.value; write(rows); });
+					remove.addEventListener('click', () => { rows.splice(i, 1); write(rows); render(rows); });
+					[hour, amount, remove].forEach((node) => line.appendChild(node));
+					list.appendChild(line);
+				});
+			};
+			const buttons = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
+			const small = 'width:auto;min-width:0;flex:0 0 auto';
+			const add = el('button', {
+				className: 'homey-button-transparent', textContent: Homey.__('price_setup.tod_add'), type: 'button', style: small,
+			});
+			const dayNight = el('button', {
+				className: 'homey-button-transparent', textContent: Homey.__('price_setup.tod_daynight'), type: 'button', style: small,
+			});
+			let rows = parse();
+			dayNightDefault[id] = () => {
+				if (!rows.length) dayNight.click();
+			};
+			add.addEventListener('click', () => {
+				const last = rows.length ? rows[rows.length - 1].hour : 6;
+				rows.push({ hour: (last + 1) % 24, markup: '0' });
+				write(rows);
+				render(rows);
+			});
+			dayNight.addEventListener('click', () => {
+				rows = [{ hour: 7, markup: '0' }, { hour: 23, markup: '0' }];
+				write(rows);
+				render(rows);
+			});
+			buttons.appendChild(add);
+			buttons.appendChild(dayNight);
+			list.parentNode.insertBefore(buttons, list.nextSibling);
+			render(rows);
+			// 'Same as import' copies the text: show it as rows again.
+			text.addEventListener('change', () => { rows = parse(); render(rows); });
+			// The time choices follow energy type, tariff type and price interval.
+			root.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', () => render(rows)));
+			input('priceInterval').addEventListener('change', () => render(rows));
+		};
+
+		// Another time of day schedule in some months (e.g. winter): a checkbox, the months from-until and
+		// the schedule. Its own setting, placed under the time of day markup; unticked clears the months.
+		const seasonEditor = (box, prefix) => {
+			const monthsId = `${prefix}fixedMarkupTODMonths`;
+			const seasonId = `${prefix}fixedMarkupTODSeason`;
+			const toggleId = `${prefix}seasonOn`;
+			const before = groupOf(`${prefix}fixedMarkupWeekend`);
+			const container = byId(box);
+			const place = () => container.insertBefore(container.lastElementChild, before);
+			data.defs[toggleId] = { type: 'checkbox', label: data.defs[seasonId].label };
+			data.values[toggleId] = !!String(data.values[monthsId] || '').trim();
+			field(box, toggleId, { noHint: true });
+			place();
+			delete data.defs[toggleId];
+			field(box, monthsId);
+			place();
+			field(box, seasonId, { noHint: true, label: data.defs[`${prefix}fixedMarkupTOD`].label });
+			place();
+			const seasonInput = input(seasonId);
+			const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+			seasonInput.parentNode.insertBefore(row, seasonInput);
+			row.appendChild(seasonInput);
+			const text = input(monthsId);
+			text.style.display = 'none';
+			const months = Homey.__('budget.months').split(',');
+			const month = (m) => Number.isInteger(m) && m >= 1 && m <= 12;
+			const [a, b] = String(text.value || '').split('-').filter(Boolean).map(Number);
+			const range = [month(a) ? a : 11, month(b) ? b : 3];
+			const line = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+			const select = (k) => {
+				const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;box-sizing:border-box' });
+				months.forEach((m, i) => sel.appendChild(el('option', { value: String(i + 1), textContent: m, selected: i + 1 === range[k] })));
+				sel.addEventListener('change', () => { range[k] = Number(sel.value); write(); });
+				return sel;
+			};
+			const toggle = input(toggleId);
+			const write = () => { text.value = toggle.checked ? `${range[0]}-${range[1]}` : ''; };
+			line.appendChild(select(0));
+			line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
+			line.appendChild(select(1));
+			text.parentNode.insertBefore(line, text);
+			const showSeason = () => {
+				showField(monthsId, toggle.checked);
+				showField(seasonId, toggle.checked);
+			};
+			toggle.addEventListener('change', () => { write(); showSeason(); });
+			showSeason();
+		};
+
+		// Volume tiers as rows 'from kWh: markup'; the text setting ('0:0;5000:0.1') stays the stored value.
+		const tierEditor = (prefix) => {
+			const id = `${prefix}volumeTiers`;
+			const text = input(id);
+			const row = text.parentNode;
+			text.style.display = 'none';
+			const list = el('div');
+			row.parentNode.insertBefore(list, row.nextSibling);
+			row.insertBefore(el('div', { style: 'flex:1 1 auto;min-width:0' }), text);
+			const parse = () => String(text.value || '').replace(/\s/g, '').split(';').filter(Boolean)
+				.map((part) => part.split(':')).filter((p) => p.length === 2)
+				.map((p) => ({ from: p[0], markup: p[1] }));
+			const write = (rows) => {
+				text.value = rows.filter((r) => r.from !== '' && r.markup !== '' && Number(r.from) >= 0 && Number.isFinite(Number(r.markup)))
+					.sort((x, y) => Number(x.from) - Number(y.from)).map((r) => `${Number(r.from)}:${Number(r.markup)}`).join(';');
+				showVolumePeriods();
+			};
+			// Without steps only the label and the add button: no VAT choice or explanation yet.
+			const render = (rows) => {
+				list.innerHTML = '';
+				row.style.display = rows.length ? '' : 'none';
+				const hint = byId(`hint_${id}`);
+				if (hint) hint.style.display = rows.length ? '' : 'none';
+				rows.forEach((r, i) => {
+					const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+					line.appendChild(el('span', { className: 'homey-form-label', textContent: Homey.__('price_setup.tod_from') }));
+					const kwh = el('input', {
+						className: 'homey-form-input', type: 'number', step: 'any', min: '0', value: r.from, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
+					});
+					const amount = el('input', {
+						className: 'homey-form-input', type: 'number', step: 'any', value: r.markup, style: 'flex:1 1 auto;min-width:0;box-sizing:border-box',
+					});
+					const remove = el('button', {
+						className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
+					});
+					kwh.addEventListener('input', () => { rows[i].from = kwh.value; write(rows); });
+					amount.addEventListener('input', () => { rows[i].markup = amount.value; write(rows); });
+					remove.addEventListener('click', () => { rows.splice(i, 1); write(rows); render(rows); });
+					[kwh, el('span', { textContent: 'kWh' }), amount, remove].forEach((node) => line.appendChild(node));
+					list.appendChild(line);
+				});
+			};
+			const add = el('button', {
+				className: 'homey-button-transparent', textContent: Homey.__('price_setup.tier_add'), type: 'button', style: 'width:auto;min-width:0',
+			});
+			const rows = parse();
+			add.addEventListener('click', () => {
+				const last = rows.length ? Number(rows[rows.length - 1].from) || 0 : 0;
+				rows.push({ from: String(rows.length ? last + 1000 : 0), markup: '0' });
+				write(rows);
+				render(rows);
+			});
+			list.parentNode.insertBefore(add, list.nextSibling);
+			render(rows);
+		};
+		const showVolumePeriods = () => ['', 'export_'].forEach((prefix) => {
+			const tiers = input(`${prefix}volumeTiers`);
+			showField(`${prefix}volumePeriod`, !!tiers && !!tiers.value && !(perM3() && !prefix));
 		});
-		if (name !== 'import' && name !== 'export' && !name.includes('q_')) return;
-		nowTimer = setTimeout(async () => {
-			const box = document.getElementById(`${name}Now`);
+
+		// Optional parts behind a question: only ticked ones show; unticked ones store their defaults.
+		const QUESTIONS = [
+			{ key: 'pct', ids: ['variableMarkup'] },
+			{ key: 'tod', ids: ['fixedMarkupTOD', 'seasonOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason'] },
+			{ key: 'weekend', ids: ['fixedMarkupWeekend', 'holidaysAsWeekend'] },
+			{ key: 'volume', ids: ['volumeTiers', 'volumePeriod'] },
+		];
+		const qIds = (q, prefix) => q.ids.filter((id) => !(prefix && id === 'holidaysAsWeekend'))
+			.map((id) => (id === 'holidaysAsWeekend' ? id : `${prefix}${id}`));
+		const qShown = (q, prefix) => {
+			if (prefix && ['none', 'same'].includes(exportMode())) return false;
+			if (q.key === 'pct') return (prefix ? exportMode() === 'market' : !isFixed()) || isSet(`${prefix}variableMarkup`);
+			if (q.key === 'volume') return !perM3();
+			if (isWater() && ['tod', 'weekend'].includes(q.key)) return qIds(q, prefix).some(isSet);
+			return true;
+		};
+		const qOn = (q, prefix) => qShown(q, prefix) && !!input(`${prefix}q_${q.key}`) && input(`${prefix}q_${q.key}`).checked;
+		const defaultOf = (id) => (data.defs[id] && data.defs[id].value !== undefined ? data.defs[id].value : '');
+		const isSet = (id) => {
+			const v = data.values[id];
+			if (['seasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
+			if (v === undefined || v === null || v === false || String(v).trim() === '') return false;
+			if (id === 'export_variableMarkup' && Number(v) === -100) return false;
+			const def = defaultOf(id);
+			return typeof def === 'number' ? Number(v) !== def : String(v) !== String(def);
+		};
+		// Each ticked question is a step of its own after the checklist: ticking never moves the fields on the page.
+		const arrangeQuestions = () => ['', 'export_'].forEach((prefix) => {
+			const boxId = prefix ? 'export' : 'import';
+			const box = byId(boxId);
+			const anchor = groupOf(prefix ? 'export_floor' : 'marketFloor');
+			const title = el('p', { className: 'homey-form-label', id: `${prefix}qTitle`, textContent: Homey.__('price_setup.q_title') });
+			title.dataset.pageBreak = 'true';
+			box.insertBefore(title, anchor);
+			const form = root;
+			const before = root.querySelector(`[data-step="${prefix ? 'floor' : 'export'}"]`);
+			QUESTIONS.forEach((q) => {
+				const id = `${prefix}q_${q.key}`;
+				data.defs[id] = { type: 'checkbox', label: Homey.__(`price_setup.q_${q.key}`), hint: Homey.__(`price_setup.q_${q.key}_hint`) };
+				data.values[id] = qIds(q, prefix).some(isSet);
+				field(boxId, id);
+				delete data.defs[id];
+				box.insertBefore(box.lastElementChild, anchor);
+				const set = el('fieldset', { className: 'homey-form-fieldset' });
+				set.dataset.step = id;
+				set.style.display = 'none';
+				set.appendChild(el('legend', { className: 'homey-form-legend', textContent: Homey.__(`price_setup.step_q_${q.key}`) }));
+				const side = el('p', { className: 'homey-subtitle' });
+				side.dataset.side = prefix || 'import_';
+				set.appendChild(side);
+				const container = el('div', { id: `${id}_box` });
+				set.appendChild(container);
+				CONTAINERS.push(container.id);
+				qIds(q, prefix).forEach((sub) => {
+					const group = groupOf(sub);
+					if (group) container.appendChild(group);
+				});
+				set.appendChild(el('p', { className: 'homey-subtitle', id: `${id}Now` }));
+				form.insertBefore(set, before);
+			});
+			if (prefix) {
+				[['export_floor', 'q_floor_hint'], ['export_bonus', 'q_bonus_hint']].forEach(([fid, key]) => {
+					groupOf(fid).appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__(`price_setup.${key}`) }));
+				});
+			}
+		});
+
+		// What export pays: the market price, the import price (net metering), a fixed amount (market times 0) or nothing.
+		const SAME = ['vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
+			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
+		let exportModeTouched = false;
+		const startExportMode = () => {
+			const v = data.values;
+			const same = SAME.every((id) => String(v[id] ?? '') === String(v[`export_${id}`] ?? ''));
+			if (data.repairing && same && SAME.some(isSet) && !v.export_floor && !v.export_bonus) return 'same';
+			const vm = Number(data.values.export_variableMarkup);
+			const any = ['export_fixedMarkup', 'export_tax', 'export_fixedMarkupTOD', 'export_fixedMarkupWeekend', 'export_volumeTiers'].some(isSet)
+				|| !!data.values.export_floor || !!data.values.export_bonus;
+			if (data.repairing && !any && (vm === -100 || data.values.tariffType === 'fixed')) return 'none';
+			return vm === -100 ? 'fixed' : 'market';
+		};
+		const fillExportModes = () => {
+			const select = input('exportMode');
+			const ids = isFixed() ? ['fixed', 'same', 'none'] : ['market', 'same', 'fixed', 'none'];
+			const current = exportModeTouched ? select.value : data.exportMode;
+			select.innerHTML = '';
+			ids.forEach((id) => select.appendChild(el('option', { value: id, textContent: Homey.__(`price_setup.export_${id}`) })));
+			select.value = ids.includes(current) ? current : ids[0];
+		};
+		const showQuestions = () => {
+			['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
+				groupOf(`${prefix}q_${q.key}`).classList.toggle('q-off', !qShown(q, prefix));
+			}));
+			const mode = exportMode();
+			['export_vat', 'export_fixedMarkup', 'export_tax', 'export_bonus'].forEach((id) => {
+				const group = groupOf(id);
+				if (group) group.classList.toggle('q-off', mode === 'none' || mode === 'same');
+			});
+			byId('export_qTitle').classList.toggle('q-off', mode === 'none' || mode === 'same');
+			byId('qTitle').classList.toggle('q-off', !QUESTIONS.some((q) => qShown(q, '')) && isFixed());
+			groupOf('export_floor').classList.toggle('q-off', mode !== 'market');
+		};
+
+		// The price now under the import and export step, after each change.
+		let nowTimer = null;
+		const showNow = () => {
+			clearTimeout(nowTimer);
+			const name = steps()[step];
+			const kind = name === 'export' || name.startsWith('export_q_') ? 'export' : 'import';
+			root.querySelectorAll('[id$="Now"]').forEach((node) => {
+				if (node.id !== `${name}Now`) node.textContent = '';
+			});
+			if (name !== 'import' && name !== 'export' && !name.includes('q_')) return;
+			nowTimer = setTimeout(async () => {
+				const box = byId(`${name}Now`);
+				try {
+					const p = await Homey.emit('setup_preview', collect());
+					const value = kind === 'import' ? p.import : p.export;
+					if (value === null || value === undefined || steps()[step] !== name) return;
+					const unit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
+					let text = Homey.__('price_setup.now').replace('__price__', `${money(value, p.currency)} ${unit}`);
+					if (kind === 'export' && hasBonus() && p.solar !== null && p.solar !== undefined) {
+						text += ` · ${Homey.__('price_setup.now_solar').replace('__price__', money(p.solar, p.currency))}`;
+					}
+					const before = box.textContent;
+					box.textContent = text;
+					if (!before) paginate();
+				} catch (error) {
+					box.textContent = '';
+				}
+			}, 400);
+		};
+
+		// Bonus times per month as rows 'month: from until'; the text setting ('9-17;8-18;…', 12 months) stays
+		// the stored value, in the hidden input. Empty = all day in every month.
+		const windowsEditor = (id) => {
+			const text = input(id);
+			text.style.display = 'none';
+			const months = Homey.__('budget.months').split(',');
+			const DAY = 24 * 60;
+			const pad = (n) => String(n).padStart(2, '0');
+			const toMin = (t) => {
+				const [h, m = '0'] = t.split(':');
+				return Number(h) * 60 + Number(m);
+			};
+			const parse = () => {
+				const parts = String(text.value || '').replace(/\s/g, '').split(';');
+				return months.map((_, i) => {
+					if (parts.length !== 12) return [0, DAY];
+					const [from, to] = (parts[i] || '').split('-');
+					if (!from || !to) return [0, 0];
+					return [toMin(from), toMin(to)];
+				});
+			};
+			const time = (min) => (min % 60 ? `${Math.floor(min / 60)}:${pad(min % 60)}` : `${min / 60}`);
+			const write = (rows) => {
+				text.value = rows.every((r) => r[0] === 0 && r[1] === DAY) ? ''
+					: rows.map((r) => (r[1] > r[0] ? `${time(r[0])}-${time(r[1])}` : '-')).join(';');
+			};
+			const quarters = () => input('priceInterval').value === '15';
+			const group = groupOf(id);
+			const hint = byId(`hint_${id}`);
+			const place = (node) => group.insertBefore(node, hint);
+			let lines = [];
+			// The same times every month on one row, until 'Per month' shows all twelve.
+			let perMonth = false;
+			const perMonthButton = el('button', {
+				className: 'homey-button-transparent', type: 'button', textContent: Homey.__('price_setup.bonus_per_month'), style: 'width:auto;min-width:0',
+			});
+			const render = (rows) => {
+				lines.forEach((line) => line.remove());
+				const shown = perMonth ? rows : [rows[0]];
+				lines = shown.map((r, i) => {
+					const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+					line.appendChild(el('span', {
+						className: 'homey-form-label', textContent: perMonth ? months[i] : Homey.__('price_setup.bonus_every_month'), style: 'flex:1 1 auto;min-width:0',
+					}));
+					const select = (k) => {
+						const sel = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
+						const step = quarters() ? 15 : 60;
+						const times = [];
+						for (let m = 0; m <= DAY; m += step) times.push(m);
+						if (!times.includes(r[k])) times.push(r[k]);
+						times.sort((a, b) => a - b).forEach((m) => sel.appendChild(el('option', {
+							value: String(m), textContent: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, selected: m === r[k],
+						})));
+						sel.addEventListener('change', () => {
+							(perMonth ? [rows[i]] : rows).forEach((row) => {
+								row[k] = Number(sel.value);
+								if (row[1] < row[0]) row[1 - k] = row[k];
+							});
+							write(rows);
+							render(rows);
+						});
+						return sel;
+					};
+					line.appendChild(select(0));
+					line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
+					line.appendChild(select(1));
+					place(line);
+					return line;
+				});
+				if (!perMonth) {
+					place(perMonthButton);
+					lines.push(perMonthButton);
+				}
+			};
+			let rows = parse();
+			perMonth = rows.some((r) => r[0] !== rows[0][0] || r[1] !== rows[0][1]);
+			perMonthButton.addEventListener('click', () => {
+				perMonth = true;
+				render(rows);
+				paginate();
+			});
+			render(rows);
+			input('priceInterval').addEventListener('change', () => render(rows));
+		};
+
+		const money = (value, currency) => (value === null || value === undefined ? '-' : `${currency} ${Number(value).toFixed(4)}`);
+
+		const showPreview = async () => {
+			const box = byId('preview');
+			box.textContent = '…';
 			try {
 				const p = await Homey.emit('setup_preview', collect());
-				const value = kind === 'import' ? p.import : p.export;
-				if (value === null || value === undefined || steps()[step] !== name) return;
-				const unit = Homey.__('price_setup.unit_label').replace('__unit__', perM3() ? 'm³' : 'kWh');
-				let text = Homey.__('price_setup.now').replace('__price__', `${money(value, p.currency)} ${unit}`);
-				if (kind === 'export' && hasBonus() && p.solar !== null && p.solar !== undefined) {
-					text += ` · ${Homey.__('price_setup.now_solar').replace('__price__', money(p.solar, p.currency))}`;
-				}
-				const before = box.textContent;
-				box.textContent = text;
-				if (!before) paginate();
-			} catch (error) {
+				const unit = perM3() ? '/m³' : '/kWh';
 				box.textContent = '';
-			}
-		}, 400);
-	};
-
-	// Bonus times per month as rows 'month: from until'; the text setting ('9-17;8-18;…', 12 months) stays
-	// the stored value, in the hidden input. Empty = all day in every month.
-	const windowsEditor = (id) => {
-		const text = input(id);
-		text.style.display = 'none';
-		const months = Homey.__('budget.months').split(',');
-		const DAY = 24 * 60;
-		const pad = (n) => String(n).padStart(2, '0');
-		const toMin = (t) => {
-			const [h, m = '0'] = t.split(':');
-			return Number(h) * 60 + Number(m);
-		};
-		const parse = () => {
-			const parts = String(text.value || '').replace(/\s/g, '').split(';');
-			return months.map((_, i) => {
-				if (parts.length !== 12) return [0, DAY];
-				const [from, to] = (parts[i] || '').split('-');
-				if (!from || !to) return [0, 0];
-				return [toMin(from), toMin(to)];
-			});
-		};
-		const time = (min) => (min % 60 ? `${Math.floor(min / 60)}:${pad(min % 60)}` : `${min / 60}`);
-		const write = (rows) => {
-			text.value = rows.every((r) => r[0] === 0 && r[1] === DAY) ? ''
-				: rows.map((r) => (r[1] > r[0] ? `${time(r[0])}-${time(r[1])}` : '-')).join(';');
-		};
-		const quarters = () => input('priceInterval').value === '15';
-		const group = groupOf(id);
-		const hint = document.getElementById(`hint_${id}`);
-		const place = (node) => group.insertBefore(node, hint);
-		let lines = [];
-		// The same times every month on one row, until 'Per month' shows all twelve.
-		let perMonth = false;
-		const perMonthButton = el('button', {
-			className: 'homey-button-transparent', type: 'button', textContent: Homey.__('price_setup.bonus_per_month'), style: 'width:auto;min-width:0',
-		});
-		const render = (rows) => {
-			lines.forEach((line) => line.remove());
-			const shown = perMonth ? rows : [rows[0]];
-			lines = shown.map((r, i) => {
-				const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
-				line.appendChild(el('span', {
-					className: 'homey-form-label', textContent: perMonth ? months[i] : Homey.__('price_setup.bonus_every_month'), style: 'flex:1 1 auto;min-width:0',
-				}));
-				const select = (k) => {
-					const sel = el('select', { className: 'homey-form-select', style: 'flex:0 0 auto;width:auto;box-sizing:border-box' });
-					const step = quarters() ? 15 : 60;
-					const times = [];
-					for (let m = 0; m <= DAY; m += step) times.push(m);
-					if (!times.includes(r[k])) times.push(r[k]);
-					times.sort((a, b) => a - b).forEach((m) => sel.appendChild(el('option', {
-						value: String(m), textContent: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, selected: m === r[k],
-					})));
-					sel.addEventListener('change', () => {
-						(perMonth ? [rows[i]] : rows).forEach((row) => {
-							row[k] = Number(sel.value);
-							if (row[1] < row[0]) row[1 - k] = row[k];
-						});
-						write(rows);
-						render(rows);
-					});
-					return sel;
-				};
-				line.appendChild(select(0));
-				line.appendChild(el('span', { textContent: Homey.__('price_setup.bonus_until') }));
-				line.appendChild(select(1));
-				place(line);
-				return line;
-			});
-			if (!perMonth) {
-				place(perMonthButton);
-				lines.push(perMonthButton);
-			}
-		};
-		let rows = parse();
-		perMonth = rows.some((r) => r[0] !== rows[0][0] || r[1] !== rows[0][1]);
-		perMonthButton.addEventListener('click', () => {
-			perMonth = true;
-			render(rows);
-			paginate();
-		});
-		render(rows);
-		input('priceInterval').addEventListener('change', () => render(rows));
-	};
-
-	const money = (value, currency) => (value === null || value === undefined ? '-' : `${currency} ${Number(value).toFixed(4)}`);
-
-	const showPreview = async () => {
-		const box = document.getElementById('preview');
-		box.textContent = '…';
-		try {
-			const p = await Homey.emit('setup_preview', collect());
-			const unit = perM3() ? '/m³' : '/kWh';
-			box.textContent = '';
-			if (p.import === null) {
-				box.appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__('price_setup.preview_none') }));
-				return;
-			}
-			const line = (label, value, strong) => {
-				const row = el('div', { style: 'display:flex;justify-content:space-between;gap:8px' });
-				row.appendChild(el('span', { textContent: label }));
-				row.appendChild(el(strong ? 'strong' : 'span', { textContent: `${money(value, p.currency)}${unit}` }));
-				box.appendChild(row);
-			};
-			line(Homey.__(perM3() ? 'price_setup.step_price' : 'price_setup.step_import'), p.import, true);
-			if (p.export !== null) line(Homey.__('price_setup.step_export'), p.export, true);
-			if (p.market !== null) {
-				box.appendChild(el('p', {
-					className: 'homey-subtitle', textContent: `${Homey.__('price_setup.preview_market')}: ${money(p.market, '€')}${unit}`,
-				}));
-			}
-		} catch (error) {
-			box.textContent = error.message || String(error);
-		}
-	};
-
-	// Tariff groups with the devices in them, for the chosen energy; 0 = no group.
-	let groupsFilled = false;
-	const fillGroups = () => {
-		const select = input('tariff_update_group');
-		const current = Number(select.value || data.values.tariff_update_group);
-		const groups = [...data.groups[commodity()]];
-		// No devices with a tariff group yet: group 1 (the default of every driver), no choice shown.
-		const none = !groups.length && !(data.repairing && current !== 1);
-		showField('tariff_update_group', !none);
-		document.getElementById('groupAuto').style.display = none ? '' : 'none';
-		if (!groups.length) groups.push({ group: 1, names: [] });
-		if (current && !groups.some((g) => g.group === current)) groups.push({ group: current, names: [] });
-		groups.sort((a, b) => a.group - b.group);
-		select.innerHTML = '';
-		groups.forEach((g) => select.appendChild(el('option', {
-			value: String(g.group),
-			textContent: `${Homey.__('price_setup.group_option').replace('__n__', g.group)}${g.names.length ? `: ${g.names.join(', ')}` : ''}`,
-		})));
-		const next = (data.nextGroup || {})[commodity()];
-		if (next && !groups.some((g) => g.group === next)) {
-			select.appendChild(el('option', { value: String(next), textContent: Homey.__('price_setup.group_new').replace('__n__', next) }));
-		}
-		select.appendChild(el('option', { value: '0', textContent: Homey.__('price_setup.group_none') }));
-		// Pairing proposes the first group in use; after that the user's choice stays.
-		const preferred = (data.repairing || groupsFilled) ? current : groups[0].group;
-		select.value = String(preferred);
-		if (select.value === '') select.value = String(groups[0].group);
-		groupsFilled = true;
-		showGroupFlows();
-	};
-	// Flows that set the tariff of the chosen group with an old card: this device overwrites them.
-	const showGroupFlows = () => {
-		const names = ((data.tariffFlows || {})[commodity()] || {})[input('tariff_update_group').value] || [];
-		const text = document.getElementById('groupFlows');
-		text.textContent = names.length ? Homey.__('price_setup.group_flows').replace('__flows__', names.map((n) => `'${n}'`).join(', ')) : '';
-		text.style.display = names.length ? '' : 'none';
-	};
-
-	// Pages of a step that fit the screen without scrolling: its fields in order, a new page when
-	// the next one no longer fits. Again after a change that shows or hides fields, from the same field.
-	let pages = [];
-	let sub = 0;
-	let changed = null;
-	let pageBreak = null;
-	let shown = [];
-	const CONTAINERS = ['takeover', 'market', 'import', 'export', 'floor', 'bonus', 'advanced', 'finish'];
-	const stepEl = () => document.querySelector(`[data-step="${steps()[step]}"]`);
-	const blocks = () => [...stepEl().children].filter((c) => c.tagName !== 'LEGEND')
-		.flatMap((c) => (CONTAINERS.includes(c.id) ? [...c.children] : [c]))
-		.filter((b) => b.style.display !== 'none' && !b.classList.contains('q-off'));
-	const showOnly = (list) => blocks().forEach((b) => b.classList.toggle('setup-page-off', !list.includes(b)));
-	// The view's own height can follow its content (then everything 'fits'): the screen height minus
-	// Homey's title bar and the phone's status bars is the limit too.
-	// The height at the start: an open keyboard makes the view smaller.
-	let viewHeight = null;
-	const maxHeight = () => {
-		if (!viewHeight) viewHeight = window.innerHeight;
-		return Math.min(viewHeight, window.screen && window.screen.availHeight ? window.screen.availHeight - 200 : Infinity);
-	};
-	const fits = () => document.querySelector('form').getBoundingClientRect().bottom + window.scrollY + 16 <= maxHeight();
-	const showSub = () => {
-		showOnly(pages[sub]);
-		const last = step === steps().length - 1 && sub === pages.length - 1;
-		document.getElementById('back').style.visibility = step > 0 || sub > 0 || data.back ? '' : 'hidden';
-		document.getElementById('nextText').textContent = last ? Homey.__(data.repairing ? 'price_setup.save' : 'price_setup.add') : Homey.__('repair.nav_next');
-		document.getElementById('nextIcon').style.display = last ? 'none' : '';
-		Homey.setTitle(stepEl().querySelector('legend').textContent);
-		window.scrollTo(0, 0);
-	};
-	const split = (all) => {
-		const out = [];
-		const market = all.find((b) => b.parentNode.id === 'market');
-		let i = 0;
-		while (i < all.length) {
-			const list = [all[i]];
-			for (i += 1; i < all.length; i += 1) {
-				if (all[i].dataset.pageBreak || all[i] === pageBreak || all[i] === market) break;
-				showOnly([...list, all[i]]);
-				if (!fits()) break;
-				list.push(all[i]);
-			}
-			out.push(list);
-		}
-		return out.length ? out : [[]];
-	};
-	// A change that shows new fields after it which no longer fit: a new page from the changed field on.
-	const paginate = () => {
-		if (!data) return;
-		// Not while typing: hiding the field for a moment closes the keyboard.
-		const active = document.activeElement;
-		if (active && active.tagName === 'INPUT' && active.type !== 'checkbox' && active.type !== 'radio') return;
-		let anchor = pages[sub] && pages[sub][0];
-		const all = blocks();
-		pages = split(all);
-		const at = changed ? all.indexOf(changed) : -1;
-		const next = at > -1 ? all[at + 1] : null;
-		const pageOf = (block) => pages.findIndex((list) => list.includes(block));
-		if (next && !shown.includes(next) && shown.length && pageOf(next) !== pageOf(changed)) {
-			pageBreak = changed;
-			anchor = changed;
-			pages = split(all);
-		}
-		changed = null;
-		shown = all;
-		const page = pageOf(anchor);
-		sub = page > -1 ? page : Math.min(sub, pages.length - 1);
-		showSub();
-	};
-
-	const show = () => {
-		const list = steps();
-		step = Math.max(0, Math.min(step, list.length - 1));
-		document.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });
-		if (list[step] === 'takeover') fillTakeover();
-		if (list[step] === 'energy') fillZones();
-		if (isFixed() && ['q_tod', 'export_q_tod'].includes(list[step])) dayNightDefault[`${list[step].startsWith('export_') ? 'export_' : ''}fixedMarkupTOD`]();
-		fillGroups();
-		fillExportModes();
-		applyTariffType();
-		showQuestions();
-		showAdvancedFields();
-		showNow();
-		if (list[step] === 'finish') showPreview().then(paginate);
-		paginate();
-	};
-	// A new step starts at its first page, back at its last.
-	const toStep = (to) => {
-		sub = to < step ? Infinity : 0;
-		pages = [];
-		pageBreak = null;
-		shown = [];
-		step = to;
-		show();
-	};
-
-	const radioSet = (id, fallback) => {
-		const set = document.getElementById(id);
-		document.getElementById(`${id}Title`).textContent = data.defs[id].label;
-		data.defs[id].options.forEach((o) => {
-			const label = el('label', { className: 'homey-form-radio' });
-			label.appendChild(el('input', {
-				className: 'homey-form-radio-input', type: 'radio', name: id, value: o.id, checked: o.id === (data.values[id] || fallback),
-			}));
-			label.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
-			label.appendChild(el('span', { className: 'homey-form-radio-text', textContent: o.label }));
-			set.appendChild(label);
-		});
-	};
-
-	const build = () => {
-		field('takeover', 'importFrom', { label: Homey.__('price_setup.import_label'), options: [], value: '' });
-		document.getElementById('takeover').appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__('price_setup.import_hint') }));
-		radioSet('commodity', 'power');
-		if (data.plan) document.getElementById('commodity').closest('.homey-form-group').style.display = 'none';
-		radioSet('tariffType', 'dynamic');
-		const showTariffType = () => {
-			document.getElementById('tariffType').closest('.homey-form-group').style.display = isWater() ? 'none' : '';
-		};
-		document.querySelectorAll('input[name="commodity"]').forEach((r) => r.addEventListener('change', showTariffType));
-		showTariffType();
-		const changed = [...(data.advanced || []), 'export_show_chart_line'].some((id) => data.defs[id] && data.values[id] !== undefined
-			&& String(data.values[id] ?? '') !== String(data.defs[id].value ?? ''));
-		data.defs.show_advanced = { type: 'checkbox', label: Homey.__('price_setup.show_advanced'), hint: Homey.__('price_setup.show_advanced_hint') };
-		data.values.show_advanced = changed;
-		field('advancedToggle', 'show_advanced');
-		input('show_advanced').addEventListener('change', show);
-		delete data.defs.show_advanced;
-		if (!data.repairing) document.getElementById('advancedToggle').style.display = 'none';
-		document.querySelector('[data-step="energy"]').insertBefore(document.getElementById('market'), document.getElementById('advancedToggle'));
-		document.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', show));
-		field('market', 'biddingZone', { options: [], noHint: true });
-		field('market', 'priceInterval', { noHint: true });
-		field('market', 'currencyChoice', {
-			label: data.defs.currency.label,
-			options: [
-				...data.currencyList.map((c) => ({ id: currencyKey(c), label: `${c.symbol} (${c.code === 'NONE' ? 'EUR' : c.code})` })),
-				{ id: 'other', label: Homey.__('price_setup.currency_other') },
-			],
-			value: '',
-			noHint: true,
-		});
-		field('market', 'currency', { noHint: true });
-		field('market', 'fetchExchangeRate', { noHint: true });
-		field('market', 'exchangeRate');
-		field('market', 'moneyDecimals');
-		field('market', 'forecastEnable');
-		['', 'export_'].forEach((prefix) => PRICE_FIELDS.filter((id) => !id.endsWith('InclVat')).forEach((id) => {
-			field(prefix ? 'export' : 'import', `${prefix}${id}`, AMOUNTS.includes(id) ? { vat: `${prefix}${id}InclVat` } : {});
-		}));
-		if (!document.getElementById('hint_vat')) groupOf('vat').appendChild(el('p', { className: 'homey-subtitle', id: 'hint_vat' }));
-		['', 'export_'].forEach((prefix) => {
-			const box = prefix ? 'export' : 'import';
-			seasonEditor(box, prefix);
-			if (!prefix) field(box, 'holidaysAsWeekend');
-			field(box, `${prefix}volumeTiers`, { vat: `${prefix}volumeTiersInclVat` });
-			field(box, `${prefix}volumePeriod`);
-			tierEditor(prefix);
-		});
-		field('import', 'marketFloor');
-		field('export', 'export_floor', { noHint: true });
-		field('export', 'export_bonus', { noHint: true });
-		field('advanced', 'export_show_chart_line');
-		data.exportMode = startExportMode();
-		data.defs.exportMode = { type: 'dropdown', label: Homey.__('price_setup.export_mode'), options: [] };
-		field('export', 'exportMode', { noHint: true });
-		delete data.defs.exportMode;
-		const exportBox = document.getElementById('export');
-		exportBox.insertBefore(exportBox.lastElementChild, exportBox.firstElementChild);
-		input('exportMode').addEventListener('change', () => {
-			exportModeTouched = true;
-			show();
-		});
-		(data.advanced || []).forEach((id) => field('advanced', id));
-		document.getElementById('floorTitle').textContent = data.defs.export_floor.label;
-		document.getElementById('floor').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_floor.hint }));
-		['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
-		document.getElementById('bonusTitle').textContent = data.defs.export_bonus.label;
-		document.getElementById('bonus').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_bonus.hint }));
-		['export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
-		windowsEditor('export_bonusWindows');
-		todEditor('fixedMarkupTOD');
-		todEditor('export_fixedMarkupTOD');
-		todEditor('fixedMarkupTODSeason');
-		todEditor('export_fixedMarkupTODSeason');
-		arrangeQuestions();
-		if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
-		field('finish', 'tariff_update_group', { label: Homey.__('price_setup.group_label'), options: [], noHint: true });
-		input('tariff_update_group').addEventListener('change', showGroupFlows);
-		input('biddingZone').addEventListener('change', zoneChanged);
-		input('currencyChoice').addEventListener('change', currencyChosen);
-		input('fetchExchangeRate').addEventListener('change', showCurrencyFields);
-		input('priceProvider').addEventListener('change', showAdvancedFields);
-		input('forecastEnable').addEventListener('change', showAdvancedFields);
-		input('forecastProvider').addEventListener('change', showAdvancedFields);
-		selectCurrency();
-	};
-
-	document.getElementById('back').addEventListener('click', () => {
-		if (sub > 0) {
-			sub -= 1;
-			showSub();
-			return;
-		}
-		if (step === 0 && data.back) {
-			Homey.showView(data.back);
-			return;
-		}
-		toStep(step - 1);
-	});
-	document.querySelector('form').addEventListener('change', (event) => {
-		changed = blocks().find((b) => b.contains(event.target)) || null;
-		setTimeout(paginate);
-		showNow();
-	});
-	// A font that loads later makes the text longer.
-	if (document.fonts) document.fonts.addEventListener('loadingdone', paginate);
-
-	document.getElementById('next').addEventListener('click', async () => {
-		if (sub < pages.length - 1) {
-			sub += 1;
-			showSub();
-			return;
-		}
-		if (step < steps().length - 1) {
-			if (steps()[step] === 'takeover' && input('importFrom').value) {
-				const button = document.getElementById('next');
-				button.classList.add('is-loading');
-				try {
-					applyValues(await Homey.emit('setup_import', input('importFrom').value));
-				} catch (error) {
-					Homey.alert(error.message || error, 'error');
-				} finally {
-					button.classList.remove('is-loading');
+				if (p.import === null) {
+					box.appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__('price_setup.preview_none') }));
+					return;
 				}
+				const line = (label, value, strong) => {
+					const row = el('div', { style: 'display:flex;justify-content:space-between;gap:8px' });
+					row.appendChild(el('span', { textContent: label }));
+					row.appendChild(el(strong ? 'strong' : 'span', { textContent: `${money(value, p.currency)}${unit}` }));
+					box.appendChild(row);
+				};
+				line(Homey.__(perM3() ? 'price_setup.step_price' : 'price_setup.step_import'), p.import, true);
+				if (p.export !== null) line(Homey.__('price_setup.step_export'), p.export, true);
+				if (p.market !== null) {
+					box.appendChild(el('p', {
+						className: 'homey-subtitle', textContent: `${Homey.__('price_setup.preview_market')}: ${money(p.market, '€')}${unit}`,
+					}));
+				}
+			} catch (error) {
+				box.textContent = error.message || String(error);
 			}
-			toStep(step + 1);
-			return;
-		}
-		const button = document.getElementById('next');
-		if (button.classList.contains('is-loading')) return;
-		button.classList.add('is-loading');
-		try {
-			const result = await Homey.emit('setup_set', collect());
-			if (result && result.device) {
-				await Homey.createDevice(result.device);
-				if (input('importFrom') && input('importFrom').value) await Homey.emit('setup_imported');
-				Homey.done();
+		};
+
+		// Tariff groups with the devices in them, for the chosen energy; 0 = no group.
+		let groupsFilled = false;
+		const fillGroups = () => {
+			const select = input('tariff_update_group');
+			const current = Number(select.value || data.values.tariff_update_group);
+			const groups = [...data.groups[commodity()]];
+			// No devices with a tariff group yet: group 1 (the default of every driver), no choice shown.
+			const none = !groups.length && !(data.repairing && current !== 1);
+			showField('tariff_update_group', !none);
+			byId('groupAuto').style.display = none ? '' : 'none';
+			if (!groups.length) groups.push({ group: 1, names: [] });
+			if (current && !groups.some((g) => g.group === current)) groups.push({ group: current, names: [] });
+			groups.sort((a, b) => a.group - b.group);
+			select.innerHTML = '';
+			groups.forEach((g) => select.appendChild(el('option', {
+				value: String(g.group),
+				textContent: `${Homey.__('price_setup.group_option').replace('__n__', g.group)}${g.names.length ? `: ${g.names.join(', ')}` : ''}`,
+			})));
+			const next = (data.nextGroup || {})[commodity()];
+			if (next && !groups.some((g) => g.group === next)) {
+				select.appendChild(el('option', { value: String(next), textContent: Homey.__('price_setup.group_new').replace('__n__', next) }));
+			}
+			select.appendChild(el('option', { value: '0', textContent: Homey.__('price_setup.group_none') }));
+			// Pairing proposes the first group in use; after that the user's choice stays.
+			const preferred = (data.repairing || groupsFilled) ? current : groups[0].group;
+			select.value = String(preferred);
+			if (select.value === '') select.value = String(groups[0].group);
+			groupsFilled = true;
+			showGroupFlows();
+		};
+		// Flows that set the tariff of the chosen group with an old card: this device overwrites them.
+		const showGroupFlows = () => {
+			const names = ((data.tariffFlows || {})[commodity()] || {})[input('tariff_update_group').value] || [];
+			const text = byId('groupFlows');
+			text.textContent = names.length ? Homey.__('price_setup.group_flows').replace('__flows__', names.map((n) => `'${n}'`).join(', ')) : '';
+			text.style.display = names.length ? '' : 'none';
+		};
+
+		// Pages of a step that fit the screen without scrolling: its fields in order, a new page when
+		// the next one no longer fits. Again after a change that shows or hides fields, from the same field.
+		let pages = [];
+		let sub = 0;
+		let changed = null;
+		let pageBreak = null;
+		let shown = [];
+		const CONTAINERS = ['takeover', 'market', 'import', 'export', 'floor', 'bonus', 'advanced', 'finish'];
+		const stepEl = () => root.querySelector(`[data-step="${steps()[step]}"]`);
+		const blocks = () => [...stepEl().children].filter((c) => c.tagName !== 'LEGEND')
+			.flatMap((c) => (CONTAINERS.includes(c.id) ? [...c.children] : [c]))
+			.filter((b) => b.style.display !== 'none' && !b.classList.contains('q-off'));
+		const showOnly = (list) => blocks().forEach((b) => b.classList.toggle('setup-page-off', !list.includes(b)));
+		// The view's own height can follow its content (then everything 'fits'): the screen height minus
+		// Homey's title bar and the phone's status bars is the limit too.
+		// The height at the start: an open keyboard makes the view smaller.
+		let viewHeight = null;
+		const maxHeight = () => {
+			if (!viewHeight) viewHeight = window.innerHeight;
+			return Math.min(viewHeight, window.screen && window.screen.availHeight ? window.screen.availHeight - 200 : Infinity);
+		};
+		const fits = () => root.getBoundingClientRect().bottom + window.scrollY + 16 <= maxHeight();
+		const showSub = () => {
+			showOnly(pages[sub]);
+			const last = step === steps().length - 1 && sub === pages.length - 1;
+			byId('back').style.visibility = step > 0 || sub > 0 || data.back ? '' : 'hidden';
+			byId('nextText').textContent = last ? Homey.__(data.repairing ? 'price_setup.save' : 'price_setup.add') : Homey.__('repair.nav_next');
+			byId('nextIcon').style.display = last ? 'none' : '';
+			Homey.setTitle(stepEl().querySelector('legend').textContent);
+			window.scrollTo(0, 0);
+		};
+		const split = (all) => {
+			const out = [];
+			const market = all.find((b) => b.parentNode.id === 'market');
+			let i = 0;
+			while (i < all.length) {
+				const list = [all[i]];
+				for (i += 1; i < all.length; i += 1) {
+					if (all[i].dataset.pageBreak || all[i] === pageBreak || all[i] === market) break;
+					showOnly([...list, all[i]]);
+					if (!fits()) break;
+					list.push(all[i]);
+				}
+				out.push(list);
+			}
+			return out.length ? out : [[]];
+		};
+		// A change that shows new fields after it which no longer fit: a new page from the changed field on.
+		const paginate = () => {
+			if (!data) return;
+			// Not while typing: hiding the field for a moment closes the keyboard.
+			const active = document.activeElement;
+			if (active && active.tagName === 'INPUT' && active.type !== 'checkbox' && active.type !== 'radio') return;
+			let anchor = pages[sub] && pages[sub][0];
+			const all = blocks();
+			pages = split(all);
+			const at = changed ? all.indexOf(changed) : -1;
+			const next = at > -1 ? all[at + 1] : null;
+			const pageOf = (block) => pages.findIndex((list) => list.includes(block));
+			if (next && !shown.includes(next) && shown.length && pageOf(next) !== pageOf(changed)) {
+				pageBreak = changed;
+				anchor = changed;
+				pages = split(all);
+			}
+			changed = null;
+			shown = all;
+			const page = pageOf(anchor);
+			sub = page > -1 ? page : Math.min(sub, pages.length - 1);
+			showSub();
+		};
+
+		const show = () => {
+			const list = steps();
+			step = Math.max(0, Math.min(step, list.length - 1));
+			root.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });
+			if (list[step] === 'takeover') fillTakeover();
+			if (list[step] === 'energy') fillZones();
+			if (isFixed() && ['q_tod', 'export_q_tod'].includes(list[step])) dayNightDefault[`${list[step].startsWith('export_') ? 'export_' : ''}fixedMarkupTOD`]();
+			fillGroups();
+			fillExportModes();
+			applyTariffType();
+			showQuestions();
+			showAdvancedFields();
+			showNow();
+			if (list[step] === 'finish') showPreview().then(paginate);
+			paginate();
+		};
+		// A new step starts at its first page, back at its last.
+		const toStep = (to) => {
+			sub = to < step ? Infinity : 0;
+			pages = [];
+			pageBreak = null;
+			shown = [];
+			step = to;
+			show();
+		};
+
+		const radioSet = (id, fallback) => {
+			const set = byId(id);
+			byId(`${id}Title`).textContent = data.defs[id].label;
+			data.defs[id].options.forEach((o) => {
+				const label = el('label', { className: 'homey-form-radio' });
+				label.appendChild(el('input', {
+					className: 'homey-form-radio-input', type: 'radio', name: id, value: o.id, checked: o.id === (data.values[id] || fallback),
+				}));
+				label.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
+				label.appendChild(el('span', { className: 'homey-form-radio-text', textContent: o.label }));
+				set.appendChild(label);
+			});
+		};
+
+		const build = () => {
+			field('takeover', 'importFrom', { label: Homey.__('price_setup.import_label'), options: [], value: '' });
+			byId('takeover').appendChild(el('p', { className: 'homey-subtitle', textContent: Homey.__('price_setup.import_hint') }));
+			radioSet('commodity', 'power');
+			if (data.plan) byId('commodity').closest('.homey-form-group').style.display = 'none';
+			radioSet('tariffType', 'dynamic');
+			const showTariffType = () => {
+				byId('tariffType').closest('.homey-form-group').style.display = isWater() ? 'none' : '';
+			};
+			root.querySelectorAll('input[name="commodity"]').forEach((r) => r.addEventListener('change', showTariffType));
+			showTariffType();
+			const changed = [...(data.advanced || []), 'export_show_chart_line'].some((id) => data.defs[id] && data.values[id] !== undefined
+				&& String(data.values[id] ?? '') !== String(data.defs[id].value ?? ''));
+			data.defs.show_advanced = { type: 'checkbox', label: Homey.__('price_setup.show_advanced'), hint: Homey.__('price_setup.show_advanced_hint') };
+			data.values.show_advanced = changed;
+			field('advancedToggle', 'show_advanced');
+			input('show_advanced').addEventListener('change', show);
+			delete data.defs.show_advanced;
+			if (!data.repairing) byId('advancedToggle').style.display = 'none';
+			root.querySelector('[data-step="energy"]').insertBefore(byId('market'), byId('advancedToggle'));
+			root.querySelectorAll('input[name="commodity"], input[name="tariffType"]').forEach((r) => r.addEventListener('change', show));
+			field('market', 'biddingZone', { options: [], noHint: true });
+			field('market', 'priceInterval', { noHint: true });
+			field('market', 'currencyChoice', {
+				label: data.defs.currency.label,
+				options: [
+					...data.currencyList.map((c) => ({ id: currencyKey(c), label: `${c.symbol} (${c.code === 'NONE' ? 'EUR' : c.code})` })),
+					{ id: 'other', label: Homey.__('price_setup.currency_other') },
+				],
+				value: '',
+				noHint: true,
+			});
+			field('market', 'currency', { noHint: true });
+			field('market', 'fetchExchangeRate', { noHint: true });
+			field('market', 'exchangeRate');
+			field('market', 'moneyDecimals');
+			field('market', 'forecastEnable');
+			['', 'export_'].forEach((prefix) => PRICE_FIELDS.filter((id) => !id.endsWith('InclVat')).forEach((id) => {
+				field(prefix ? 'export' : 'import', `${prefix}${id}`, AMOUNTS.includes(id) ? { vat: `${prefix}${id}InclVat` } : {});
+			}));
+			if (!byId('hint_vat')) groupOf('vat').appendChild(el('p', { className: 'homey-subtitle', id: 'hint_vat' }));
+			['', 'export_'].forEach((prefix) => {
+				const box = prefix ? 'export' : 'import';
+				seasonEditor(box, prefix);
+				if (!prefix) field(box, 'holidaysAsWeekend');
+				field(box, `${prefix}volumeTiers`, { vat: `${prefix}volumeTiersInclVat` });
+				field(box, `${prefix}volumePeriod`);
+				tierEditor(prefix);
+			});
+			field('import', 'marketFloor');
+			field('export', 'export_floor', { noHint: true });
+			field('export', 'export_bonus', { noHint: true });
+			field('advanced', 'export_show_chart_line');
+			data.exportMode = startExportMode();
+			data.defs.exportMode = { type: 'dropdown', label: Homey.__('price_setup.export_mode'), options: [] };
+			field('export', 'exportMode', { noHint: true });
+			delete data.defs.exportMode;
+			const exportBox = byId('export');
+			exportBox.insertBefore(exportBox.lastElementChild, exportBox.firstElementChild);
+			input('exportMode').addEventListener('change', () => {
+				exportModeTouched = true;
+				show();
+			});
+			(data.advanced || []).forEach((id) => field('advanced', id));
+			byId('floorTitle').textContent = data.defs.export_floor.label;
+			byId('floor').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_floor.hint }));
+			['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
+			byId('bonusTitle').textContent = data.defs.export_bonus.label;
+			byId('bonus').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_bonus.hint }));
+			['export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
+			windowsEditor('export_bonusWindows');
+			todEditor('fixedMarkupTOD');
+			todEditor('export_fixedMarkupTOD');
+			todEditor('fixedMarkupTODSeason');
+			todEditor('export_fixedMarkupTODSeason');
+			arrangeQuestions();
+			if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
+			field('finish', 'tariff_update_group', { label: Homey.__('price_setup.group_label'), options: [], noHint: true });
+			input('tariff_update_group').addEventListener('change', showGroupFlows);
+			input('biddingZone').addEventListener('change', zoneChanged);
+			input('currencyChoice').addEventListener('change', currencyChosen);
+			input('fetchExchangeRate').addEventListener('change', showCurrencyFields);
+			input('priceProvider').addEventListener('change', showAdvancedFields);
+			input('forecastEnable').addEventListener('change', showAdvancedFields);
+			input('forecastProvider').addEventListener('change', showAdvancedFields);
+			selectCurrency();
+		};
+
+		byId('back').addEventListener('click', () => {
+			if (sub > 0) {
+				sub -= 1;
+				showSub();
 				return;
 			}
-			Homey.showView('loading');
-		} catch (error) {
-			button.classList.remove('is-loading');
-			Homey.alert(error.message || error, 'error');
-		}
-	});
+			if (step === 0 && data.back) {
+				Homey.showView(data.back);
+				return;
+			}
+			toStep(step - 1);
+		});
+		root.addEventListener('change', (event) => {
+			changed = blocks().find((b) => b.contains(event.target)) || null;
+			setTimeout(paginate);
+			showNow();
+		});
+		// A font that loads later makes the text longer.
+		if (document.fonts) document.fonts.addEventListener('loadingdone', paginate);
 
-	(async () => {
-		try {
-			data = await Homey.emit('setup_get');
-			build();
-			if (document.fonts) await document.fonts.ready;
-			show();
-		} catch (error) {
-			Homey.alert(error.message || error, 'error');
-		} finally {
-			Homey.hideLoadingOverlay();
-		}
+		byId('next').addEventListener('click', async () => {
+			if (sub < pages.length - 1) {
+				sub += 1;
+				showSub();
+				return;
+			}
+			if (step < steps().length - 1) {
+				if (steps()[step] === 'takeover' && input('importFrom').value) {
+					const button = byId('next');
+					button.classList.add('is-loading');
+					try {
+						applyValues(await Homey.emit('setup_import', input('importFrom').value));
+					} catch (error) {
+						Homey.alert(error.message || error, 'error');
+					} finally {
+						button.classList.remove('is-loading');
+					}
+				}
+				toStep(step + 1);
+				return;
+			}
+			const button = byId('next');
+			if (button.classList.contains('is-loading')) return;
+			button.classList.add('is-loading');
+			try {
+				const result = await Homey.emit('setup_set', collect());
+				if (result && result.device) {
+					await Homey.createDevice(result.device);
+					if (input('importFrom') && input('importFrom').value) await Homey.emit('setup_imported');
+					Homey.done();
+					return;
+				}
+				Homey.showView('loading');
+			} catch (error) {
+				button.classList.remove('is-loading');
+				Homey.alert(error.message || error, 'error');
+			}
+		});
+
+		(async () => {
+			try {
+				data = await Homey.emit('setup_get');
+				build();
+				if (document.fonts) await document.fonts.ready;
+				show();
+			} catch (error) {
+				Homey.alert(error.message || error, 'error');
+			} finally {
+				Homey.hideLoadingOverlay();
+			}
+		})();
 	})();
 </script>

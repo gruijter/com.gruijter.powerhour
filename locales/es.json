@@ -197,7 +197,9 @@
     "plan_none": "Igual que ahora: nada programado.",
     "plan_date_error": "Elige una fecha posterior a hoy.",
     "plan_applied": "__name__: el cambio programado ya está activo.",
-    "plan_failed": "__name__: el cambio programado ha fallado: __error__"
+    "plan_failed": "__name__: el cambio programado ha fallado: __error__",
+    "nav_done": "Listo",
+    "change_more": "Cambiar más"
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",

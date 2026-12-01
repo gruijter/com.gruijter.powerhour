@@ -197,7 +197,9 @@
     "plan_none": "مثل الآن: لا شيء مخطط.",
     "plan_date_error": "اختر تاريخًا بعد اليوم.",
     "plan_applied": "__name__: التغيير المخطط مفعّل الآن.",
-    "plan_failed": "__name__: فشل التغيير المخطط: __error__"
+    "plan_failed": "__name__: فشل التغيير المخطط: __error__",
+    "nav_done": "تم",
+    "change_more": "تغيير المزيد"
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",

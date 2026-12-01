@@ -197,7 +197,9 @@
     "plan_none": "Samma som nu: inget planerat.",
     "plan_date_error": "Välj ett datum efter i dag.",
     "plan_applied": "__name__: den planerade ändringen gäller nu.",
-    "plan_failed": "__name__: den planerade ändringen misslyckades: __error__"
+    "plan_failed": "__name__: den planerade ändringen misslyckades: __error__",
+    "nav_done": "Klar",
+    "change_more": "Ändra mer"
   },
   "load_forecast_accuracy": "Medelfel __mae__ W (__pct__%), bias __bias__ W, __days__ dagar",
   "load_forecast_accuracy_collecting": "Samlar in data",

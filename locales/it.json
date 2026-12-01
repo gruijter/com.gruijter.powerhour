@@ -197,7 +197,9 @@
     "plan_none": "Uguale ad ora: niente pianificato.",
     "plan_date_error": "Scegli una data dopo oggi.",
     "plan_applied": "__name__: la modifica pianificata è ora attiva.",
-    "plan_failed": "__name__: la modifica pianificata non è riuscita: __error__"
+    "plan_failed": "__name__: la modifica pianificata non è riuscita: __error__",
+    "nav_done": "Fatto",
+    "change_more": "Modifica altro"
   },
   "load_forecast_accuracy": "Errore medio __mae__ W (__pct__%), bias __bias__ W, __days__ giorni",
   "load_forecast_accuracy_collecting": "Raccolta dati",

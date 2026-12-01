@@ -197,7 +197,9 @@
     "plan_none": "Gelijk aan nu: niets gepland.",
     "plan_date_error": "Kies een datum na vandaag.",
     "plan_applied": "__name__: de geplande wijziging is nu actief.",
-    "plan_failed": "__name__: de geplande wijziging is mislukt: __error__"
+    "plan_failed": "__name__: de geplande wijziging is mislukt: __error__",
+    "nav_done": "Klaar",
+    "change_more": "Meer wijzigen"
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",

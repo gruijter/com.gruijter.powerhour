@@ -197,7 +197,9 @@
     "plan_none": "Как сейчас: ничего не запланировано.",
     "plan_date_error": "Выберите дату после сегодняшней.",
     "plan_applied": "__name__: запланированное изменение теперь действует.",
-    "plan_failed": "__name__: запланированное изменение не удалось: __error__"
+    "plan_failed": "__name__: запланированное изменение не удалось: __error__",
+    "nav_done": "Готово",
+    "change_more": "Изменить ещё"
   },
   "load_forecast_accuracy": "Ср. ошибка __mae__ Вт (__pct__%), смещение __bias__ Вт, __days__ дн.",
   "load_forecast_accuracy_collecting": "Сбор данных",
