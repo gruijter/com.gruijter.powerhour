@@ -1,0 +1,95 @@
+'use strict';
+
+const cap = (value, units, title, extra = {}) => ({
+  type: 'number', value, units, title, ...extra,
+});
+
+module.exports = {
+  p1: {
+    id: 'dev-p1',
+    name: 'P1 meter',
+    class: 'sensor',
+    driverId: 'homey:app:com.homewizard:energy',
+    energyObj: { cumulative: true, cumulativeImportedCapability: 'meter_power.consumed', cumulativeExportedCapability: 'meter_power.returned' },
+    capabilitiesObj: {
+      measure_power: cap(450, 'W', 'Power'),
+      'meter_power.consumed': cap(12345.6, 'kWh', 'Imported'),
+      'meter_power.returned': cap(4321.1, 'kWh', 'Exported'),
+      'measure_power.l1': cap(150, 'W', 'Power L1'),
+    },
+  },
+  plug: {
+    id: 'dev-plug',
+    name: 'Washing machine plug',
+    class: 'socket',
+    driverId: 'homey:app:com.fibaro:wall-plug',
+    energyObj: {},
+    capabilitiesObj: { onoff: { type: 'boolean', value: true, title: 'On' }, measure_power: cap(5, 'W', 'Power'), meter_power: cap(321.4, 'kWh', 'Energy') },
+  },
+  gas: {
+    id: 'dev-gas',
+    name: 'Gas meter',
+    class: 'sensor',
+    driverId: 'homey:app:com.homewizard:energy',
+    capabilitiesObj: { meter_gas: cap(4567.89, 'm³', 'Gas') },
+  },
+  water: {
+    id: 'dev-water',
+    name: 'Water meter',
+    class: 'sensor',
+    driverId: 'homey:app:com.homewizard:watermeter',
+    capabilitiesObj: { meter_water: cap(789.12, 'm³', 'Water') },
+  },
+  solar: {
+    id: 'dev-solar',
+    name: 'Inverter',
+    class: 'solarpanel',
+    driverId: 'homey:app:com.solaredge:inverter',
+    energyObj: { meterPowerExportedCapability: 'meter_power' },
+    capabilitiesObj: { measure_power: cap(1200, 'W', 'Power'), meter_power: cap(8765.4, 'kWh', 'Energy') },
+  },
+  battery: {
+    id: 'dev-bat',
+    name: 'Home battery',
+    class: 'battery',
+    driverId: 'homey:app:nl.sessy:battery',
+    energyObj: { homeBattery: true, meterPowerImportedCapability: 'meter_power.charged', meterPowerExportedCapability: 'meter_power.discharged' },
+    capabilitiesObj: {
+      measure_battery: cap(55, '%', 'Battery'),
+      measure_power: cap(-800, 'W', 'Power'),
+      'meter_power.charged': cap(1234.5, 'kWh', 'Charged'),
+      'meter_power.discharged': cap(1100.2, 'kWh', 'Discharged'),
+      target_power: cap(0, 'W', 'Setpoint', { setable: true }),
+      target_power_mode: { type: 'enum', value: 'auto', title: 'Mode', setable: true },
+    },
+  },
+  charger: {
+    id: 'dev-charger',
+    name: 'Wallbox',
+    class: 'evcharger',
+    driverId: 'homey:app:com.alfen:charger',
+    energyObj: { evCharger: true },
+    capabilitiesObj: {
+      measure_power: cap(0, 'W', 'Power'),
+      meter_power: cap(3456.7, 'kWh', 'Energy'),
+      evcharger_charging: { type: 'boolean', value: false, title: 'Charging', setable: true },
+      evcharger_charging_state: { type: 'enum', value: 'plugged_in', title: 'State' },
+      target_charger_current: cap(16, 'A', 'Current', { setable: true }),
+    },
+  },
+  car: {
+    id: 'dev-car',
+    name: 'Kia',
+    class: 'car',
+    driverId: 'homey:app:com.kia:car',
+    capabilitiesObj: {
+      measure_battery: cap(62, '%', 'Battery'),
+      meter_distance: cap(23456, 'km', 'Odometer'),
+      measure_ev_range: cap(260, 'km', 'Range'),
+    },
+  },
+};
+
+Object.values(module.exports).forEach((d) => {
+  d.capabilities = Object.keys(d.capabilitiesObj);
+});

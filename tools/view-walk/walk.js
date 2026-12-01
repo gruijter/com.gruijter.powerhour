@@ -29,7 +29,7 @@ const DUMP = `(() => {
     else if (e.matches('span') && e.children.length === 0 && !e.closest('button') && !e.closest('label.homey-form-checkbox,label.homey-form-radio') && e.textContent.trim()) line = '  ' + e.textContent;
     if (line && !seen.has(e)) { seen.add(e); out.push(line); }
   });
-  out.push('NAV: ' + (document.getElementById('back').style.visibility === 'hidden' ? '' : '[Prev] ') + '[' + document.getElementById('nextText').textContent + ']');
+  out.push('NAV: ' + ((window.__nav('back') && window.__nav('back').style.visibility === 'hidden') ? '' : '[Prev] ') + '[' + (window.__nav('nextText') ? window.__nav('nextText').textContent : '') + ']');
   if (window.__log.length) out.push('LOG: ' + window.__log.join(' | '));
   return out.join('\\n');
 })()`;
@@ -38,7 +38,7 @@ const CHECK = `(() => {
   const vis = (e) => e.offsetParent !== null && e.getBoundingClientRect().height > 0;
   const out = [];
   const form = document.querySelector('form');
-  const stepEl = [...form.querySelectorAll(':scope > [data-step]')].find((s) => s.style.display !== 'none');
+  const stepEl = [...form.querySelectorAll('[data-step]')].find((s) => vis(s)) || form;
   const ctrl = (b) => [...b.querySelectorAll('input:not([type=hidden]), select, textarea, button')].some((c) => (c.type === 'checkbox' || c.type === 'radio') ? vis(c.closest('label')) : vis(c));
   document.querySelectorAll('.homey-form-group').forEach((g) => {
     if (!vis(g) || g.closest('.pbth-nav')) return;
@@ -47,11 +47,11 @@ const CHECK = `(() => {
   });
   const blocks = [...stepEl.querySelectorAll('*')].filter((e) => vis(e) && e.parentNode && (e.parentNode === stepEl || (e.parentNode.id && e.parentNode.parentNode === stepEl)) && e.tagName !== 'LEGEND' && e.tagName !== 'DIV' || (vis(e) && e.matches('.homey-form-group, .homey-form-checkbox-set') && e.parentNode.parentNode === stepEl));
   const last = blocks.filter((b) => !b.id || !b.id.endsWith('Now')).pop();
-  const more = document.getElementById('nextText').textContent;
-  if (last && last.matches('p.homey-form-label')) out.push('TITLE AT PAGE END: ' + last.textContent);
+    if (last && last.matches('p.homey-form-label')) out.push('TITLE AT PAGE END: ' + last.textContent);
   const r = form.getBoundingClientRect();
   if (r.bottom > window.innerHeight + 5 && !(blocks.length === 1)) out.push('PAGE TALLER THAN SCREEN');
-  if (!stepEl.innerText.replace(stepEl.querySelector('legend').innerText, '').trim()) out.push('EMPTY PAGE');
+  const lg = stepEl.querySelector('legend');
+  if (!stepEl.innerText.replace(lg ? lg.innerText : '', '').trim()) out.push('EMPTY PAGE');
   return out.join('\\n');
 })()`;
 
@@ -95,7 +95,7 @@ const CHECK = `(() => {
   });
   const name = path.basename(process.argv[2], '.json');
   const q = new URLSearchParams({
-    lang: script.lang || 'en', mode: script.mode || 'pair', preset: JSON.stringify(script.preset || {}), ...(script.preset && script.preset.file ? { file: script.preset.file } : {}),
+    lang: script.lang || 'en', mode: script.mode || 'pair', driver: script.driver || 'price', view: script.view || 'setup', preset: JSON.stringify(script.preset || {}), ...(script.preset && script.preset.file ? { file: script.preset.file } : {}),
   });
   await send('Page.navigate', { url: `http://127.0.0.1:8790/view?${q}` });
   for (let i = 0; i < 50; i += 1) {
@@ -110,6 +110,7 @@ const CHECK = `(() => {
     fs.writeFileSync(path.join(OUT, `${name}_${n}.png`), Buffer.from(r.result.data, 'base64'));
   };
   const HELP = `
+    window.__nav = (n) => document.getElementById(n) || document.querySelector('form [data-part="' + n + '"]') || document.getElementById('start' + n[0].toUpperCase() + n.slice(1));
     window.__q = (t) => { const all=[...document.querySelectorAll('form label, form button, form option')]; return all.find((e)=>e.offsetParent!==null && e.textContent.trim()===t) || all.find((e)=>e.offsetParent!==null && e.textContent.includes(t)); };
   `;
   await ev(HELP);
@@ -120,8 +121,8 @@ const CHECK = `(() => {
       const r = await ev(`(()=>{const e=window.__q(${JSON.stringify(a.click)}); if(!e) return 'NOTFOUND ${a.click}'; e.click(); return 'ok';})()`);
       if (r !== 'ok') log.push(`!! ${r}`);
     }
-    if (a.next) await ev('document.getElementById(\'next\').click()');
-    if (a.back) await ev('document.getElementById(\'back\').click()');
+    if (a.next) await ev('window.__nav(\'next\').click()');
+    if (a.back) await ev('window.__nav(\'back\').click()');
     if (a.set) {
       const [fid, val] = a.set;
       const r = await ev(`(()=>{const e=document.getElementById('set_${fid}'); if(!e) return 'NOFIELD ${fid}'; if(e.type==='checkbox'){e.checked=${JSON.stringify(val)};} else e.value=${JSON.stringify(val)}; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); return 'ok';})()`);
@@ -141,8 +142,8 @@ const CHECK = `(() => {
         const check = await ev(CHECK);
         log.push(await ev(DUMP));
         if (check) log.push(`!! CHECK ${check}`);
-        if ((await ev('window.__log.join()')).match(/DONE|VIEW/)) break;
-        await ev('document.getElementById(\'next\').click()');
+        if ((await ev('window.__log.join()')).match(/DONE|VIEW|SAVED/)) break;
+        await ev('window.__nav(\'next\').click()');
         await sleep(900);
       }
     }

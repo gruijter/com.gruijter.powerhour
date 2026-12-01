@@ -35,8 +35,20 @@ const tr = (locale, key) => {
 
 let session = null;
 let lastSet = null;
-const start = (lang, mode, preset) => {
+let genericSet = null;
+const start = async (lang, mode, preset, driverId) => {
   const { PriceDriver, PriceSetup, manifest } = fresh();
+  lastSet = null;
+  genericSet = null;
+  if (driverId && driverId !== 'price') {
+    const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
+    const g = await require('./generic')(ROOT, {
+      lang, mode, preset, driverId, tr, locale, manifest,
+    });
+    session = { handlers: g.handlers, locale };
+    genericSet = g.lastSet;
+    return;
+  }
   const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
   const driver = Object.create(PriceDriver.prototype);
   const now = Date.now();
@@ -80,9 +92,10 @@ const start = (lang, mode, preset) => {
   session = { handlers, locale };
 };
 
-const page = (lang, file) => {
+const page = (lang, file, driverId, mode, viewId) => {
   const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
-  const view = fs.readFileSync(file || `${ROOT}/drivers/price/pair/setup.html`, 'utf8');
+  const own = driverId && driverId !== 'price' ? `${ROOT}/drivers/${driverId}/${mode}/${viewId || 'setup'}.html` : null;
+  const view = fs.readFileSync(file || own || `${ROOT}/drivers/price/pair/setup.html`, 'utf8');
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/css/homey.css"></head><body class="homey-widget-full">
 <div id="__title" style="position:fixed;top:0;left:0;right:0;height:0;overflow:hidden"></div>
@@ -97,7 +110,7 @@ window.Homey={
   alert:(m)=>{window.__log.push('ALERT '+m);},
   createDevice:async(d)=>{window.__log.push('CREATE '+JSON.stringify(d.settings));},
   done:()=>{window.__log.push('DONE');},
-  showView:(v)=>{window.__log.push('VIEW '+v);},
+  showView:(v)=>{window.__log.push('VIEW '+v);if(v==='loading')fetch('/emit/showView',{method:'POST',body:JSON.stringify('loading')}).then((r)=>r.json()).then((j)=>{window.__log.push(j.error?'ALERT '+j.error:'SAVED');});},
 };
 </script>
 ${view}<script>document.querySelectorAll('[data-i18n]').forEach((e)=>{e.textContent=Homey.__(e.dataset.i18n);});</script></body></html>`;
@@ -109,9 +122,11 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/view') {
       const lang = url.searchParams.get('lang') || 'en';
       const preset = JSON.parse(url.searchParams.get('preset') || '{}');
-      start(lang, url.searchParams.get('mode') || 'pair', preset);
+      const driverId = url.searchParams.get('driver');
+      const mode = url.searchParams.get('mode') || 'pair';
+      await start(lang, mode, preset, driverId);
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end(page(lang, url.searchParams.get('file')));
+      res.end(page(lang, url.searchParams.get('file'), driverId, mode, url.searchParams.get('view')));
       return;
     }
     if (url.pathname.startsWith('/emit/')) {
@@ -128,7 +143,7 @@ http.createServer(async (req, res) => {
       return;
     }
     if (url.pathname === '/lastset') {
-      res.end(JSON.stringify(lastSet));
+      res.end(JSON.stringify(genericSet ? genericSet() : lastSet));
       return;
     }
     const file = path.join(HERE, url.pathname);
