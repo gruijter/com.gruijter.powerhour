@@ -35,4 +35,7 @@ CLAUDE.md
 tools/manual-render/names.json
 tools/manual-render/snap/
 tools/manual-render/out/
+tools/view-walk/out/
+tools/view-walk/css/
+tools/view-walk/font/
 tools/manual-render/calls.log
