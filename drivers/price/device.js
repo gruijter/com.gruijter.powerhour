@@ -166,7 +166,9 @@ class PriceDevice extends GenericDevice {
     if (key === this.priceContextKey) return;
     this.priceContextKey = key;
     if (this.rawCombinedPrices && this.rawCombinedPrices.length) {
-      await this.storePrices(this.rawCombinedPrices, this.rawMarketPrices, this.rawForecastPrices);
+      const startMs = this.getUTCPeriods().periodStart.getTime();
+      const fromNow = (list) => (Array.isArray(list) ? list.filter((p) => new Date(p.time).getTime() >= startMs) : list);
+      await this.storePrices(fromNow(this.rawCombinedPrices), fromNow(this.rawMarketPrices), this.rawForecastPrices);
     }
   }
 

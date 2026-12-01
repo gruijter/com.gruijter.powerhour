@@ -24,7 +24,6 @@
 	</div>
 </form>
 <style>
-	/* Previous and Next fixed at the bottom, like Homey's own views (no Homey class for it). */
 	.pbth-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: var(--homey-su-2); background: var(--homey-color-white); }
 	.pbth-prev { padding-left: 0; color: var(--homey-color-mono-60); flex: 1 1 auto; min-width: 0; height: auto; white-space: normal; text-align: left; margin-right: var(--homey-su-2); }
 	.pbth-next { width: 50%; }
@@ -32,14 +31,10 @@
 </style>
 
 <script>
-	// The same file in repair/ of each driver with a setup view (lib/helpers/PairSetup.js).
-	// Own scope and its own form: the views of a repair session share one document (repair_start can
-	// show twice).
 	(() => {
 		const forms = document.querySelectorAll('form[data-view="repair_start"]');
 		const root = forms[forms.length - 1];
 		Homey.setTitle(Homey.__('repair.start_title'));
-		// After a save: a confirmation with Done, or back to the choices to change something else.
 		let doneMode = false;
 		const setDone = (on) => {
 			doneMode = on;
@@ -73,8 +68,6 @@
 			const checked = root.querySelector('input[name="when"]:checked');
 			return !!plan && !!checked && checked.value === 'later';
 		};
-		// The choices from the driver: source, each setup step, and per device fix values and the year budget.
-		// Planning a change for later offers only the steps that can wait for a date.
 		const showChoices = () => {
 			root.querySelector('#fromGroup').style.display = later() ? '' : 'none';
 			const shown = choices.filter((c) => (later() ? c.plan : c.now !== false));

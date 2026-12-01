@@ -92,6 +92,16 @@ const start = async (lang, mode, preset, driverId) => {
   session = { handlers, locale };
 };
 
+const inside = (base, file) => {
+  const full = path.resolve(base, file);
+  if (full !== base && !full.startsWith(`${base}${path.sep}`)) throw Error(`outside ${base}: ${file}`);
+  return full;
+};
+const safeName = (value, name) => {
+  if (value !== null && value !== undefined && !/^[\w-]+$/.test(value)) throw Error(`bad ${name}: ${value}`);
+  return value;
+};
+
 const page = (lang, file, driverId, mode, viewId) => {
   const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
   const own = driverId && driverId !== 'price' ? `${ROOT}/drivers/${driverId}/${mode}/${viewId || 'setup'}.html` : null;
@@ -120,13 +130,14 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname === '/view') {
-      const lang = url.searchParams.get('lang') || 'en';
+      const lang = safeName(url.searchParams.get('lang') || 'en', 'lang');
       const preset = JSON.parse(url.searchParams.get('preset') || '{}');
-      const driverId = url.searchParams.get('driver');
-      const mode = url.searchParams.get('mode') || 'pair';
+      const driverId = safeName(url.searchParams.get('driver'), 'driver');
+      const mode = safeName(url.searchParams.get('mode') || 'pair', 'mode');
+      const file = url.searchParams.get('file') ? inside(path.resolve(ROOT), url.searchParams.get('file')) : null;
       await start(lang, mode, preset, driverId);
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end(page(lang, url.searchParams.get('file'), driverId, mode, url.searchParams.get('view')));
+      res.end(page(lang, file, driverId, mode, safeName(url.searchParams.get('view'), 'view')));
       return;
     }
     if (url.pathname.startsWith('/emit/')) {
@@ -146,7 +157,7 @@ http.createServer(async (req, res) => {
       res.end(JSON.stringify(genericSet ? genericSet() : lastSet));
       return;
     }
-    const file = path.join(HERE, url.pathname);
+    const file = inside(path.resolve(HERE), `.${url.pathname}`);
     if (fs.existsSync(file)) {
       const ext = path.extname(file);
       res.writeHead(200, { 'content-type': { '.css': 'text/css', '.ttf': 'font/ttf' }[ext] || 'application/octet-stream' });
@@ -159,4 +170,4 @@ http.createServer(async (req, res) => {
     res.writeHead(500);
     res.end(String(e.stack));
   }
-}).listen(8790, () => console.log('on 8790'));
+}).listen(8790, '127.0.0.1', () => console.log('on 8790'));
