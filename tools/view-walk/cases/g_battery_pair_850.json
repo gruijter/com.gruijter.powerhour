@@ -1,1 +1,1 @@
-{"driver":"battery","lang":"nl","height":850,"steps":[{"walk":true}]}
+{"driver":"battery","lang":"nl","height":850,"steps":[{"set":["batCapacity","10"]},{"set":["chargePower","3000"]},{"set":["dischargePower","3000"]},{"walk":true}]}

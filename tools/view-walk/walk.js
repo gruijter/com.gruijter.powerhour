@@ -142,7 +142,9 @@ const CHECK = `(() => {
         const check = await ev(CHECK);
         log.push(await ev(DUMP));
         if (check) log.push(`!! CHECK ${check}`);
-        if ((await ev('window.__log.join()')).match(/DONE|VIEW|SAVED/)) break;
+        const logNow = await ev('window.__log.join()');
+        if (logNow.match(/DONE|VIEW|SAVED/)) break;
+        if ((logNow.match(/ALERT/g) || []).length > 1) break;
         await ev('window.__nav(\'next\').click()');
         await sleep(900);
       }

@@ -1,1 +1,1 @@
-{"driver":"solar","lang":"en","height":850,"steps":[{"walk":"all"}]}
+{"driver":"solar","lang":"en","height":850,"steps":[{"set":["peakPower","4000"]},{"set":["budget","3600"]},{"walk":"all"}]}
