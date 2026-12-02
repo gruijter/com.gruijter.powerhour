@@ -366,7 +366,7 @@
         "ar": "كيلوواط ساعة هذه الساعة (شحن)",
         "ko": "이번 시간 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_hour.discharged": {
@@ -385,7 +385,7 @@
         "ar": "كيلوواط ساعة هذه الساعة (تفريغ)",
         "ko": "이번 시간 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     }
   },

@@ -21,10 +21,10 @@
   "capabilities": [],
   "capabilitiesOptions": {
     "meter_power_hidden.grid": {
-      "insights": false
+      "preventInsights": true
     },
     "meter_power_hidden.home": {
-      "insights": false
+      "preventInsights": true
     },
     "meter_kwh_this_day.imported": {
       "title": {
@@ -1141,7 +1141,7 @@
         "fr": "KWh cette heure ci (importé)",
         "da": "KWh denne time (importeret)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_hour.exported": {
@@ -1160,7 +1160,7 @@
         "fr": "KWh cette heure ci (exporté)",
         "da": "KWh denne time (eksporteret)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_hour.home": {
@@ -1179,7 +1179,7 @@
         "fr": "KWh cette heure ci (maison)",
         "da": "KWh denne time (hjem)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     }
   },

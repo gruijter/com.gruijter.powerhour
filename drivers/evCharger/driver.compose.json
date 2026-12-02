@@ -86,7 +86,7 @@
         "ar": "كيلوواط ساعة هذه الساعة (شحن)",
         "ko": "이번 시간 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_hour.discharged": {
@@ -105,7 +105,7 @@
         "ar": "كيلوواط ساعة هذه الساعة (تفريغ)",
         "ko": "이번 시간 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_day.charged": {
@@ -124,7 +124,7 @@
         "ar": "كيلوواط ساعة هذا اليوم (شحن)",
         "ko": "오늘 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_day.discharged": {
@@ -143,7 +143,7 @@
         "ar": "كيلوواط ساعة هذا اليوم (تفريغ)",
         "ko": "오늘 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_last_day.charged": {
@@ -162,7 +162,7 @@
         "ar": "كيلوواط ساعة اليوم السابق (شحن)",
         "ko": "어제 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_last_day.discharged": {
@@ -181,7 +181,7 @@
         "ar": "كيلوواط ساعة اليوم السابق (تفريغ)",
         "ko": "어제 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_month.charged": {
@@ -200,7 +200,7 @@
         "ar": "كيلوواط ساعة هذا الشهر (شحن)",
         "ko": "이번 달 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_month.discharged": {
@@ -219,7 +219,7 @@
         "ar": "كيلوواط ساعة هذا الشهر (تفريغ)",
         "ko": "이번 달 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_year.charged": {
@@ -238,7 +238,7 @@
         "ar": "كيلوواط ساعة هذا العام (شحن)",
         "ko": "올해 kWh (충전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     },
     "meter_kwh_this_year.discharged": {
@@ -257,7 +257,7 @@
         "ar": "كيلوواط ساعة هذا العام (تفريغ)",
         "ko": "올해 kWh (방전)"
       },
-      "insights": false,
+      "preventInsights": true,
       "uiComponent": null
     }
   },
