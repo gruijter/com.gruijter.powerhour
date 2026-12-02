@@ -25,6 +25,7 @@ const ChargeDeviceHelpers = require('../../lib/helpers/ChargeDeviceHelpers');
 const ChartImages = require('../../lib/helpers/ChartImages');
 const GridConnection = require('../../lib/helpers/GridConnection');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const SourceCaps = require('../../lib/helpers/SourceCaps');
 const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const BatteryCalibration = require('../../lib/strategies/BatteryCalibration');
 const BatteryControl = require('../../lib/strategies/BatteryControl');
@@ -181,6 +182,7 @@ class BatDevice extends GenericDevice {
     this.sourceCapGroup = resolved.group;
     this.sourcePowerInvert = resolved.invert;
     this.setpointInvert = !!resolved.setpointInvert;
+    this.log(`${this.sourceDevice.name} source:`, SourceCaps.sourceSummary(this.sourceDevice));
     this.log(`${this.sourceDevice.name} source capability group:`, JSON.stringify(resolved));
     await SettingsView.update(this).catch((err) => this.error(err));
   }
