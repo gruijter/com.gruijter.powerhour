@@ -2283,7 +2283,6 @@ class GridDevice extends GenericDevice {
       maxPowerW: this.getHomePowerCeilingW(),
     });
 
-    this.log(`Successfully reconstructed ${reconstructed.length} home power entries from component history.`);
     return reconstructed;
   }
 
