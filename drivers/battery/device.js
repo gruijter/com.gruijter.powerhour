@@ -222,13 +222,14 @@ class BatDevice extends GenericDevice {
 
   async onUninit() {
     this.isDestroyed = true;
-    await this.releaseControl('app stopped').catch((err) => this.error(err));
-    if (this.use) await this.setStoreValue('batteryUse', this.use).catch(this.error);
+    if (!this.isDeleted) await this.releaseControl('app stopped').catch((err) => this.error(err));
+    if (this.use && !this.isDeleted) await this.setStoreValue('batteryUse', this.use).catch(this.error);
     return super.onUninit();
   }
 
   onDeleted() {
     this.isDestroyed = true;
+    this.isDeleted = true;
     this.releaseControl('device deleted').catch((err) => this.error(err));
     super.onDeleted();
   }
@@ -626,7 +627,7 @@ class BatDevice extends GenericDevice {
     }
     this.releaseFailSince = null;
     this.releaseRetryTm = null;
-    await this.setStoreValue('controlTakeover', null);
+    if (!this.isDeleted) await this.setStoreValue('controlTakeover', null);
   }
 
   async onSourceModeChanged(value) {

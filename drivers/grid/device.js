@@ -1129,7 +1129,6 @@ class GridDevice extends GenericDevice {
   }
 
   onDeleted() {
-    this.isDeleted = true;
     super.onDeleted();
     this.refreshGridWarnings();
   }
