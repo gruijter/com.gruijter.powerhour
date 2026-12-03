@@ -1123,6 +1123,17 @@ class CarChargeDevice extends GenericDevice {
     return !!this.cheapThreshold && typeof exportPrice === 'number' && exportPrice <= this.cheapThreshold.solar;
   }
 
+  deviceWarning() {
+    return this.controlError || super.deviceWarning();
+  }
+
+  async _setControlError(err) {
+    const text = err ? this.homey.__('bat_control_failed', { name: this.sourceDevice.name, error: err.message || String(err) }) : null;
+    if (text === (this.controlError || null)) return;
+    this.controlError = text;
+    await this.updateWarning().catch(this.error);
+  }
+
   async _setTargetPower(variable, solar, surplusW, slot) {
     const allowedW = Number(this.getSettings().solarGridPower) || 0;
     const power = EvChargerControl.targetPower({
@@ -1134,8 +1145,10 @@ class CarChargeDevice extends GenericDevice {
     });
     try {
       await this._sendVariablePower(variable, power, '[EV Control]');
+      await this._setControlError(null);
     } catch (err) {
       this.error(`[EV Control] Setting charger ${variable.cap} for ${power} W failed:`, err.message || err);
+      await this._setControlError(err);
     }
   }
 
@@ -1206,7 +1219,10 @@ class CarChargeDevice extends GenericDevice {
 
   async _applyChargerControl() {
     const capabilityId = this.sourceCapGroup && this.sourceCapGroup.switchCap;
-    if (!this.getSettings().chargerControl || !capabilityId || !this.sourceDevice || !this.presence) return;
+    if (!this.getSettings().chargerControl || !capabilityId || !this.sourceDevice || !this.presence) {
+      if (this.controlError) await this._setControlError(null);
+      return;
+    }
     const now = Date.now();
     if (await this._endTempModeIfDue()) return;
     const planWanted = EvChargerControl.wantedState({
@@ -1291,8 +1307,10 @@ class CarChargeDevice extends GenericDevice {
       this.lastWantedSwitch = command;
       await this.setStoreValue('evLastWantedSwitch', command).catch(this.error);
       this.log(`[EV Control] Charger ${capabilityId} -> ${command}`);
+      await this._setControlError(null);
     } catch (err) {
       this.error(`[EV Control] Switching charger ${capabilityId} to ${command} failed:`, err.message || err);
+      await this._setControlError(err);
       const { api } = this.homey.app;
       const fresh = api ? await api.devices.getDevice({ id: this.getSettings().homey_device_id, $cache: false }).catch(() => null) : null;
       const caps = (fresh && fresh.capabilities) || [];
