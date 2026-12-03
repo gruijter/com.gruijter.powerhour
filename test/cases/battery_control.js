@@ -307,6 +307,37 @@ test('self-consumption, noCharge (wear): no surplus taken, the deficit still cov
   assert.strictEqual(C.decide({ ...o, mode: 'smart', slot: { ...slot('hold', 50), minSolarW: 600 } }).powerW, 0, 'minSolarW: 500 W surplus left');
 });
 
+test('noFollow: asked power, nothing done for 10 min mid SoC; full/empty, low asks and following clear it', () => {
+  const t0 = 1e9;
+  const o = {
+    since: null, setW: 2500, actW: 0, socPct: 50, minW: 160,
+  };
+  let f = C.noFollow({ ...o, now: t0 });
+  assert.deepStrictEqual(f, { since: t0, stuck: false }, 'starts counting');
+  f = C.noFollow({ ...o, since: f.since, now: t0 + (9 * 60000) });
+  assert.strictEqual(f.stuck, false, '9 min: not yet');
+  f = C.noFollow({ ...o, since: f.since, now: t0 + (10 * 60000) });
+  assert.strictEqual(f.stuck, true, '10 min: stuck');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, actW: 300, now: t0 + 3600000,
+  }).stuck, false, 'charging a bit: follows');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, actW: -300, now: t0 + 3600000,
+  }).stuck, true, 'wrong direction: stuck');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, socPct: 85, now: t0 + 3600000,
+  }).stuck, false, 'near full: own limit');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, setW: -1600, socPct: 25, now: t0 + 3600000,
+  }).stuck, false, 'near empty: own limit');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, setW: 0, now: t0 + 3600000,
+  }).since, null, 'no ask: reset');
+  assert.strictEqual(C.noFollow({
+    ...o, since: t0, setW: 140, now: t0 + 3600000,
+  }).stuck, false, 'below min power: no check');
+});
+
 test('followCap: a battery not doing its setpoint is capped near what it does, raised while it follows', () => {
   const t0 = 1e9;
   const o = {

@@ -226,7 +226,8 @@
   "error_peak_hours": "계산 시간대: 예: 06-22 형식을 사용하세요.",
   "error_peak_months": "계산 월: 예: 11-3 또는 1,2,12 형식을 사용하세요.",
   "error_peak_steps": "요금 단계: 예: 2:190; 5:300 형식을 사용하세요.",
-  "bat_control_failed": "배터리 제어 실패: __error__",
+  "bat_control_failed": "__name__ 거부: __error__",
+  "bat_no_follow": "__name__이(가) 요청대로 동작하지 않음",
   "chart_legend": {
     "xom": "그리드 목표",
     "hold": "비축",

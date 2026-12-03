@@ -226,7 +226,8 @@
   "error_peak_hours": "Zählstunden: z. B. 06-22 verwenden.",
   "error_peak_months": "Zählmonate: z. B. 11-3 oder 1,2,12 verwenden.",
   "error_peak_steps": "Preisstufen: z. B. 2:190; 5:300 verwenden.",
-  "bat_control_failed": "Batteriesteuerung fehlgeschlagen: __error__",
+  "bat_control_failed": "__name__ verweigert: __error__",
+  "bat_no_follow": "__name__ tut nicht, was verlangt wird",
   "chart_legend": {
     "xom": "Netzziel",
     "hold": "Ansparen",

@@ -449,6 +449,7 @@ class BatDevice extends GenericDevice {
     this.controlState = r.state;
     this.decidedW = r.powerW;
     this.updateFollowCap(r.block, now, settings);
+    await this.updateNoFollow(now, settings);
     if (this.isDestroyed) return;
     if (!this.getStoreValue('controlTakeover')) await this.takeControl();
     if (!!prep.refill !== !!this.lastRefill) {
@@ -604,6 +605,11 @@ class BatDevice extends GenericDevice {
     this.decidedW = null;
     this.followCapW = null;
     this.followLagSince = null;
+    this.noFollowSince = null;
+    if (this.noFollowError) {
+      this.noFollowError = null;
+      await this.updateWarning();
+    }
     this.lastControlBlock = null;
     this.controlState = {};
     if (this.sourceDevice && this.sourceCapGroup) {
@@ -644,6 +650,23 @@ class BatDevice extends GenericDevice {
     await this.sourceDevice.setCapabilityValue({ capabilityId, value });
   }
 
+  async updateNoFollow(now, settings) {
+    const setW = this.lastSetpointW;
+    const f = BatteryControl.noFollow({
+      since: this.noFollowSince,
+      setW,
+      actW: Number(this.getCapabilityValue('measure_watt_avg')),
+      socPct: this.soc,
+      minW: Number(setW > 0 ? settings.minChargeW : settings.minDischargeW) || 0,
+      now,
+    });
+    this.noFollowSince = f.since;
+    if (f.stuck === !!this.noFollowError) return;
+    this.noFollowError = f.stuck ? this.homey.__('bat_no_follow', { name: this.sourceDevice.name }) : null;
+    this.log(`[Bat Control] ${f.stuck ? `${this.sourceDevice.name} does not respond to ${setW} W` : 'responds again'}`);
+    await this.updateWarning(now);
+  }
+
   async writeSetpoint(powerW, now) {
     const cap = this.sourceCapGroup.setpoint;
     let value = this.setpointInvert ? -powerW : powerW;
@@ -665,7 +688,7 @@ class BatDevice extends GenericDevice {
       await this.clearControlWarning();
     } catch (err) {
       this.error(`[Bat Control] Setting ${cap} to ${value} W failed:`, err.message || err);
-      this.controlError = this.homey.__('bat_control_failed', { error: err.message || String(err) });
+      this.controlError = this.homey.__('bat_control_failed', { name: this.sourceDevice.name, error: err.message || String(err) });
       await this.updateWarning(now);
     }
   }
@@ -678,6 +701,7 @@ class BatDevice extends GenericDevice {
 
   deviceWarning(now = Date.now(), tick = false) {
     if (this.controlError) return this.controlError;
+    if (this.noFollowError) return this.noFollowError;
     if (!tick || !(now - (this.setupCheckTm || 0) < SETUP_CHECK_MS)) {
       this.setupWarning = this.sourceWarning() || this.priceWarning();
       this.setupCheckTm = now;

@@ -226,7 +226,8 @@
   "error_peak_hours": "Horas contadas: use p. ej. 06-22.",
   "error_peak_months": "Meses contados: use p. ej. 11-3 o 1,2,12.",
   "error_peak_steps": "Tramos de precio: use p. ej. 2:190; 5:300.",
-  "bat_control_failed": "Error al controlar la batería: __error__",
+  "bat_control_failed": "__name__ rechaza: __error__",
+  "bat_no_follow": "__name__ no hace lo que se le pide",
   "chart_legend": {
     "xom": "Objetivo de red",
     "hold": "Acumulación",
