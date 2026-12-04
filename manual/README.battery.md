@@ -24,7 +24,7 @@ The heart of the EMS. [← Overview](../README.md)
 - Works with any battery that shows a SoC and a power in Homey.
 - Built-in control needs a power setpoint (e.g. `target_power`).
 - **Repair:** other battery or capabilities, wear and profit, grid limits, forget learned values. The device settings only show the values.
-- Two battery devices on one battery? You get a warning.
+- A battery that already has a device is not listed again.
 
 ---
 
