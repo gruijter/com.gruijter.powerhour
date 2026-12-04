@@ -26,7 +26,7 @@
   "polling_failed": "폴링 실패. 곧 다시 시도합니다..",
   "error_device_not_found": "디바이스를 찾을 수 없습니다",
   "error_appliance_not_learned": "아직 학습되지 않음: __runs__회 운전 필요",
-  "error_appliance_ev_charger": "이 소스는 이미 EV 충전기로 집계됩니다",
+  "error_appliance_counted": "이 소스는 이미 __device__에서 집계됩니다",
   "appliance_status": "__runs__회, __kwh__ kWh, __duration__분, 피크 __peak__ W, 주 __starts__회 시작",
   "appliance_status_learning": "학습 중: __min__회 중 __runs__회",
   "error_value_not_number": "값이 숫자가 아닙니다",
@@ -465,5 +465,8 @@
     "no_ev": "먼저 스마트 EV 충전기를 추가하세요."
   },
   "warning_same_source": "__devices__이(가) 같은 기기를 사용합니다. 하나를 삭제하세요.",
-  "warning_same_charger": "__devices__이(가) 같은 충전기와 차량을 사용합니다. 하나를 삭제하세요."
+  "warning_same_charger": "__devices__이(가) 같은 충전기와 차량을 사용합니다. 하나를 삭제하세요.",
+  "warning_double_source": "__devices__에서 같은 기기가 두 번 집계됩니다. 하나에서만 사용하세요.",
+  "warning_negative_home": "__name__의 가정 사용량이 자주 0보다 작습니다. 기기가 두 번 집계되었거나 빠져 있나요?",
+  "warning_energy_double_count": "Homey Energy가 미터 측정보다 더 많은 사용량을 집계합니다. 그래서 __name__ 값이 맞지 않습니다."
 }

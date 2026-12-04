@@ -26,7 +26,7 @@
   "polling_failed": "Polling failed. Will retry soon..",
   "error_device_not_found": "Device not found",
   "error_appliance_not_learned": "Program not learned yet: needs __runs__ runs",
-  "error_appliance_ev_charger": "This source is already counted by an EV charger device",
+  "error_appliance_counted": "This source is already counted in __device__",
   "appliance_status": "__runs__ runs, __kwh__ kWh, __duration__ min, peak __peak__ W, __starts__ starts/week",
   "appliance_status_learning": "Learning: __runs__ of __min__ runs",
   "error_value_not_number": "Value is not a number",
@@ -465,5 +465,8 @@
     "no_ev": "Add a Smart EV Charger first."
   },
   "warning_same_source": "__devices__ use the same device. Delete one of them.",
-  "warning_same_charger": "__devices__ use the same charger and car. Delete one of them."
+  "warning_same_charger": "__devices__ use the same charger and car. Delete one of them.",
+  "warning_double_source": "__devices__ count the same device twice. Use it in only one of them.",
+  "warning_negative_home": "Home use of __name__ is often negative. Is a device counted twice, or missing?",
+  "warning_energy_double_count": "Homey Energy counts more use than your meter measures. __name__ is not correct."
 }

@@ -134,10 +134,17 @@ const battery = ({
   await test('same source: warned on both; EV only with the same charger and car', async () => {
     const EvDriver = require('../../drivers/evCharger/driver'); // eslint-disable-line global-require
     const notes = [];
+    const drivers = {};
     const homey = {
       __: (key, t) => `${key}|${t.devices}`,
       setTimeout: () => {},
       notifications: { createNotification: async ({ excerpt }) => notes.push(excerpt) },
+      drivers: {
+        getDriver: (id) => {
+          if (!drivers[id]) throw Error('no driver');
+          return drivers[id];
+        },
+      },
     };
     const make = (driver, name, settings) => {
       const d = Object.create(BatDevice.prototype);
@@ -149,6 +156,7 @@ const battery = ({
     };
     const bats = { id: 'battery', list: [] };
     bats.getDevices = () => bats.list;
+    drivers.battery = bats;
     const a = make(bats, 'A', { homey_device_id: 'x' });
     make(bats, 'B', { homey_device_id: 'x' });
     const c = make(bats, 'C', { homey_device_id: 'y' });
@@ -157,6 +165,7 @@ const battery = ({
     assert.strictEqual(notes.length, 1);
     const evs = { id: 'evCharger', list: [], sourceKey: EvDriver.prototype.sourceKey };
     evs.getDevices = () => evs.list;
+    drivers.evCharger = evs;
     const e1 = make(evs, 'Kia', { homey_device_id: 'plug', ev_device_id: 'kia' });
     make(evs, 'Tesla', { homey_device_id: 'plug', ev_device_id: 'tesla' });
     assert.strictEqual(e1.sourceWarning(), null);

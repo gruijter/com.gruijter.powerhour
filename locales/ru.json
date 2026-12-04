@@ -26,7 +26,7 @@
   "polling_failed": "Опрос не удался. Скоро повторю..",
   "error_device_not_found": "Устройство не найдено",
   "error_appliance_not_learned": "Программа ещё не изучена: нужно __runs__ циклов",
-  "error_appliance_ev_charger": "Этот источник уже учтён как зарядное устройство EV",
+  "error_appliance_counted": "Этот источник уже учтён в __device__",
   "appliance_status": "__runs__ циклов, __kwh__ кВт·ч, __duration__ мин, пик __peak__ Вт, __starts__ запусков/нед.",
   "appliance_status_learning": "Обучение: __runs__ из __min__ циклов",
   "error_value_not_number": "Значение не является числом",
@@ -465,5 +465,8 @@
     "no_ev": "Сначала добавьте Умную зарядку электромобиля."
   },
   "warning_same_source": "__devices__ используют одно и то же устройство. Удалите одно из них.",
-  "warning_same_charger": "__devices__ используют одну и ту же зарядку и машину. Удалите одно из них."
+  "warning_same_charger": "__devices__ используют одну и ту же зарядку и машину. Удалите одно из них.",
+  "warning_double_source": "__devices__ учитывают одно и то же устройство дважды. Используйте его только в одном из них.",
+  "warning_negative_home": "Потребление дома в __name__ часто отрицательное. Устройство учтено дважды или отсутствует?",
+  "warning_energy_double_count": "Homey Energy учитывает больше потребления, чем измеряет счётчик. Поэтому __name__ неверно."
 }

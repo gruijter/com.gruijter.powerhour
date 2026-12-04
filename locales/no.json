@@ -26,7 +26,7 @@
   "polling_failed": "Polling mislyktes. Vil prøve igjen snart..",
   "error_device_not_found": "Enheten ble ikke funnet",
   "error_appliance_not_learned": "Program ikke lært ennå: krever __runs__ kjøringer",
-  "error_appliance_ev_charger": "Denne kilden teller allerede som elbillader",
+  "error_appliance_counted": "Denne kilden telles allerede i __device__",
   "appliance_status": "__runs__ kjøringer, __kwh__ kWh, __duration__ min, topp __peak__ W, __starts__ starter/uke",
   "appliance_status_learning": "Lærer: __runs__ av __min__ kjøringer",
   "error_value_not_number": "Verdien er ikke et tall",
@@ -465,5 +465,8 @@
     "no_ev": "Legg først til en Smart EV-lader."
   },
   "warning_same_source": "__devices__ bruker samme enhet. Slett én av dem.",
-  "warning_same_charger": "__devices__ bruker samme lader og bil. Slett én av dem."
+  "warning_same_charger": "__devices__ bruker samme lader og bil. Slett én av dem.",
+  "warning_double_source": "__devices__ teller samme enhet dobbelt. Bruk den i bare én av dem.",
+  "warning_negative_home": "Husets forbruk i __name__ er ofte negativt. Telles en enhet dobbelt, eller mangler en?",
+  "warning_energy_double_count": "Homey Energy teller mer forbruk enn måleren din måler. Derfor stemmer ikke __name__."
 }

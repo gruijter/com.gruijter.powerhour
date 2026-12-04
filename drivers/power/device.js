@@ -828,7 +828,7 @@ class PowerDevice extends GenericDevice {
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
     if (changedKeys.includes('appliance_mode')) {
-      this.driver.checkApplianceSource(newSettings);
+      this.driver.checkApplianceSource(newSettings, this);
       this.migrated = false;
     }
     return super.onSettings({ oldSettings, newSettings, changedKeys });

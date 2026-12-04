@@ -22,6 +22,8 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 const GenericDriver = require('../../lib/genericDeviceDrivers/generic_sum_driver');
 const EnergyPollingHelper = require('../../lib/helpers/EnergyPollingHelper');
 const SourceCaps = require('../../lib/helpers/SourceCaps');
+const SourceConflict = require('../../lib/helpers/SourceConflict');
+const EnergyDoubleCount = require('../../lib/helpers/EnergyDoubleCount');
 
 const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
@@ -122,6 +124,15 @@ class PowerDriver extends GenericDriver {
   async onInit() {
     this.ds = driverSpecifics;
     await super.onInit().catch(this.error);
+    this.doubleCountListener = () => {
+      EnergyDoubleCount.run(this.homey).catch((err) => this.error(err));
+    };
+    this.homey.on('everyhour_PBTH', this.doubleCountListener);
+  }
+
+  async onUninit() {
+    if (this.doubleCountListener) this.homey.removeListener('everyhour_PBTH', this.doubleCountListener);
+    await super.onUninit();
   }
 
   async onEnergyReport(report) {
@@ -132,17 +143,9 @@ class PowerDriver extends GenericDriver {
     });
   }
 
-  checkApplianceSource(settings) {
-    if (PowerDriver.applianceMode(settings) === 'off') return;
-    let chargers = [];
-    try {
-      chargers = this.homey.drivers.getDriver('evCharger').getDevices();
-    } catch {
-      return;
-    }
-    if (chargers.some((dev) => dev.getSettings().homey_device_id === settings.homey_device_id)) {
-      throw Error(this.homey.__('error_appliance_ev_charger'));
-    }
+  checkApplianceSource(settings, self = null) {
+    const device = SourceConflict.countedBy(this.homey, settings, self);
+    if (device) throw Error(this.homey.__('error_appliance_counted', { device }));
   }
 
   viewValue(id, settings, value) {
@@ -164,7 +167,7 @@ class PowerDriver extends GenericDriver {
 
   async setupValidate(settings, caps, dev) {
     await super.setupValidate(settings, caps, dev);
-    this.checkApplianceSource(settings);
+    this.checkApplianceSource(settings, dev);
   }
 
   checkDeviceCompatibility(homeyDevice) {

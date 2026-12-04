@@ -26,7 +26,7 @@
   "polling_failed": "Odpytywanie nie powiodło się. Wkrótce spróbuję ponownie..",
   "error_device_not_found": "Nie znaleziono urządzenia",
   "error_appliance_not_learned": "Program jeszcze nie wyuczony: potrzeba __runs__ cykli",
-  "error_appliance_ev_charger": "To źródło jest już liczone jako ładowarka EV",
+  "error_appliance_counted": "To źródło jest już liczone w __device__",
   "appliance_status": "__runs__ cykli, __kwh__ kWh, __duration__ min, szczyt __peak__ W, __starts__ startów/tydz.",
   "appliance_status_learning": "Uczenie: __runs__ z __min__ cykli",
   "error_value_not_number": "Wartość nie jest liczbą",
@@ -465,5 +465,8 @@
     "no_ev": "Najpierw dodaj Inteligentną ładowarkę EV."
   },
   "warning_same_source": "__devices__ używają tego samego urządzenia. Usuń jedno z nich.",
-  "warning_same_charger": "__devices__ używają tej samej ładowarki i auta. Usuń jedno z nich."
+  "warning_same_charger": "__devices__ używają tej samej ładowarki i auta. Usuń jedno z nich.",
+  "warning_double_source": "__devices__ liczą to samo urządzenie podwójnie. Użyj go tylko w jednym z nich.",
+  "warning_negative_home": "Zużycie domu w __name__ jest często ujemne. Czy urządzenie jest liczone podwójnie lub go brakuje?",
+  "warning_energy_double_count": "Homey Energy liczy więcej zużycia, niż mierzy licznik. Dlatego __name__ jest niepoprawne."
 }

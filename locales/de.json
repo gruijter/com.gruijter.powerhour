@@ -26,7 +26,7 @@
   "polling_failed": "Abfrage fehlgeschlagen. Versuche es bald erneut..",
   "error_device_not_found": "Gerät nicht gefunden",
   "error_appliance_not_learned": "Programm noch nicht gelernt: __runs__ Läufe nötig",
-  "error_appliance_ev_charger": "Diese Quelle zählt bereits als EV-Lader",
+  "error_appliance_counted": "Diese Quelle wird bereits in __device__ gezählt",
   "appliance_status": "__runs__ Läufe, __kwh__ kWh, __duration__ Min., Spitze __peak__ W, __starts__ Starts/Woche",
   "appliance_status_learning": "Lernen: __runs__ von __min__ Läufen",
   "error_value_not_number": "Wert ist keine Zahl",
@@ -465,5 +465,8 @@
     "no_ev": "Füge zuerst ein Intelligentes EV-Ladegerät hinzu."
   },
   "warning_same_source": "__devices__ nutzen dasselbe Gerät. Löschen Sie eines davon.",
-  "warning_same_charger": "__devices__ nutzen dieselbe Ladestation und dasselbe Auto. Löschen Sie eines davon."
+  "warning_same_charger": "__devices__ nutzen dieselbe Ladestation und dasselbe Auto. Löschen Sie eines davon.",
+  "warning_double_source": "__devices__ zählen dasselbe Gerät doppelt. Verwenden Sie es nur in einem davon.",
+  "warning_negative_home": "Der Hausverbrauch von __name__ ist oft negativ. Wird ein Gerät doppelt gezählt oder fehlt eines?",
+  "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch, als Ihr Zähler misst. __name__ stimmt daher nicht."
 }

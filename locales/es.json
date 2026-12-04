@@ -26,7 +26,7 @@
   "polling_failed": "El sondeo falló. Reintentará pronto..",
   "error_device_not_found": "Dispositivo no encontrado",
   "error_appliance_not_learned": "Programa aún no aprendido: se necesitan __runs__ ciclos",
-  "error_appliance_ev_charger": "Esta fuente ya cuenta como cargador VE",
+  "error_appliance_counted": "Esta fuente ya se cuenta en __device__",
   "appliance_status": "__runs__ ciclos, __kwh__ kWh, __duration__ min, pico __peak__ W, __starts__ inicios/semana",
   "appliance_status_learning": "Aprendiendo: __runs__ de __min__ ciclos",
   "error_value_not_number": "El valor no es un número",
@@ -465,5 +465,8 @@
     "no_ev": "Añade primero un Cargador EV inteligente."
   },
   "warning_same_source": "__devices__ usan el mismo dispositivo. Elimine uno.",
-  "warning_same_charger": "__devices__ usan el mismo cargador y coche. Elimine uno."
+  "warning_same_charger": "__devices__ usan el mismo cargador y coche. Elimine uno.",
+  "warning_double_source": "__devices__ cuentan el mismo dispositivo dos veces. Úselo solo en uno de ellos.",
+  "warning_negative_home": "El consumo de la casa de __name__ suele ser negativo. ¿Hay un dispositivo contado dos veces o falta alguno?",
+  "warning_energy_double_count": "Homey Energy cuenta más consumo del que mide su contador. Por eso __name__ no es correcto."
 }

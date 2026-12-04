@@ -36,6 +36,7 @@ const { combineComponentsToHomePower } = require('../../lib/helpers/HomePowerRec
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
 const ContractYear = require('../../lib/helpers/ContractYear');
 const HistoryRestore = require('../../lib/helpers/HistoryRestore');
+const NegativeHome = require('../../lib/helpers/NegativeHome');
 
 const SPLIT_PERIODS = ['hour', 'day', 'month', 'year', 'contract'];
 const kwhRatio = (now, from, to) => {
@@ -159,6 +160,7 @@ class GridDevice extends GenericDevice {
     await this.updatePeakLoadCapabilityTitles().catch(this.error);
 
     this.timeZone = this.homey.clock.getTimezone();
+    this.negativeHome = new NegativeHome(this.getStoreValue('negativeHome'), this.timeZone);
     await this.applyPeakSettingsChange().catch(this.error);
     await this.seedPeakHistory().catch(this.error);
     const storedProfile = await this.getStoreValue('weeklyProfile');
@@ -339,6 +341,7 @@ class GridDevice extends GenericDevice {
       const homePower = Math.round(gridPower + solarPower - batteryPower - evPower);
 
       const now = Date.now();
+      if (this.negativeHome && this.negativeHome.add(now, homePower)) this.onNegativeHomeDay();
       FlowPairs.record(this, now, {
         grid: gridPower, solar: solarPower, battery: batteryPower, ev: evPower,
       });
@@ -554,6 +557,7 @@ class GridDevice extends GenericDevice {
 
   async flushStore() {
     await this.flushDirtyStore({ force: true }).catch((err) => this.error(err));
+    if (this.negativeHome) await this.setStoreValue('negativeHome', this.negativeHome.state()).catch((err) => this.error(err));
     return super.flushStore();
   }
 
@@ -1118,6 +1122,16 @@ class GridDevice extends GenericDevice {
     this.updateWarning().catch(this.error);
   }
 
+  onNegativeHomeDay() {
+    this.setStoreValue('negativeHome', this.negativeHome.state()).catch(this.error);
+    const key = `negative_home|${this.getName()}`;
+    if (this.negativeHome.warned()) {
+      this.log('[Home] home power often negative: double counted or missing source');
+      SetupNotice.notify(this.homey, key, 'negative', this.homey.__('warning_negative_home', { name: this.getName() })).catch(this.error);
+    } else SetupNotice.clear(this.homey, key);
+    this.updateWarning().catch(this.error);
+  }
+
   phaseSetup() {
     if (this.phaseSetupKind === undefined) this.phaseSetupKind = this.getStoreValue('phaseSetupNotified') || null;
     return this.phaseSetupKind;
@@ -1145,6 +1159,7 @@ class GridDevice extends GenericDevice {
     const kind = this.phaseSetup();
     return GridConnection.multipleWarning(this.homey)
       || (kind ? this.homey.__(kind, { name: this.getName() }) : null)
+      || (this.negativeHome && this.negativeHome.warned() ? this.homey.__('warning_negative_home', { name: this.getName() }) : null)
       || super.deviceWarning();
   }
 

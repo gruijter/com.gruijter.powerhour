@@ -26,7 +26,7 @@
   "polling_failed": "Pollen mislukt. Probeer het zo opnieuw..",
   "error_device_not_found": "Apparaat niet gevonden",
   "error_appliance_not_learned": "Programma nog niet geleerd: __runs__ runs nodig",
-  "error_appliance_ev_charger": "Deze bron telt al mee als EV-lader",
+  "error_appliance_counted": "Deze bron telt al mee in __device__",
   "appliance_status": "__runs__ runs, __kwh__ kWh, __duration__ min, piek __peak__ W, __starts__ starts/week",
   "appliance_status_learning": "Leren: __runs__ van __min__ runs",
   "error_value_not_number": "Waarde is geen getal",
@@ -465,5 +465,8 @@
     "no_ev": "Voeg eerst een Slimme EV-lader toe."
   },
   "warning_same_source": "__devices__ gebruiken hetzelfde apparaat. Verwijder er één.",
-  "warning_same_charger": "__devices__ gebruiken dezelfde lader en auto. Verwijder er één."
+  "warning_same_charger": "__devices__ gebruiken dezelfde lader en auto. Verwijder er één.",
+  "warning_double_source": "__devices__ tellen hetzelfde apparaat dubbel. Gebruik het in maar één ervan.",
+  "warning_negative_home": "Thuisverbruik van __name__ is vaak negatief. Telt een apparaat dubbel, of ontbreekt er een?",
+  "warning_energy_double_count": "Homey Energy telt meer verbruik dan je meter meet. __name__ klopt daardoor niet."
 }
