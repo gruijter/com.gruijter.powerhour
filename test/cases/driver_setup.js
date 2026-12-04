@@ -295,9 +295,13 @@ const manifestIds = (driverId) => {
     const { view, handlers } = await pairView(driver);
     assert.ok(!view.steps.some((s) => s.id === 'levels'));
     assert.strictEqual(byId(view, 'floorSoc').step, 'car');
-    // Departure and year optional: both checkboxes at the end of the price step.
-    const toggles = view.settings.filter((s) => s.id.startsWith('show_')).map((s) => [s.id, s.step]);
-    assert.deepStrictEqual(toggles, [['show_departure', 'ev_price'], ['show_year', 'ev_price']]);
+    // Pairing asks only the essentials: the rest sits on a hidden step, departure and year only in repair.
+    assert.ok(!view.settings.some((s) => s.id.startsWith('show_')));
+    const shown = view.steps.filter((s) => !s.hidden).map((s) => s.id);
+    assert.deepStrictEqual(shown.filter((id) => id !== 'device'), ['car', 'ev_price']);
+    ['reserveSoc', 'reserveHours', 'carStartCharge', 'cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'].forEach((id) => {
+      assert.ok(view.steps.find((s) => s.id === byId(view, id).step).hidden, id);
+    });
     assert.deepStrictEqual(byId(view, 'cheapPrice').showIf, { id: 'cheapCharge', value: 'fixed' });
     await assert.rejects(handlers.setup_set(values(view, { floorSoc: '40', reserveSoc: '30' })), /error_setup_soc_order/);
     await assert.rejects(handlers.setup_set(values(view, { maxSoc: '25' })), /error_setup_soc_order/);

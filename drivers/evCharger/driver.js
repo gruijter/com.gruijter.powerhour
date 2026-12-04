@@ -16,11 +16,19 @@ const Budget = require('../../lib/Budget');
 
 const STEPS = [
   { id: 'device', ids: [], roles: true },
-  { id: 'charger', ids: ['chargerControl', 'chargePower', 'variableChargePower', 'minChargeMinutes', 'chargerPhase', 'chargerBalancing'] },
-  { id: 'car', ids: ['batCapacity', 'carStartCharge', 'floorSoc', 'reserveSoc', 'reserveHours', 'maxSoc'] },
-  { id: 'ev_price', ids: ['tariff_update_group', 'cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'] },
-  { id: 'departure', ids: [0, 1, 2, 3, 4, 5, 6].map((day) => `departureTime_${day}`), optional: true },
-  { id: 'year', ids: [], optional: 'pair' },
+  {
+    id: 'charger', ids: ['chargerControl', 'chargePower', 'variableChargePower', 'minChargeMinutes', 'chargerPhase', 'chargerBalancing'], repairOnly: true,
+  },
+  {
+    id: 'car', ids: ['batCapacity', 'carStartCharge', 'floorSoc', 'reserveSoc', 'reserveHours', 'maxSoc'], repairOnlyIds: ['carStartCharge', 'reserveSoc', 'reserveHours'],
+  },
+  {
+    id: 'ev_price', ids: ['tariff_update_group', 'cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'], repairOnlyIds: ['cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'],
+  },
+  {
+    id: 'departure', ids: [0, 1, 2, 3, 4, 5, 6].map((day) => `departureTime_${day}`), optional: true, repairOnly: true,
+  },
+  { id: 'year', ids: [], repairOnly: true },
   {
     id: 'advanced',
     ids: ['autoDepartureLearning', 'minTripSoc', 'overrideMaxHours', 'tariff_type', 'standbyOn', 'sharedCharger', 'v2x',
@@ -203,22 +211,24 @@ class CarChargeDriver extends GenericDriver {
   async onPairListDevices() {
     const randomId = crypto.randomBytes(3).toString('hex');
     const [chargers, cars] = await Promise.all([this._listChargerDevices(), this._listCarDevices()]);
-    const devices = [];
+    const combos = [];
+    const chargerOnly = [];
 
     chargers.forEach((charger) => {
       const baseSettings = this.getDeviceSettings(charger);
       if (charger.useMeasureSource) baseSettings.use_measure_source = true;
 
-      devices.push({
+      chargerOnly.push({
         name: charger.name,
+        icon: 'icon_charger.svg',
         data: { id: `PH_${this.ds.driverId}_${charger.id}_${randomId}` },
         settings: { ...baseSettings },
         capabilities: this.capabilitiesFor(baseSettings),
       });
 
       cars.forEach((car) => {
-        devices.push({
-          name: `${charger.name} (${car.name})`,
+        combos.push({
+          name: `${car.name} (${charger.name})`,
           data: { id: `PH_${this.ds.driverId}_${charger.id}_${car.id}_${randomId}` },
           settings: { ...baseSettings, ev_device_id: car.id, ev_device_name: car.name },
           capabilities: this.capabilitiesFor(baseSettings),
@@ -226,7 +236,7 @@ class CarChargeDriver extends GenericDriver {
       });
     });
 
-    return devices;
+    return [...combos, ...chargerOnly];
   }
 
   capabilitiesFor(settings = {}) {
@@ -273,7 +283,11 @@ class CarChargeDriver extends GenericDriver {
     ].filter((item) => item.auto || item.selected !== 'auto' || item.options.length);
     const names = car ? `${charger.name}, ${car.name}` : `${charger.name}. ${this.homey.__('repair.car_no_car')}`;
     return {
-      deviceId: chargerId, title: this.homey.__('repair.ev_caps_title'), text: `${names}. ${this.homey.__('repair.ev_caps_text')}`, items,
+      deviceId: chargerId,
+      title: this.homey.__('repair.ev_caps_title'),
+      text: `${names}. ${this.homey.__('repair.ev_caps_text')}`,
+      items,
+      pairHidden: !!EvChargerCaps.resolveChargerCaps(charger).switchCap,
     };
   }
 
