@@ -8675,24 +8675,6 @@
                 }
               },
               {
-                "id": "hold",
-                "label": {
-                  "en": "Force save up",
-                  "nl": "Forceer sparen",
-                  "de": "Ansparen erzwingen",
-                  "fr": "Forcer accumulation",
-                  "it": "Forza accumulo",
-                  "sv": "Tvinga spara",
-                  "no": "Tving spar",
-                  "es": "Forzar acumulación",
-                  "da": "Tving spar",
-                  "pl": "Wymuś gromadzenie",
-                  "ru": "Принуд. накопление",
-                  "ar": "فرض ادخار",
-                  "ko": "비축 강제"
-                }
-              },
-              {
                 "id": "xom",
                 "label": {
                   "en": "Force grid target",
@@ -8708,6 +8690,24 @@
                   "ru": "Принуд. цель сети",
                   "ar": "فرض هدف الشبكة",
                   "ko": "그리드 목표 강제"
+                }
+              },
+              {
+                "id": "hold",
+                "label": {
+                  "en": "Force save up",
+                  "nl": "Forceer sparen",
+                  "de": "Ansparen erzwingen",
+                  "fr": "Forcer accumulation",
+                  "it": "Forza accumulo",
+                  "sv": "Tvinga spara",
+                  "no": "Tving spar",
+                  "es": "Forzar acumulación",
+                  "da": "Tving spar",
+                  "pl": "Wymuś gromadzenie",
+                  "ru": "Принуд. накопление",
+                  "ar": "فرض ادخار",
+                  "ko": "비축 강제"
                 }
               },
               {
@@ -17630,24 +17630,6 @@
                 }
               },
               {
-                "id": "hold",
-                "label": {
-                  "en": "Force save up",
-                  "nl": "Forceer sparen",
-                  "de": "Ansparen erzwingen",
-                  "fr": "Forcer accumulation",
-                  "it": "Forza accumulo",
-                  "sv": "Tvinga spara",
-                  "no": "Tving spar",
-                  "es": "Forzar acumulación",
-                  "da": "Tving spar",
-                  "pl": "Wymuś gromadzenie",
-                  "ru": "Принуд. накопление",
-                  "ar": "فرض ادخار",
-                  "ko": "비축 강제"
-                }
-              },
-              {
                 "id": "xom",
                 "label": {
                   "en": "Force grid target",
@@ -17663,6 +17645,24 @@
                   "ru": "Принуд. цель сети",
                   "ar": "فرض هدف الشبكة",
                   "ko": "그리드 목표 강제"
+                }
+              },
+              {
+                "id": "hold",
+                "label": {
+                  "en": "Force save up",
+                  "nl": "Forceer sparen",
+                  "de": "Ansparen erzwingen",
+                  "fr": "Forcer accumulation",
+                  "it": "Forza accumulo",
+                  "sv": "Tvinga spara",
+                  "no": "Tving spar",
+                  "es": "Forzar acumulación",
+                  "da": "Tving spar",
+                  "pl": "Wymuś gromadzenie",
+                  "ru": "Принуд. накопление",
+                  "ar": "فرض ادخار",
+                  "ko": "비축 강제"
                 }
               },
               {
@@ -38825,24 +38825,6 @@
           }
         },
         {
-          "id": "hold",
-          "title": {
-            "en": "Force save up",
-            "nl": "Forceer sparen",
-            "de": "Ansparen erzwingen",
-            "fr": "Forcer accumulation",
-            "it": "Forza accumulo",
-            "sv": "Tvinga spara",
-            "no": "Tving spar",
-            "es": "Forzar acumulación",
-            "da": "Tving spar",
-            "pl": "Wymuś gromadzenie",
-            "ru": "Принуд. накопление",
-            "ar": "فرض ادخار",
-            "ko": "비축 강제"
-          }
-        },
-        {
           "id": "xom",
           "title": {
             "en": "Force grid target",
@@ -38858,6 +38840,24 @@
             "ru": "Принуд. цель сети",
             "ar": "فرض هدف الشبكة",
             "ko": "그리드 목표 강제"
+          }
+        },
+        {
+          "id": "hold",
+          "title": {
+            "en": "Force save up",
+            "nl": "Forceer sparen",
+            "de": "Ansparen erzwingen",
+            "fr": "Forcer accumulation",
+            "it": "Forza accumulo",
+            "sv": "Tvinga spara",
+            "no": "Tving spar",
+            "es": "Forzar acumulación",
+            "da": "Tving spar",
+            "pl": "Wymuś gromadzenie",
+            "ru": "Принуд. накопление",
+            "ar": "فرض ادخار",
+            "ko": "비축 강제"
           }
         },
         {
