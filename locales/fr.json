@@ -175,7 +175,7 @@
     "step_peak": "Tarif de capacité",
     "step_peak_text": "Si votre gestionnaire de réseau facture vos pics les plus élevés : leur calcul.",
     "step_appliance": "Appareil",
-    "step_appliance_text": "Pour un appareil qui fonctionne à peu près pareil à chaque fois, p. ex. un lave-linge ou un four.",
+    "step_appliance_text": "Proposé à partir des 14 derniers jours si possible.",
     "step_panels": "Panneaux solaires",
     "step_device_meters": "Compteurs d'énergie",
     "step_device_meters_text": "Quels compteurs comptent l'énergie chargée et déchargée. En général 'Automatique' convient.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Supposé",
   "error_invalid_time": "Heure invalide : __time__. Utilisez HH:MM",
   "error_departure_past": "Le départ à __time__ est déjà passé aujourd'hui",
-  "error_appliance_start_past": "Le démarrage à __time__ est déjà passé aujourd'hui",
   "error_invalid_periods": "Période invalide : __periods__. Utilisez AAAA-MM-JJ/AAAA-MM-JJ, séparées par des virgules",
   "ev_now": "maintenant",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "le moins cher",
-  "appliance_wait_flow": "attend le flow",
   "error_peak_hours": "Heures comptées : utilisez p. ex. 06-22.",
   "error_peak_months": "Mois comptés : utilisez p. ex. 11-3 ou 1,2,12.",
   "error_peak_steps": "Paliers de prix : utilisez p. ex. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ utilisent la même borne et la même voiture. Supprimez-en un.",
   "warning_double_source": "__devices__ comptent deux fois le même appareil.",
   "warning_negative_home": "La consommation de la maison de __name__ est souvent négative : un appareil est compté deux fois ou manque.",
-  "warning_energy_double_count": "Homey Energy compte plus de consommation que votre compteur, donc __name__ n'est pas correct."
+  "warning_energy_double_count": "Homey Energy compte plus de consommation que votre compteur, donc __name__ n'est pas correct.",
+  "appliance_by_advice": "conseil",
+  "error_appliance_windows": "Plages de démarrage invalides : __text__ (p. ex. 07:00-12:00, 18:00-23:00)"
 }

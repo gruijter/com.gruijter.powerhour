@@ -175,7 +175,7 @@
     "step_peak": "Capacity tariff",
     "step_peak_text": "If your grid operator charges for your highest peaks: how they are counted.",
     "step_appliance": "Appliance",
-    "step_appliance_text": "For an appliance that runs about the same each time, e.g. a washing machine or oven.",
+    "step_appliance_text": "Proposed from the last 14 days where possible.",
     "step_panels": "Solar panels",
     "step_device_meters": "Energy meters",
     "step_device_meters_text": "Which meters count the energy charged and discharged. Usually 'Automatic' is right.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Assumed",
   "error_invalid_time": "Invalid time: __time__. Use HH:MM",
   "error_departure_past": "Departure __time__ has already passed today",
-  "error_appliance_start_past": "Start __time__ has already passed today",
   "error_invalid_periods": "Invalid period: __periods__. Use YYYY-MM-DD/YYYY-MM-DD, separated by commas",
   "ev_now": "now",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "cheapest",
-  "appliance_wait_flow": "waiting for flow",
   "error_peak_hours": "Counting hours: use e.g. 06-22.",
   "error_peak_months": "Counting months: use e.g. 11-3 or 1,2,12.",
   "error_peak_steps": "Price steps: use e.g. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ use the same charger and car. Delete one of them.",
   "warning_double_source": "__devices__ count the same device twice.",
   "warning_negative_home": "Home use of __name__ is often negative: a device is counted twice or missing.",
-  "warning_energy_double_count": "Homey Energy counts more use than your meter, so __name__ is not correct."
+  "warning_energy_double_count": "Homey Energy counts more use than your meter, so __name__ is not correct.",
+  "appliance_by_advice": "advice",
+  "error_appliance_windows": "Invalid start windows: __text__ (e.g. 07:00-12:00, 18:00-23:00)"
 }

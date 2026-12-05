@@ -175,7 +175,7 @@
     "step_peak": "Tarifa por potencia",
     "step_peak_text": "Si tu distribuidora cobra por tus picos más altos: cómo se cuentan.",
     "step_appliance": "Electrodoméstico",
-    "step_appliance_text": "Para un aparato que funciona más o menos igual cada vez, p. ej. una lavadora o un horno.",
+    "step_appliance_text": "Propuesto a partir de los últimos 14 días si es posible.",
     "step_panels": "Paneles solares",
     "step_device_meters": "Contadores de energía",
     "step_device_meters_text": "Qué contadores cuentan la energía cargada y descargada. Normalmente 'Automático' es correcto.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Supuesto",
   "error_invalid_time": "Hora no válida: __time__. Usa HH:MM",
   "error_departure_past": "La salida a las __time__ ya ha pasado hoy",
-  "error_appliance_start_past": "El inicio a las __time__ ya pasó hoy",
   "error_invalid_periods": "Periodo no válido: __periods__. Usa AAAA-MM-DD/AAAA-MM-DD, separados por comas",
   "ev_now": "ahora",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "más barato",
-  "appliance_wait_flow": "espera el flow",
   "error_peak_hours": "Horas contadas: use p. ej. 06-22.",
   "error_peak_months": "Meses contados: use p. ej. 11-3 o 1,2,12.",
   "error_peak_steps": "Tramos de precio: use p. ej. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ usan el mismo cargador y coche. Elimine uno.",
   "warning_double_source": "__devices__ cuentan el mismo dispositivo dos veces.",
   "warning_negative_home": "El consumo de la casa de __name__ suele ser negativo: un dispositivo se cuenta dos veces o falta.",
-  "warning_energy_double_count": "Homey Energy cuenta más consumo que su contador, así que __name__ no es correcto."
+  "warning_energy_double_count": "Homey Energy cuenta más consumo que su contador, así que __name__ no es correcto.",
+  "appliance_by_advice": "consejo",
+  "error_appliance_windows": "Ventanas de inicio no válidas: __text__ (p. ej. 07:00-12:00, 18:00-23:00)"
 }

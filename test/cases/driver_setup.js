@@ -344,11 +344,29 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.peakPreset, 'none');
   });
 
-  await test('power: pairing asks appliance, climate and price on two screens', async () => {
+  await test('power: pairing asks appliance, start windows and price on two screens', async () => {
     const { view } = await pairView(await fakeDriver(PowerDriver), { source_device_type: 'Homey device' });
     assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['appliance', 'price']);
-    assert.strictEqual(byId(view, 'climate').step, 'appliance');
+    assert.strictEqual(byId(view, 'appliance_windows').step, 'appliance');
+    assert.deepStrictEqual(byId(view, 'appliance_windows').showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
+    assert.ok(!byId(view, 'climate'));
+    assert.deepStrictEqual(byId(view, 'appliance_mode').options.map((o) => o.id), ['off', 'forecast', 'plan', 'climate']);
     assert.ok(view.steps.find((s) => s.id === byId(view, 'markup_month').step).hidden);
+  });
+
+  await test('power: heating or cooling is the climate setting, windows checked', async () => {
+    const driver = await fakeDriver(PowerDriver);
+    const parsed = { appliance_mode: 'climate', appliance_windows: '7-12,18:00 - 23:00' };
+    driver.setupParsed(parsed);
+    assert.strictEqual(parsed.climate, true);
+    assert.strictEqual(parsed.appliance_windows, '07:00-12:00, 18:00-23:00');
+    const plan = { appliance_mode: 'plan' };
+    driver.setupParsed(plan);
+    assert.strictEqual(plan.climate, false);
+    assert.throws(() => driver.setupParsed({ appliance_windows: '18-' }));
+    assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'off', climate: true }), 'climate');
+    assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'plan', climate: false }), 'plan');
+    assert.strictEqual(PowerDriver.applianceMode({ source_device_type: 'Homey device', appliance_mode: 'climate' }), 'off');
   });
 
   await test('power repair: an appliance is not counted by itself', async () => {

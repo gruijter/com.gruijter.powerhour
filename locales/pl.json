@@ -175,7 +175,7 @@
     "step_peak": "Opłata mocowa",
     "step_peak_text": "Jeśli operator sieci nalicza za najwyższe szczyty: jak są liczone.",
     "step_appliance": "Urządzenie",
-    "step_appliance_text": "Dla urządzenia, które za każdym razem działa podobnie, np. pralki lub piekarnika.",
+    "step_appliance_text": "W miarę możliwości zaproponowane z ostatnich 14 dni.",
     "step_panels": "Panele słoneczne",
     "step_device_meters": "Liczniki energii",
     "step_device_meters_text": "Które liczniki liczą energię naładowaną i rozładowaną. Zwykle 'Automatycznie' jest dobre.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Założone",
   "error_invalid_time": "Nieprawidłowa godzina: __time__. Użyj GG:MM",
   "error_departure_past": "Wyjazd o __time__ już dziś minął",
-  "error_appliance_start_past": "Start o __time__ już minął dzisiaj",
   "error_invalid_periods": "Nieprawidłowy okres: __periods__. Użyj RRRR-MM-DD/RRRR-MM-DD, oddzielone przecinkami",
   "ev_now": "teraz",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "najtaniej",
-  "appliance_wait_flow": "czeka na flow",
   "error_peak_hours": "Liczone godziny: użyj np. 06-22.",
   "error_peak_months": "Liczone miesiące: użyj np. 11-3 lub 1,2,12.",
   "error_peak_steps": "Progi cenowe: użyj np. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ używają tej samej ładowarki i auta. Usuń jedno z nich.",
   "warning_double_source": "__devices__ liczą to samo urządzenie podwójnie.",
   "warning_negative_home": "Zużycie domu w __name__ jest często ujemne: urządzenie jest liczone podwójnie lub go brakuje.",
-  "warning_energy_double_count": "Homey Energy liczy więcej zużycia niż licznik, więc __name__ jest niepoprawne."
+  "warning_energy_double_count": "Homey Energy liczy więcej zużycia niż licznik, więc __name__ jest niepoprawne.",
+  "appliance_by_advice": "porada",
+  "error_appliance_windows": "Nieprawidłowe okna startu: __text__ (np. 07:00-12:00, 18:00-23:00)"
 }

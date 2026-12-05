@@ -31,19 +31,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "Sets \"Start today/tomorrow\" to Via flow with this start (the next time it is this time) and shows it at \"Next run\". At that start the card \"Planned start\" fires: start the appliance from that flow.",
-    "nl": "Zet \"Start vandaag/morgen\" op Via flow met deze start (de eerstvolgende keer dat het deze tijd is) en toont die bij \"Volgende run\". Op die start gaat de kaart \"Geplande start\" af: start het apparaat vanuit die flow.",
-    "de": "Setzt \"Start heute/morgen\" auf Per Flow mit diesem Start (das nächste Mal, wenn es diese Uhrzeit ist) und zeigt ihn bei \"Nächster Lauf\". Zu diesem Start löst die Karte \"Geplanter Start\" aus: Starten Sie das Gerät aus diesem Flow.",
-    "fr": "Met « Démarrage aujourd'hui/demain » sur Par flow avec ce démarrage (la prochaine fois qu'il est cette heure) et l'affiche dans « Prochain cycle ». À ce démarrage, la carte « Départ planifié » se déclenche : démarrez l'appareil depuis ce flow.",
-    "es": "Pone \"Inicio hoy/mañana\" en Por flow con este inicio (la próxima vez que sea esta hora) y lo muestra en \"Próximo ciclo\". En ese inicio se activa la tarjeta \"Inicio planificado\": inicie el aparato desde ese flow.",
-    "it": "Imposta \"Avvio oggi/domani\" su Tramite flow con questo avvio (la prossima volta che è quest'ora) e lo mostra in \"Prossimo ciclo\". A quell'avvio scatta la scheda \"Avvio pianificato\": avvia l'apparecchio da quel flow.",
-    "da": "Sætter \"Start i dag/i morgen\" til Via flow med denne start (næste gang klokken er dette) og viser den ved \"Næste kørsel\". Ved den start udløses kortet \"Planlagt start\": start apparatet fra det flow.",
-    "sv": "Sätter \"Start i dag/i morgon\" till Via flöde med denna start (nästa gång klockan är detta) och visar den vid \"Nästa körning\". Vid den starten utlöses kortet \"Planerad start\": starta apparaten från det flödet.",
-    "no": "Setter \"Start i dag/i morgen\" til Via flow med denne starten (neste gang klokken er dette) og viser den ved \"Neste kjøring\". Ved den starten utløses kortet \"Planlagt start\": start apparatet fra den flowen.",
-    "pl": "Ustawia „Start dziś/jutro” na Przez flow z tym startem (najbliższy raz o tej godzinie) i pokazuje go w „Następny cykl”. Przy tym starcie wyzwala się karta „Zaplanowany start”: uruchom urządzenie z tego flow.",
-    "ru": "Ставит «Запуск сегодня/завтра» на «Через поток» с этим запуском (ближайшее наступление этого времени) и показывает его в «Следующий цикл». В это время срабатывает карточка «Запланированный запуск»: запустите прибор из этого потока.",
-    "ar": "يضبط \"البدء اليوم/غدًا\" على عبر التدفق بهذا البدء (أقرب مرة يكون فيها هذا الوقت) ويعرضه في \"التشغيل التالي\". عند ذلك البدء تعمل بطاقة \"البدء المخطط\": شغّل الجهاز من ذلك التدفق.",
-    "ko": "'오늘/내일 시작'을 플로우로 설정하고 이 시작(다음에 이 시각이 될 때)을 '다음 운전'에 표시합니다. 그 시각에 '계획된 시작' 카드가 실행됩니다: 그 플로우에서 기기를 시작하세요."
+    "en": "For a day that differs. Shows at \"Next start\"; \"Time to start\" fires at that time.",
+    "nl": "Voor een afwijkende dag. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af.",
+    "de": "Für einen abweichenden Tag. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus.",
+    "fr": "Pour un jour différent. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors.",
+    "it": "Per un giorno diverso. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta a quell'ora.",
+    "sv": "För en avvikande dag. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då.",
+    "no": "For en avvikende dag. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da.",
+    "es": "Para un día distinto. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces.",
+    "da": "Til en afvigende dag. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da.",
+    "pl": "Na inny dzień. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy.",
+    "ru": "Для особого дня. Показан в «Следующий запуск»; тогда срабатывает «Время запуска».",
+    "ar": "ليوم مختلف. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها.",
+    "ko": "다른 날을 위해. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다."
   },
   "args": [
     {

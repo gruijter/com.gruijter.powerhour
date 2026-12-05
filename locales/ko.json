@@ -175,7 +175,7 @@
     "step_peak": "용량 요금",
     "step_peak_text": "전력망 사업자가 최대 피크에 요금을 부과하는 경우, 피크 계산 방식입니다.",
     "step_appliance": "가전",
-    "step_appliance_text": "매번 거의 같게 작동하는 기기용입니다. 예) 세탁기, 오븐.",
+    "step_appliance_text": "가능하면 최근 14일 기록에서 제안합니다.",
     "step_panels": "태양광 패널",
     "step_device_meters": "에너지 미터",
     "step_device_meters_text": "충전 및 방전 에너지를 세는 미터입니다. 보통 '자동'이 맞습니다.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "가정",
   "error_invalid_time": "잘못된 시간: __time__. HH:MM 형식을 사용하세요",
   "error_departure_past": "출발 __time__은(는) 오늘 이미 지났습니다",
-  "error_appliance_start_past": "오늘 __time__ 시작 시간이 이미 지났습니다",
   "error_invalid_periods": "잘못된 기간: __periods__. YYYY-MM-DD/YYYY-MM-DD 형식을 쉼표로 구분해 사용하세요",
   "ev_now": "지금",
   "appliance_by_flow": "플로우",
-  "appliance_by_cheapest": "가장 저렴",
-  "appliance_wait_flow": "플로우 대기",
   "error_peak_hours": "계산 시간대: 예: 06-22 형식을 사용하세요.",
   "error_peak_months": "계산 월: 예: 11-3 또는 1,2,12 형식을 사용하세요.",
   "error_peak_steps": "요금 단계: 예: 2:190; 5:300 형식을 사용하세요.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__이(가) 같은 충전기와 차량을 사용합니다. 하나를 삭제하세요.",
   "warning_double_source": "__devices__에서 같은 기기가 두 번 집계됩니다.",
   "warning_negative_home": "__name__의 가정 사용량이 자주 0보다 작아, 기기가 두 번 집계되었거나 빠져 있습니다.",
-  "warning_energy_double_count": "Homey Energy가 미터보다 더 많은 사용량을 집계하므로 __name__ 값이 맞지 않습니다."
+  "warning_energy_double_count": "Homey Energy가 미터보다 더 많은 사용량을 집계하므로 __name__ 값이 맞지 않습니다.",
+  "appliance_by_advice": "추천",
+  "error_appliance_windows": "잘못된 시작 시간대: __text__ (예: 07:00-12:00, 18:00-23:00)"
 }

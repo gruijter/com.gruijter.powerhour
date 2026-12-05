@@ -31,19 +31,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "Sets \"Start today/tomorrow\" to Via flow and picks the cheapest start in this window and shows it at \"Next run\". At that start the card \"Planned start\" fires: start the appliance from that flow. Prices change: the start moves along.",
-    "nl": "Zet \"Start vandaag/morgen\" op Via flow en kiest de goedkoopste start in dit venster en toont die bij \"Volgende run\". Op die start gaat de kaart \"Geplande start\" af: start het apparaat vanuit die flow. Veranderen de prijzen, dan schuift de start mee.",
-    "de": "Setzt \"Start heute/morgen\" auf Per Flow und wählt den günstigsten Start in diesem Zeitfenster und zeigt ihn bei \"Nächster Lauf\". Zu diesem Start löst die Karte \"Geplanter Start\" aus: Starten Sie das Gerät aus diesem Flow. Ändern sich die Preise, verschiebt sich der Start.",
-    "fr": "Met « Démarrage aujourd'hui/demain » sur Par flow et choisit le démarrage le moins cher dans cette plage et l'affiche dans « Prochain cycle ». À ce démarrage, la carte « Départ planifié » se déclenche : démarrez l'appareil depuis ce flow. Si les prix changent, le démarrage suit.",
-    "es": "Pone \"Inicio hoy/mañana\" en Por flow y elige el inicio más barato en esta franja y lo muestra en \"Próximo ciclo\". En ese inicio se activa la tarjeta \"Inicio planificado\": inicie el aparato desde ese flow. Si cambian los precios, el inicio se ajusta.",
-    "it": "Imposta \"Avvio oggi/domani\" su Tramite flow e sceglie l'avvio più economico in questa fascia e lo mostra in \"Prossimo ciclo\". A quell'avvio scatta la scheda \"Avvio pianificato\": avvia l'apparecchio da quel flow. Se i prezzi cambiano, l'avvio si sposta.",
-    "da": "Sætter \"Start i dag/i morgen\" til Via flow og vælger den billigste start i dette tidsrum og viser den ved \"Næste kørsel\". Ved den start udløses kortet \"Planlagt start\": start apparatet fra det flow. Ændres priserne, flytter starten med.",
-    "sv": "Sätter \"Start i dag/i morgon\" till Via flöde och väljer den billigaste starten i detta tidsfönster och visar den vid \"Nästa körning\". Vid den starten utlöses kortet \"Planerad start\": starta apparaten från det flödet. Ändras priserna flyttas starten med.",
-    "no": "Setter \"Start i dag/i morgen\" til Via flow og velger den billigste starten i dette tidsvinduet og viser den ved \"Neste kjøring\". Ved den starten utløses kortet \"Planlagt start\": start apparatet fra den flowen. Endres prisene, flytter starten seg.",
-    "pl": "Ustawia „Start dziś/jutro” na Przez flow i wybiera najtańszy start w tym oknie i pokazuje go w „Następny cykl”. Przy tym starcie wyzwala się karta „Zaplanowany start”: uruchom urządzenie z tego flow. Gdy ceny się zmienią, start się przesunie.",
-    "ru": "Ставит «Запуск сегодня/завтра» на «Через поток» и выбирает самый дешёвый запуск в этом интервале и показывает его в «Следующий цикл». В это время срабатывает карточка «Запланированный запуск»: запустите прибор из этого потока. При изменении цен запуск сдвигается.",
-    "ar": "يضبط \"البدء اليوم/غدًا\" على عبر التدفق ويختار أرخص بدء في هذه النافذة ويعرضه في \"التشغيل التالي\". عند ذلك البدء تعمل بطاقة \"البدء المخطط\": شغّل الجهاز من ذلك التدفق. إذا تغيرت الأسعار يتحرك البدء معها.",
-    "ko": "'오늘/내일 시작'을 플로우로 설정하고, 이 시간대에서 가장 저렴한 시작을 골라 '다음 운전'에 표시합니다. 그 시각에 '계획된 시작' 카드가 실행됩니다: 그 플로우에서 기기를 시작하세요. 가격이 바뀌면 시작도 따라 이동합니다."
+    "en": "For a day that differs: the cheapest start in this window. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
+    "nl": "Voor een afwijkende dag: de goedkoopste start in dit venster. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
+    "de": "Für einen abweichenden Tag: der günstigste Start in diesem Fenster. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
+    "fr": "Pour un jour différent : le démarrage le moins cher dans cette plage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
+    "it": "Per un giorno diverso: l'avvio più economico in questa finestra. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
+    "sv": "För en avvikande dag: den billigaste starten i detta fönster. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
+    "no": "For en avvikende dag: den billigste starten i dette vinduet. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
+    "es": "Para un día distinto: el inicio más barato en esta ventana. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
+    "da": "Til en afvigende dag: den billigste start i dette vindue. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
+    "pl": "Na inny dzień: najtańszy start w tym oknie. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
+    "ru": "Для особого дня: самый дешёвый запуск в этом окне. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
+    "ar": "ليوم مختلف: أرخص بدء في هذه النافذة. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
+    "ko": "다른 날을 위해: 이 시간대의 가장 저렴한 시작. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
   },
   "args": [
     {

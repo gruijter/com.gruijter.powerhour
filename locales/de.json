@@ -175,7 +175,7 @@
     "step_peak": "Leistungspreis",
     "step_peak_text": "Wenn dein Netzbetreiber deine höchsten Spitzen berechnet: wie sie gezählt werden.",
     "step_appliance": "Gerät",
-    "step_appliance_text": "Für ein Gerät, das jedes Mal ungefähr gleich läuft, z. B. eine Waschmaschine oder ein Backofen.",
+    "step_appliance_text": "Wenn möglich aus den letzten 14 Tagen vorgeschlagen.",
     "step_panels": "Solaranlage",
     "step_device_meters": "Energiezähler",
     "step_device_meters_text": "Welche Zähler die geladene und entladene Energie zählen. Meist ist 'Automatisch' richtig.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Angenommen",
   "error_invalid_time": "Ungültige Zeit: __time__. Verwende HH:MM",
   "error_departure_past": "Abfahrt __time__ ist heute schon vorbei",
-  "error_appliance_start_past": "Start __time__ ist heute schon vorbei",
   "error_invalid_periods": "Ungültiger Zeitraum: __periods__. Verwende JJJJ-MM-TT/JJJJ-MM-TT, durch Kommas getrennt",
   "ev_now": "jetzt",
   "appliance_by_flow": "Flow",
-  "appliance_by_cheapest": "am günstigsten",
-  "appliance_wait_flow": "wartet auf Flow",
   "error_peak_hours": "Zählstunden: z. B. 06-22 verwenden.",
   "error_peak_months": "Zählmonate: z. B. 11-3 oder 1,2,12 verwenden.",
   "error_peak_steps": "Preisstufen: z. B. 2:190; 5:300 verwenden.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ nutzen dieselbe Ladestation und dasselbe Auto. Löschen Sie eines davon.",
   "warning_double_source": "__devices__ zählen dasselbe Gerät doppelt.",
   "warning_negative_home": "Der Hausverbrauch von __name__ ist oft negativ: ein Gerät wird doppelt gezählt oder fehlt.",
-  "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch als Ihr Zähler, daher stimmt __name__ nicht."
+  "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch als Ihr Zähler, daher stimmt __name__ nicht.",
+  "appliance_by_advice": "Empfehlung",
+  "error_appliance_windows": "Ungültige Startfenster: __text__ (z. B. 07:00-12:00, 18:00-23:00)"
 }

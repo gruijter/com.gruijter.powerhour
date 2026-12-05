@@ -175,7 +175,7 @@
     "step_peak": "Capaciteitstarief",
     "step_peak_text": "Als je netbeheerder rekent voor je hoogste pieken: hoe die worden geteld.",
     "step_appliance": "Apparaat",
-    "step_appliance_text": "Voor een apparaat dat elke keer ongeveer hetzelfde draait, bijv. een wasmachine of oven.",
+    "step_appliance_text": "Waar mogelijk voorgesteld uit de laatste 14 dagen.",
     "step_panels": "Zonnepanelen",
     "step_device_meters": "Energiemeters",
     "step_device_meters_text": "Welke meters de geladen en ontladen energie tellen. Meestal is 'Automatisch' goed.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Aangenomen",
   "error_invalid_time": "Ongeldige tijd: __time__. Gebruik UU:MM",
   "error_departure_past": "Vertrek __time__ is vandaag al voorbij",
-  "error_appliance_start_past": "Start __time__ is vandaag al voorbij",
   "error_invalid_periods": "Ongeldige periode: __periods__. Gebruik JJJJ-MM-DD/JJJJ-MM-DD, gescheiden door komma's",
   "ev_now": "nu",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "goedkoopst",
-  "appliance_wait_flow": "wacht op flow",
   "error_peak_hours": "Teluren: gebruik bijv. 06-22.",
   "error_peak_months": "Telmaanden: gebruik bijv. 11-3 of 1,2,12.",
   "error_peak_steps": "Prijstrappen: gebruik bijv. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ gebruiken dezelfde lader en auto. Verwijder er één.",
   "warning_double_source": "__devices__ tellen hetzelfde apparaat dubbel.",
   "warning_negative_home": "Thuisverbruik van __name__ is vaak negatief: een apparaat telt dubbel of ontbreekt.",
-  "warning_energy_double_count": "Homey Energy telt meer verbruik dan je meter, dus __name__ klopt niet."
+  "warning_energy_double_count": "Homey Energy telt meer verbruik dan je meter, dus __name__ klopt niet.",
+  "appliance_by_advice": "advies",
+  "error_appliance_windows": "Ongeldige startvensters: __text__ (bijv. 07:00-12:00, 18:00-23:00)"
 }

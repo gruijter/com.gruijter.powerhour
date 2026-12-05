@@ -175,7 +175,7 @@
     "step_peak": "Effekttarif",
     "step_peak_text": "Hvis netselskabet tager betaling for dine højeste spidser: hvordan de tælles.",
     "step_appliance": "Apparat",
-    "step_appliance_text": "Til et apparat, der kører nogenlunde ens hver gang, f.eks. en vaskemaskine eller ovn.",
+    "step_appliance_text": "Foreslået ud fra de sidste 14 dage, hvor muligt.",
     "step_panels": "Solpaneler",
     "step_device_meters": "Energimålere",
     "step_device_meters_text": "Hvilke målere der tæller den opladede og afladede energi. Normalt er 'Automatisk' rigtigt.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Antaget",
   "error_invalid_time": "Ugyldigt tidspunkt: __time__. Brug TT:MM",
   "error_departure_past": "Afgang __time__ er allerede passeret i dag",
-  "error_appliance_start_past": "Start __time__ er allerede passeret i dag",
   "error_invalid_periods": "Ugyldig periode: __periods__. Brug ÅÅÅÅ-MM-DD/ÅÅÅÅ-MM-DD, adskilt af kommaer",
   "ev_now": "nu",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "billigst",
-  "appliance_wait_flow": "venter på flow",
   "error_peak_hours": "Tællende timer: brug f.eks. 06-22.",
   "error_peak_months": "Tællende måneder: brug f.eks. 11-3 eller 1,2,12.",
   "error_peak_steps": "Pristrin: brug f.eks. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ bruger samme lader og bil. Slet én af dem.",
   "warning_double_source": "__devices__ tæller den samme enhed dobbelt.",
   "warning_negative_home": "Husets forbrug i __name__ er ofte negativt: en enhed tælles dobbelt eller mangler.",
-  "warning_energy_double_count": "Homey Energy tæller mere forbrug end din måler, så __name__ er ikke korrekt."
+  "warning_energy_double_count": "Homey Energy tæller mere forbrug end din måler, så __name__ er ikke korrekt.",
+  "appliance_by_advice": "råd",
+  "error_appliance_windows": "Ugyldige startvinduer: __text__ (f.eks. 07:00-12:00, 18:00-23:00)"
 }

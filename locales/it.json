@@ -175,7 +175,7 @@
     "step_peak": "Tariffa di potenza",
     "step_peak_text": "Se il gestore di rete fa pagare i tuoi picchi più alti: come vengono contati.",
     "step_appliance": "Elettrodomestico",
-    "step_appliance_text": "Per un apparecchio che funziona più o meno allo stesso modo ogni volta, ad es. una lavatrice o un forno.",
+    "step_appliance_text": "Proposto dagli ultimi 14 giorni, se possibile.",
     "step_panels": "Pannelli solari",
     "step_device_meters": "Contatori di energia",
     "step_device_meters_text": "Quali contatori contano l'energia caricata e scaricata. Di solito 'Automatico' va bene.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "Presunto",
   "error_invalid_time": "Ora non valida: __time__. Usa HH:MM",
   "error_departure_past": "La partenza alle __time__ è già passata oggi",
-  "error_appliance_start_past": "L'avvio alle __time__ è già passato oggi",
   "error_invalid_periods": "Periodo non valido: __periods__. Usa AAAA-MM-GG/AAAA-MM-GG, separati da virgole",
   "ev_now": "ora",
   "appliance_by_flow": "flow",
-  "appliance_by_cheapest": "più economico",
-  "appliance_wait_flow": "attende il flow",
   "error_peak_hours": "Ore conteggiate: usa ad es. 06-22.",
   "error_peak_months": "Mesi conteggiati: usa ad es. 11-3 o 1,2,12.",
   "error_peak_steps": "Fasce di prezzo: usa ad es. 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ usano lo stesso caricatore e la stessa auto. Eliminane uno.",
   "warning_double_source": "__devices__ contano due volte lo stesso dispositivo.",
   "warning_negative_home": "Il consumo di casa di __name__ è spesso negativo: un dispositivo è contato due volte o manca.",
-  "warning_energy_double_count": "Homey Energy conta più consumo del contatore, quindi __name__ non è corretto."
+  "warning_energy_double_count": "Homey Energy conta più consumo del contatore, quindi __name__ non è corretto.",
+  "appliance_by_advice": "consiglio",
+  "error_appliance_windows": "Finestre di avvio non valide: __text__ (ad es. 07:00-12:00, 18:00-23:00)"
 }

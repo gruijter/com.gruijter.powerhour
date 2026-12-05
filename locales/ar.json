@@ -175,7 +175,7 @@
     "step_peak": "تعرفة القدرة",
     "step_peak_text": "إذا كان مشغّل الشبكة يحتسب أعلى ذرواتك: طريقة احتسابها.",
     "step_appliance": "الجهاز",
-    "step_appliance_text": "لجهاز يعمل بالطريقة نفسها تقريبًا في كل مرة، مثل الغسالة أو الفرن.",
+    "step_appliance_text": "مقترح من آخر 14 يومًا حيثما أمكن.",
     "step_panels": "الألواح الشمسية",
     "step_device_meters": "عدادات الطاقة",
     "step_device_meters_text": "أي العدادات تحسب الطاقة المشحونة والمفرغة. عادةً يكون 'تلقائي' صحيحًا.",
@@ -217,12 +217,9 @@
   "ev_chart_assumed": "مفترض",
   "error_invalid_time": "وقت غير صالح: __time__. استخدم HH:MM",
   "error_departure_past": "موعد المغادرة __time__ قد مضى اليوم",
-  "error_appliance_start_past": "البدء في __time__ قد مضى اليوم",
   "error_invalid_periods": "فترة غير صالحة: __periods__. استخدم YYYY-MM-DD/YYYY-MM-DD مفصولة بفواصل",
   "ev_now": "الآن",
   "appliance_by_flow": "تدفق",
-  "appliance_by_cheapest": "الأرخص",
-  "appliance_wait_flow": "بانتظار التدفق",
   "error_peak_hours": "الساعات المحتسبة: استخدم مثلاً 06-22.",
   "error_peak_months": "الأشهر المحتسبة: استخدم مثلاً 11-3 أو 1,2,12.",
   "error_peak_steps": "شرائح الأسعار: استخدم مثلاً 2:190; 5:300.",
@@ -468,5 +465,7 @@
   "warning_same_charger": "__devices__ تستخدم الشاحن والسيارة نفسيهما. احذف أحدها.",
   "warning_double_source": "__devices__ تحسب الجهاز نفسه مرتين.",
   "warning_negative_home": "استهلاك المنزل في __name__ سالب غالبًا: جهاز يُحسب مرتين أو مفقود.",
-  "warning_energy_double_count": "يحسب Homey Energy استهلاكًا أكثر من عدادك، لذلك __name__ غير صحيح."
+  "warning_energy_double_count": "يحسب Homey Energy استهلاكًا أكثر من عدادك، لذلك __name__ غير صحيح.",
+  "appliance_by_advice": "نصيحة",
+  "error_appliance_windows": "نوافذ بدء غير صالحة: __text__ (مثلًا 07:00-12:00، 18:00-23:00)"
 }

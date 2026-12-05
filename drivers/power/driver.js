@@ -24,12 +24,20 @@ const EnergyPollingHelper = require('../../lib/helpers/EnergyPollingHelper');
 const SourceCaps = require('../../lib/helpers/SourceCaps');
 const SourceConflict = require('../../lib/helpers/SourceConflict');
 const EnergyDoubleCount = require('../../lib/helpers/EnergyDoubleCount');
+const EvHistory = require('../../lib/helpers/EvHistory');
+const ApplianceModel = require('../../lib/strategies/ApplianceModel');
+const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
+
+const PROPOSAL_WAIT_MS = 10000;
+const SHIFTABLE_CLASSES = ['dishwasher', 'washer', 'dryer', 'washer_and_dryer'];
+const NO_APPLIANCE_CLASSES = ['solarpanel', 'battery', 'evcharger', 'car'];
+const CLIMATE_CLASSES = ['heatpump', 'airconditioning', 'heater'];
 
 const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
-  { id: 'appliance', ids: ['appliance_mode', 'climate'] },
+  { id: 'appliance', ids: ['appliance_mode', 'appliance_windows'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS], repairOnlyIds: MARKUP_IDS },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
@@ -149,7 +157,61 @@ class PowerDriver extends GenericDriver {
   }
 
   viewValue(id, settings, value) {
-    return id === 'appliance_mode' ? this.constructor.applianceMode(settings) : value;
+    return id === 'appliance_mode' ? PowerDriver.setupMode(settings) : value;
+  }
+
+  setupValue(id, value, dev, current) {
+    return id === 'appliance_mode' && current.device ? PowerDriver.setupMode(current.settings) : value;
+  }
+
+  setupParsed(settings) {
+    if (settings.appliance_mode !== undefined) settings.climate = settings.appliance_mode === 'climate';
+    if (settings.appliance_windows !== undefined) {
+      const windows = ApplianceWindows.parse(settings.appliance_windows);
+      if (windows === null) throw Error(this.homey.__('error_appliance_windows', { text: settings.appliance_windows }));
+      settings.appliance_windows = ApplianceWindows.format(windows);
+    }
+  }
+
+  static setupMode(settings = {}) {
+    const mode = PowerDriver.applianceMode(settings);
+    return mode === 'off' && settings.climate === true ? 'climate' : mode;
+  }
+
+  async setupProposals(dev) {
+    const source = await this._setupSourceDevice(dev.settings);
+    if (!source || PowerDriver.noAppliance(source)) return {};
+    if ([source.class, source.virtualClass].some((c) => CLIMATE_CLASSES.includes(c))) return { appliance_mode: 'climate' };
+    if (SourceConflict.countedBy(this.homey, { ...dev.settings, appliance_mode: 'forecast' })) return {};
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = this.homey.setTimeout(() => resolve(null), PROPOSAL_WAIT_MS);
+    });
+    const endDate = new Date();
+    const entries = await Promise.race([EvHistory.fetchPowerLog({
+      api: this.homey.app.api,
+      deviceId: source.id,
+      capNames: ['energy_power', 'meter_power'],
+      startDate: new Date(endDate.getTime() - 14 * 24 * 60 * 60 * 1000),
+      endDate,
+      coarseResolutions: ['last14Days', 'last7Days'],
+    }), timeout]);
+    this.homey.clearTimeout(timer);
+    if (!entries || !entries.length) return {};
+    const timezone = this.homey.clock.getTimezone();
+    const model = ApplianceModel.learnHistory(ApplianceModel.initModel(), entries, { timezone });
+    if (!ApplianceModel.isProgramAppliance(model)) return {};
+    const shiftable = [source.class, source.virtualClass].some((c) => SHIFTABLE_CLASSES.includes(c));
+    const proposal = { appliance_mode: shiftable ? 'plan' : 'forecast', appliance_windows: ApplianceWindows.propose(model.runs, timezone) };
+    this.log('setup proposal from history:', source.name, proposal, `${model.runs.length} runs`);
+    return proposal;
+  }
+
+  static noAppliance(source) {
+    const energy = source.energyObj || source.energy || {};
+    return [source.class, source.virtualClass].some((c) => NO_APPLIANCE_CLASSES.includes(c))
+      || energy.cumulative === true || energy.isEVCharger === true || !!energy.homeBattery || !!energy.electricCar
+      || !!energy.meterPowerExportedCapability;
   }
 
   static applianceMode(settings = {}) {
@@ -160,8 +222,8 @@ class PowerDriver extends GenericDriver {
   capabilitiesFor(settings = {}) {
     const caps = super.capabilitiesFor(settings);
     const mode = PowerDriver.applianceMode(settings);
-    if (mode !== 'off') caps.push('button.retrain');
-    if (mode === 'plan') caps.push('appliance_next_run', 'appliance_today', 'appliance_tomorrow');
+    if (mode !== 'off') caps.push('button.retrain', 'appliance_next_run');
+    if (mode !== 'off' && (ApplianceWindows.parse(settings.appliance_windows) || []).length) caps.push('appliance_windows_on');
     return caps;
   }
 
