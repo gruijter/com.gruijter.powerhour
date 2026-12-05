@@ -18,11 +18,11 @@
 
 1. **Add Device** → **Power by the Hour** → **Water Monitor**.
 2. Pick your water meter.
-3. Check tariff group and budget. Done.
+3. Pick the price. Done.
 
 - **Price:** a tariff group with an Energy Price device, or **Fixed tariff**.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings (m³) with **Send reading**.
-- **Repair:** other source, budget, settings, fix totals. The device settings only show the values.
+- **Repair:** other source, device values, fixed costs, contract start, budget, fix totals. The device settings only show the values.
 - **Tariff change from a date:** in Repair choose **From a date**; the new price starts at midnight on that date.
 
 ---

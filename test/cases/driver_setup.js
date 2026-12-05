@@ -313,20 +313,19 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.maxSoc, 90);
   });
 
-  await test('year optional when pairing: on with a preset budget, off means no budget', async () => {
+  await test('gas: pairing asks only the price, the preset budget is on', async () => {
     const { view, handlers } = await pairView(await fakeDriver(GasDriver), { source_device_type: 'Homey device' });
-    const toggle = byId(view, 'show_year');
-    assert.strictEqual(toggle.value, true);
-    assert.deepStrictEqual(view.steps.find((s) => s.id === 'year').showIf, { id: 'show_year', value: true });
-    const { device } = await handlers.setup_set(values(view, { show_year: false }));
-    assert.strictEqual(device.settings.budget, '0');
+    assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['price']);
+    assert.ok(!view.settings.some((s) => s.id === 'show_year'));
+    const { device } = await handlers.setup_set(values(view));
+    assert.strictEqual(String(device.settings.budget), '1100');
   });
 
-  await test('gas: contract start in the price step, 1 January by default, checked', async () => {
+  await test('gas: contract start repair only, 1 January by default, checked', async () => {
     const { view, handlers } = await pairView(await fakeDriver(GasDriver), { source_device_type: 'Homey device' });
     const start = byId(view, 'start_date');
-    assert.deepStrictEqual([start.step, start.type, start.value, Array.isArray(start.months)], ['price', 'daymonth', '0101', true]);
-    assert.ok(!view.settings.some((x) => x.step === 'year' && x.id === 'start_date'));
+    assert.deepStrictEqual([start.type, start.value, Array.isArray(start.months)], ['daymonth', '0101', true]);
+    assert.ok(view.steps.find((s) => s.id === start.step).hidden);
     await assert.rejects(handlers.setup_set(values(view, { start_date: '3213' })), /error_start_date/);
     const { device } = await handlers.setup_set(values(view, { start_date: '0107', show_year: false }));
     assert.strictEqual(device.settings.start_date, '0107');

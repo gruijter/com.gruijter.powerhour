@@ -26,9 +26,9 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 const STEPS = [
   { id: 'meter', ids: ['homey_device_daily_reset'], roles: true },
   {
-    id: 'price', title: 'step_tariff', ids: ['tariff_update_group', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'], plan: true,
+    id: 'price', title: 'step_tariff', ids: ['tariff_update_group', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
   },
-  { id: 'year', ids: [], optional: 'pair' },
+  { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['decimals_meter'], repairOnly: true },
 ];
 
@@ -64,6 +64,7 @@ const driverSpecifics = {
     steps: STEPS,
     roles: [{ key: 'p1', kind: 'm3', label: 'meter' }],
     prices: 'gas',
+    skipFoundRoles: true,
     requirePrice: true,
   },
 };
