@@ -39,12 +39,12 @@ const PROPOSAL_WAIT_MS = 10000;
 const STEPS = [
   { id: 'device', ids: [], roles: true },
   { id: 'device_meters', ids: [], roles: true },
-  { id: 'battery', ids: ['batCapacity', 'chargePower', 'dischargePower', 'batteryPhase'] },
-  { id: 'control', ids: ['batteryControl', 'calibrateDays'] },
+  { id: 'battery', ids: ['batCapacity', 'chargePower', 'dischargePower', 'batteryPhase'], repairOnlyIds: ['batteryPhase'] },
+  { id: 'control', ids: ['batteryControl', 'calibrateDays'], repairOnlyIds: ['calibrateDays'] },
   { id: 'wear', ids: ['wearCalc', 'wearPurchasePrice', 'wearCycles', 'wearCost', 'minProfit'], repairOnly: true },
   { id: 'price', ids: ['tariff_update_group'] },
   { id: 'plan', ids: ['dischargeToEv', 'groupPlan'], repairOnly: true },
-  { id: 'grid_limits', ids: ['fuseProtection', 'peakShaving', 'peakReservePct'], repairOnly: (driver) => !driver.hasPeakTariff() },
+  { id: 'grid_limits', ids: ['fuseProtection', 'peakShaving', 'peakReservePct'], repairOnly: true },
   {
     id: 'advanced',
     ids: ['tariff_type', 'precisePlanning', 'chartShowPower', 'chartShowSoc', 'chartShowExportPrice', 'chartShowLegend'],
@@ -489,7 +489,8 @@ class BatteryDriver extends GenericDriver {
       key, kind: BatteryDriver.ROLE_KINDS[key], label: this.homey.__(`repair.setup_role_${key}`),
     }));
     const signLabel = (inverted) => this.homey.__(inverted ? 'repair.setup_sign_inverted' : 'repair.setup_sign_normal');
-    const items = SourceCaps.roleItems(source, roles, BatteryDriver.roleView(auto.group), chosen)
+    const view = BatteryDriver.roleView(auto.group);
+    const items = SourceCaps.roleItems(source, roles, view, chosen)
       .map((item) => (['chargePower', 'dischargePower'].includes(item.key) ? { ...item, alt: 'power' } : item));
     items.push({
       needs: 'power',
@@ -525,6 +526,7 @@ class BatteryDriver extends GenericDriver {
       text: `${source.name}. ${this.homey.__('repair.setup_caps_text')}`,
       detected: !!auto.group.newMeasurePower,
       items,
+      pairHidden: !!(view.soc && (view.power || (view.chargePower && view.dischargePower)) && view.setpoint),
     };
   }
 

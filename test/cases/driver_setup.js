@@ -152,10 +152,11 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.batCapacity, 9.6);
   });
 
-  await test('battery: with a capacity tariff pairing asks the grid limits, peaks limited', async () => {
+  await test('battery: with a capacity tariff pairing limits peaks without asking', async () => {
     const grid = { getImportHeadroomW: () => null, peakConfig: { pricePerKw: 5, steps: [], preset: 'custom' } };
     const { view, handlers } = await pairView(await batteryDriver({ grid }));
-    assert.strictEqual(view.steps.find((s) => s.id === 'grid_limits').hidden, undefined);
+    assert.strictEqual(view.steps.find((s) => s.id === 'grid_limits').hidden, true);
+    ['batteryPhase', 'calibrateDays'].forEach((id) => assert.ok(view.steps.find((s) => s.id === byId(view, id).step).hidden, id));
     assert.strictEqual(byId(view, 'peakShaving').value, true);
     assert.strictEqual(byId(view, 'peakReservePct').value, 10);
     const { device } = await handlers.setup_set(values(view));
