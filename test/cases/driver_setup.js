@@ -27,6 +27,7 @@ const EvDriver = require('../../drivers/evCharger/driver');
 const SolarDriver = require('../../drivers/solar/driver');
 const GasDriver = require('../../drivers/gas/driver');
 const GridDriver = require('../../drivers/grid/driver');
+const PowerDriver = require('../../drivers/power/driver');
 const PriceDriver = require('../../drivers/price/driver');
 const PriceSetup = require('../../lib/helpers/PriceSetup');
 const manifest = require('../../app.json');
@@ -50,6 +51,7 @@ const fakeDriver = async (Driver, { devices = [], evChargers = 0, grid = null } 
     homey: {
       __: (key) => key,
       i18n: { getLanguage: () => 'en' },
+      on: () => {},
       clock: { getTimezone: () => 'Europe/Amsterdam' },
       geolocation: { getLatitude: () => 52.37, getLongitude: () => 4.9 },
       drivers: {
@@ -341,6 +343,13 @@ const manifestIds = (driverId) => {
     });
     const { device } = await handlers.setup_set(values(view));
     assert.strictEqual(device.settings.peakPreset, 'none');
+  });
+
+  await test('power: pairing asks appliance, climate and price on two screens', async () => {
+    const { view } = await pairView(await fakeDriver(PowerDriver), { source_device_type: 'Homey device' });
+    assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['appliance', 'price']);
+    assert.strictEqual(byId(view, 'climate').step, 'appliance');
+    assert.ok(view.steps.find((s) => s.id === byId(view, 'markup_month').step).hidden);
   });
 
   await test('solar: location in the advanced step', async () => {

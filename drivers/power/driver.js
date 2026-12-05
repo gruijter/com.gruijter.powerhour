@@ -29,10 +29,9 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
-  { id: 'appliance', ids: ['appliance_mode'] },
-  { id: 'climate', ids: ['climate'] },
-  { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS] },
-  { id: 'year', ids: [], optional: 'pair' },
+  { id: 'appliance', ids: ['appliance_mode', 'climate'] },
+  { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS], repairOnlyIds: MARKUP_IDS },
+  { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
 ];
 
@@ -98,6 +97,7 @@ const driverSpecifics = {
       key: 'watt', kind: 'w', label: 'power', watt: true,
     }],
     match: { energy: (energy) => energy.cumulative === true },
+    skipFoundRoles: true,
     requirePrice: true,
   },
   chartImages: [

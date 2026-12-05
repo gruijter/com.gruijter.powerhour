@@ -19,14 +19,14 @@
 
 1. **Add Device** → **Power by the Hour** → **Power Monitor**.
 2. Pick the device. Likely ones first.
-3. Washing machine, dishwasher or dryer? Choose a **Forecast and planner** mode. Done.
+3. Washing machine, dishwasher or dryer? Choose a **Forecast and planner** mode. Heat pump or airco? Tick **Heating or cooling**. Pick the price. Done.
 
 - **Use Watt as source:** only without a kWh meter.
 - **Has daily reset:** the meter resets at midnight.
 - **Homey Energy totals:** pair `HOMEY_ENERGY_SMARTMETERS`, `_SOLARPANELS` or `_DEVICES`.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**. Only a virtual meter shows up in Homey Energy; others would count twice.
 - **Heating or cooling:** tick it for a heat pump or airco. Widgets show it as **Climate**.
-- **Repair:** other source, mode, budget, fix totals. The device settings only show the values.
+- **Repair:** other source, device values, mode, fixed costs, budget, fix totals. The device settings only show the values.
 
 ---
 
