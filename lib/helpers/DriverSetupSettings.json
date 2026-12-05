@@ -4186,39 +4186,6 @@
           }
         },
         {
-          "id": "plan",
-          "label": {
-            "en": "Program, a flow starts it",
-            "nl": "Programma, flow start het",
-            "de": "Programm, Flow startet es",
-            "fr": "Programme, un flow le lance",
-            "it": "Programma, lo avvia un flow",
-            "sv": "Program, Flow startar det",
-            "no": "Program, Flow starter det",
-            "es": "Programa, lo inicia un Flow",
-            "da": "Program, flow starter det",
-            "pl": "Program, uruchamia flow",
-            "ru": "Программа, запускает Flow",
-            "ar": "برنامج، يبدؤه Flow",
-            "ko": "프로그램, Flow가 시작"
-          },
-          "info": {
-            "en": "E.g. a dishwasher via its app. \"Time to start\" starts it; the forecast follows these starts.",
-            "nl": "Bijv. een vaatwasser via zijn app. \"Tijd om te starten\" start hem; de voorspelling volgt deze starts.",
-            "de": "Z. B. ein Geschirrspüler über seine App. \"Zeit zum Starten\" startet ihn; die Prognose folgt diesen Starts.",
-            "fr": "P. ex. un lave-vaisselle via son app. « Heure de démarrer » le lance ; la prévision suit ces démarrages.",
-            "it": "Ad es. una lavastoviglie tramite la sua app. \"Ora di avviare\" la avvia; la previsione segue questi avvii.",
-            "sv": "T.ex. en diskmaskin via dess app. \"Dags att starta\" startar den; prognosen följer dessa starter.",
-            "no": "F.eks. en oppvaskmaskin via appen. \"Tid for å starte\" starter den; prognosen følger disse startene.",
-            "es": "P. ej. un lavavajillas con su app. \"Hora de iniciar\" lo inicia; la previsión sigue estos inicios.",
-            "da": "F.eks. en opvaskemaskine via dens app. \"Tid til at starte\" starter den; prognosen følger disse starter.",
-            "pl": "Np. zmywarka przez jej aplikację. „Czas na start” ją uruchamia; prognoza podąża za tymi startami.",
-            "ru": "Напр. посудомойка через её приложение. «Время запуска» запускает её; прогноз следует этим запускам.",
-            "ar": "مثلًا غسالة صحون عبر تطبيقها. \"وقت البدء\" يبدؤها؛ ويتبع التوقع هذه البدايات.",
-            "ko": "예: 앱으로 켜는 식기세척기. '시작할 시간'이 시작하고, 예측은 이 시작을 따릅니다."
-          }
-        },
-        {
           "id": "climate",
           "label": {
             "en": "Heating or cooling",
@@ -4328,6 +4295,78 @@
         "ru": "Показывает это потребление как «Климат» в виджетах.",
         "ar": "يعرض هذا الاستهلاك كـ«المناخ» في الأدوات.",
         "ko": "이 사용량을 위젯에서 냉난방으로 표시합니다."
+      }
+    }
+  },
+  "appliance": {
+    "appliance_windows": {
+      "id": "appliance_windows",
+      "type": "windows",
+      "value": "",
+      "label": {
+        "en": "Start windows",
+        "nl": "Startvensters",
+        "de": "Startfenster",
+        "fr": "Plages de démarrage",
+        "it": "Finestre di avvio",
+        "sv": "Startfönster",
+        "no": "Startvinduer",
+        "es": "Ventanas de inicio",
+        "da": "Startvinduer",
+        "pl": "Okna startu",
+        "ru": "Окна запуска",
+        "ar": "نوافذ البدء",
+        "ko": "시작 시간대"
+      },
+      "info": {
+        "en": "When the appliance is ready, the cheapest start in the next window is planned. Empty: within 24 hours.",
+        "nl": "Staat het apparaat klaar, dan wordt de goedkoopste start in het eerstvolgende venster gepland. Leeg: binnen 24 uur.",
+        "de": "Ist das Gerät bereit, wird der günstigste Start im nächsten Fenster geplant. Leer: innerhalb von 24 Stunden.",
+        "fr": "Quand l'appareil est prêt, le démarrage le moins cher de la plage suivante est planifié. Vide : dans les 24 heures.",
+        "it": "Quando l'elettrodomestico è pronto, viene pianificato l'avvio più economico nella finestra successiva. Vuoto: entro 24 ore.",
+        "sv": "När apparaten är redo planeras den billigaste starten i nästa fönster. Tomt: inom 24 timmar.",
+        "no": "Når apparatet er klart, planlegges den billigste starten i neste vindu. Tomt: innen 24 timer.",
+        "es": "Cuando el electrodoméstico está listo, se planifica el inicio más barato en la siguiente ventana. Vacío: en 24 horas.",
+        "da": "Når apparatet er klar, planlægges den billigste start i næste vindue. Tomt: inden for 24 timer.",
+        "pl": "Gdy urządzenie jest gotowe, planowany jest najtańszy start w następnym oknie. Puste: w ciągu 24 godzin.",
+        "ru": "Когда прибор готов, планируется самый дешёвый запуск в следующем окне. Пусто: в течение 24 часов.",
+        "ar": "عندما يكون الجهاز جاهزًا، يُخطَّط أرخص بدء في النافذة التالية. فارغ: خلال 24 ساعة.",
+        "ko": "가전이 준비되면 다음 시간대에서 가장 저렴한 시작을 계획합니다. 비어 있음: 24시간 이내."
+      }
+    },
+    "smart_start": {
+      "id": "smart_start",
+      "type": "checkbox",
+      "value": false,
+      "label": {
+        "en": "PbtH starts it",
+        "nl": "PbtH start het",
+        "de": "PbtH startet es",
+        "fr": "PbtH le démarre",
+        "it": "PbtH lo avvia",
+        "sv": "PbtH startar den",
+        "no": "PbtH starter den",
+        "es": "PbtH lo inicia",
+        "da": "PbtH starter det",
+        "pl": "PbtH je uruchamia",
+        "ru": "PbtH запускает его",
+        "ar": "PbtH يشغّله",
+        "ko": "PbtH가 시작"
+      },
+      "info": {
+        "en": "At \"Time to start\" PbtH also sends the start command.",
+        "nl": "Bij \"Tijd om te starten\" stuurt PbtH ook het startcommando.",
+        "de": "Bei \"Zeit zum Starten\" sendet PbtH auch den Startbefehl.",
+        "fr": "À « Heure de démarrer », PbtH envoie aussi la commande de démarrage.",
+        "it": "A \"Ora di avviare\" PbtH invia anche il comando di avvio.",
+        "sv": "Vid \"Dags att starta\" skickar PbtH också startkommandot.",
+        "no": "Ved \"Tid for å starte\" sender PbtH også startkommandoen.",
+        "es": "En \"Hora de iniciar\" PbtH también envía la orden de inicio.",
+        "da": "Ved \"Tid til at starte\" sender PbtH også startkommandoen.",
+        "pl": "Przy „Czas na start” PbtH wysyła też polecenie startu.",
+        "ru": "При «Время запуска» PbtH также отправляет команду запуска.",
+        "ar": "عند \"وقت البدء\" يرسل PbtH أيضًا أمر البدء.",
+        "ko": "'시작할 시간'에 PbtH가 시작 명령도 보냅니다."
       }
     }
   }

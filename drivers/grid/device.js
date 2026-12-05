@@ -1815,17 +1815,22 @@ class GridDevice extends GenericDevice {
   }
 
   getApplianceDevices() {
-    try {
-      return this.homey.drivers.getDriver('power').getDevices()
-        .filter((dev) => typeof dev.isApplianceReady === 'function' && dev.isApplianceReady());
-    } catch {
-      return [];
-    }
+    const devices = (id) => {
+      try {
+        return this.homey.drivers.getDriver(id).getDevices();
+      } catch {
+        return [];
+      }
+    };
+    return ['power', 'appliance'].flatMap(devices)
+      .filter((dev) => typeof dev.isApplianceReady === 'function' && dev.isApplianceReady());
   }
 
   getApplianceSeries(startMs, endMs) {
     const length = Math.max(0, Math.ceil((endMs - startMs) / (15 * 60 * 1000)));
-    return this.sumDriverSeries('power', length, (dev) => (dev.isApplianceReady && dev.isApplianceReady() ? dev.getForecastSeries(startMs, endMs) : null));
+    const series = (dev) => (dev.isApplianceReady && dev.isApplianceReady() ? dev.getForecastSeries(startMs, endMs) : null);
+    const power = this.sumDriverSeries('power', length, series);
+    return this.sumDriverSeries('appliance', length, series).map((v, i) => v + (power[i] || 0));
   }
 
   getHomeLoadSeries(startMs, endMs) {

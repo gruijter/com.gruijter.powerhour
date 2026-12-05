@@ -1,0 +1,158 @@
+<form class="homey-form" onsubmit="return false;" data-view="fix_values">
+	<fieldset class="homey-form-fieldset" data-step="what">
+		<legend class="homey-form-legend" data-i18n="repair.fix_what"></legend>
+		<fieldset class="homey-form-radio-set" id="kinds"></fieldset>
+	</fieldset>
+
+	<fieldset class="homey-form-fieldset" data-step="values">
+		<legend class="homey-form-legend" id="valuesTitle"></legend>
+		<p class="homey-subtitle" id="valuesInfo"></p>
+		<div id="values"></div>
+	</fieldset>
+
+	<fieldset class="homey-form-fieldset" data-step="confirm">
+		<legend class="homey-form-legend" data-i18n="repair.fix_confirm"></legend>
+		<div id="changes"></div>
+	</fieldset>
+
+	<div class="pbth-nav-space"></div>
+	<div class="pbth-nav">
+		<button class="homey-button-transparent pbth-prev" id="fixBack"><span class="homey-icon-arrow-left"></span><span id="fixBackText"></span></button>
+		<button class="homey-button-primary pbth-next" id="fixNext"><span id="fixNextText"></span><span class="homey-icon-arrow-right" id="fixNextIcon"></span></button>
+	</div>
+</form>
+<style>
+	label.homey-form-radio + .homey-subtitle, label.homey-form-checkbox + .homey-subtitle { margin: -10px 0 16px 26px; }
+	/* Previous and Next fixed at the bottom, like Homey's own views (no Homey class for it). */
+	.pbth-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: var(--homey-su-2); background: var(--homey-color-white); }
+	.pbth-prev { padding-left: 0; color: var(--homey-color-mono-60); }
+	.pbth-next { width: 50%; }
+	.pbth-nav-space { height: 88px; }
+	/* The step title is in Homey's title bar. */
+	form[data-view="fix_values"] > [data-step] > legend { display: none; }
+</style>
+
+<script>
+	// The same file in repair/ of each driver with this view (lib/helpers/FixValues.js).
+	// Own scope and its own form: the views of a repair session share one document (setup.html also
+	// declares el).
+	(() => {
+		const forms = document.querySelectorAll('form[data-view="fix_values"]');
+		const root = forms[forms.length - 1];
+		Homey.setTitle(Homey.__('repair.start_fix'));
+		root.querySelector('#fixBackText').textContent = Homey.__('repair.nav_previous');
+		const STEPS = ['what', 'values', 'confirm'];
+		let data = { kinds: [] };
+		let step = 0;
+
+		const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+		const kind = () => {
+			const checked = root.querySelector('input[name="kind"]:checked');
+			return data.kinds.find((k) => checked && k.id === checked.value);
+		};
+		const withUnit = (f) => (f.unit ? `${f.label} (${f.unit})` : f.label);
+		// Only the fields the user changed, as typed.
+		const changed = () => kind().fields
+			.map((f) => ({ f, value: root.querySelector(`#fix_${kind().id}_${f.id}`).value.trim() }))
+			.filter(({ f, value }) => value !== String(f.value));
+
+		const build = () => {
+			const set = root.querySelector('#kinds');
+			data.kinds.forEach((k, i) => {
+				const label = el('label', { className: 'homey-form-radio' });
+				label.appendChild(el('input', {
+					className: 'homey-form-radio-input', type: 'radio', name: 'kind', value: k.id, checked: i === 0,
+				}));
+				label.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
+				label.appendChild(el('span', { className: 'homey-form-radio-text', textContent: k.label }));
+				set.appendChild(label);
+			});
+			// All fields per kind; only the chosen kind shows. Compact rows (the label next to its
+			// field, like custom_budget.html): the periods fit one phone screen.
+			data.kinds.forEach((k) => {
+				const box = el('div', { id: `kind_${k.id}`, style: 'display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center;' });
+				k.fields.forEach((f) => {
+					const id = `fix_${k.id}_${f.id}`;
+					box.appendChild(el('label', {
+						className: 'homey-form-label', htmlFor: id, textContent: withUnit(f), style: 'margin: 0;',
+					}));
+					box.appendChild(el('input', {
+						className: 'homey-form-input', type: 'number', step: 'any', id, value: f.value, style: 'box-sizing: border-box; width: 100%; min-width: 0; margin: 0;',
+					}));
+				});
+				root.querySelector('#values').appendChild(box);
+			});
+		};
+
+		const show = () => {
+			root.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === STEPS[step] ? '' : 'none'; });
+			const last = step === STEPS.length - 1;
+			root.querySelector('#fixNextText').textContent = Homey.__(last ? 'repair.fix_apply' : 'repair.nav_next');
+			root.querySelector('#fixNextIcon').style.display = last ? 'none' : '';
+			const k = kind();
+			if (!k) return;
+			root.querySelector('#valuesTitle').textContent = k.label;
+			Homey.setTitle({ what: Homey.__('repair.fix_what'), values: k.label, confirm: Homey.__('repair.fix_confirm') }[STEPS[step]]);
+			root.querySelector('#valuesInfo').textContent = k.info || Homey.__('repair.fix_values_info');
+			data.kinds.forEach((other) => { root.querySelector(`#kind_${other.id}`).style.display = other.id === k.id ? 'grid' : 'none'; });
+			if (STEPS[step] === 'confirm') {
+				const box = root.querySelector('#changes');
+				box.innerHTML = '';
+				changed().forEach(({ f, value }) => {
+					box.appendChild(el('p', { className: 'homey-subtitle', textContent: `${withUnit(f)}: ${f.value === '' ? '-' : f.value} → ${value}` }));
+				});
+			}
+		};
+
+		// The first step goes back to the repair choices.
+		root.querySelector('#fixBack').addEventListener('click', () => {
+			if (step === 0) {
+				Homey.showView('repair_start');
+				return;
+			}
+			step -= 1;
+			show();
+		});
+
+		root.querySelector('#fixNext').addEventListener('click', async () => {
+			if (STEPS[step] === 'values' && !changed().length) {
+				Homey.alert(Homey.__('repair.fix_nothing'));
+				return;
+			}
+			if (step < STEPS.length - 1) {
+				step += 1;
+				show();
+				return;
+			}
+			const button = root.querySelector('#fixNext');
+			if (button.classList.contains('is-loading')) return;
+			button.classList.add('is-loading');
+			try {
+				const values = {};
+				changed().forEach(({ f, value }) => { values[f.id] = value; });
+				await Homey.emit('fix_set', { kind: kind().id, values });
+				Homey.showView('repair_start');
+			} catch (error) {
+				button.classList.remove('is-loading');
+				Homey.alert(error.message || error, 'error');
+			}
+		});
+
+		(async () => {
+			try {
+				data = await Homey.emit('fix_get');
+				if (!data.kinds.length) {
+					Homey.alert(Homey.__('repair.fix_none'));
+					Homey.showView('repair_start');
+					return;
+				}
+				build();
+				show();
+			} catch (error) {
+				Homey.alert(error.message || error, 'error');
+			} finally {
+				Homey.hideLoadingOverlay();
+			}
+		})();
+	})();
+</script>

@@ -48,7 +48,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=power|gas|water|solar|grid"
+      "filter": "driver_id=power|appliance|gas|water|solar|grid"
     },
     {
       "type": "dropdown",

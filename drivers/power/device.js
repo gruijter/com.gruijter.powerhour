@@ -64,12 +64,20 @@ class PowerDevice extends GenericDevice {
   async onInit() {
     this.ds = deviceSpecifics;
     this.flows = new PowerFlows(this);
+    await this.movePlanMode().catch(this.error);
     const mode = this.driver.constructor.applianceMode(this.getSettings());
     this.isAppliance = mode !== 'off';
     this.appliancePlanning = mode === 'plan';
     if (this.isAppliance) await ChartImages.registerChartImages(this, this.driver.ds.chartImages);
     await super.onInit().catch(this.error);
     await this.initAppliance().catch(this.error);
+  }
+
+  async movePlanMode() {
+    if (this.driver.id !== 'power' || this.getSettings().appliance_mode !== 'plan') return;
+    await this.setSettings({ appliance_mode: 'forecast' });
+    this.log('Appliance mode plan moved to forecast: plan mode is now the Smart Appliance driver');
+    await this.homey.notifications.createNotification({ excerpt: this.homey.__('appliance_plan_moved', { device: this.getName() }) });
   }
 
   async initAppliance() {

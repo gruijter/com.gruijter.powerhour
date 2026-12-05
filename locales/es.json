@@ -201,7 +201,10 @@
     "nav_done": "Listo",
     "change_more": "Cambiar más",
     "setup_window_add": "+ Añadir ventana",
-    "setup_window_until": "hasta"
+    "setup_window_until": "hasta",
+    "smart_ready": "Listo para iniciar",
+    "smart_start": "Orden de inicio",
+    "smart_remote": "Control remoto"
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",
@@ -469,5 +472,7 @@
   "warning_negative_home": "El consumo de la casa de __name__ suele ser negativo: un dispositivo se cuenta dos veces o falta.",
   "warning_energy_double_count": "Homey Energy cuenta más consumo que su contador, así que __name__ no es correcto.",
   "appliance_by_advice": "consejo",
-  "error_appliance_windows": "Ventanas de inicio no válidas: __text__ (p. ej. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Ventanas de inicio no válidas: __text__ (p. ej. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Error al iniciar: __error__",
+  "appliance_plan_moved": "__device__ ahora solo aprende. Para iniciarlo con un flow, añádelo como Electrodoméstico inteligente."
 }

@@ -1,0 +1,843 @@
+{
+  "name": {
+    "en": "Smart Appliance",
+    "nl": "Slim apparaat",
+    "de": "Smartes Gerät",
+    "fr": "Appareil connecté",
+    "it": "Elettrodomestico smart",
+    "sv": "Smart apparat",
+    "no": "Smart apparat",
+    "es": "Electrodoméstico inteligente",
+    "da": "Smart apparat",
+    "pl": "Inteligentne urządzenie",
+    "ru": "Умный прибор",
+    "ar": "جهاز ذكي",
+    "ko": "스마트 가전"
+  },
+  "class": "other",
+  "energy": {
+    "excludedByDefault": true
+  },
+  "capabilities": [],
+  "capabilitiesOptions": {
+    "button.retrain": {
+      "maintenanceAction": true,
+      "title": {
+        "en": "Retrain appliance forecast",
+        "nl": "Hertrain apparaat-voorspelling",
+        "de": "Geräteprognose neu trainieren",
+        "fr": "Réentraîner la prévision de l'appareil",
+        "es": "Reentrenar previsión del aparato",
+        "it": "Riaddestra previsione elettrodomestico",
+        "da": "Genoptræn apparatprognose",
+        "sv": "Träna om apparatprognos",
+        "no": "Tren apparatprognose på nytt",
+        "pl": "Przetrenuj prognozę urządzenia",
+        "ru": "Переобучить прогноз прибора",
+        "ar": "إعادة تدريب توقع الجهاز",
+        "ko": "가전 예측 재학습"
+      }
+    },
+    "meter_power": {
+      "decimals": 4
+    },
+    "measure_watt_min.day": {
+      "title": {
+        "en": "Minimum (day)",
+        "nl": "Minimum (dag)",
+        "de": "Minimum (Tag)",
+        "fr": "Minimum (jour)",
+        "it": "Minimo (giorno)",
+        "sv": "Minimum (dag)",
+        "no": "Minimum (dag)",
+        "es": "Mínimo (día)",
+        "da": "Minimum (dag)",
+        "pl": "Minimum (dzień)",
+        "ru": "Минимум (день)",
+        "ar": "الحد الأدنى (يوم)",
+        "ko": "최소 (일)"
+      }
+    },
+    "measure_watt_max.day": {
+      "title": {
+        "en": "Maximum (day)",
+        "nl": "Maximum (dag)",
+        "de": "Maximum (Tag)",
+        "fr": "Maximum (jour)",
+        "it": "Massimo (giorno)",
+        "sv": "Maximum (dag)",
+        "no": "Maksimum (dag)",
+        "es": "Máximo (día)",
+        "da": "Maksimum (dag)",
+        "pl": "Maksimum (dzień)",
+        "ru": "Максимум (день)",
+        "ar": "الحد الأقصى (يوم)",
+        "ko": "최대 (일)"
+      }
+    },
+    "measure_watt_min.month": {
+      "title": {
+        "en": "Minimum (month)",
+        "nl": "Minimum (maand)",
+        "de": "Minimum (Monat)",
+        "fr": "Minimum (mois)",
+        "it": "Minimo (mese)",
+        "sv": "Minimum (månad)",
+        "no": "Minimum (måned)",
+        "es": "Mínimo (mes)",
+        "da": "Minimum (måned)",
+        "pl": "Minimum (miesiąc)",
+        "ru": "Минимум (месяц)",
+        "ar": "الحد الأدنى (شهر)",
+        "ko": "최소 (월)"
+      }
+    },
+    "measure_watt_max.month": {
+      "title": {
+        "en": "Maximum (month)",
+        "nl": "Maximum (maand)",
+        "de": "Maximum (Monat)",
+        "fr": "Maximum (mois)",
+        "it": "Massimo (mese)",
+        "sv": "Maximum (månad)",
+        "no": "Maksimum (måned)",
+        "es": "Máximo (mes)",
+        "da": "Maksimum (måned)",
+        "pl": "Maksimum (miesiąc)",
+        "ru": "Максимум (месяц)",
+        "ar": "الحد الأقصى (شهر)",
+        "ko": "최대 (월)"
+      }
+    },
+    "measure_watt_min.year": {
+      "title": {
+        "en": "Minimum (year)",
+        "nl": "Minimum (jaar)",
+        "de": "Minimum (Jahr)",
+        "fr": "Minimum (année)",
+        "it": "Minimo (anno)",
+        "sv": "Minimum (år)",
+        "no": "Minimum (år)",
+        "es": "Mínimo (año)",
+        "da": "Minimum (år)",
+        "pl": "Minimum (rok)",
+        "ru": "Минимум (год)",
+        "ar": "الحد الأدنى (عام)",
+        "ko": "최소 (년)"
+      }
+    },
+    "measure_watt_max.year": {
+      "title": {
+        "en": "Maximum (year)",
+        "nl": "Maximum (jaar)",
+        "de": "Maximum (Jahr)",
+        "fr": "Maximum (année)",
+        "it": "Massimo (anno)",
+        "sv": "Maximum (år)",
+        "no": "Maksimum (år)",
+        "es": "Máximo (año)",
+        "da": "Maksimum (år)",
+        "pl": "Maksimum (rok)",
+        "ru": "Максимум (год)",
+        "ar": "الحد الأقصى (عام)",
+        "ko": "최대 (년)"
+      }
+    }
+  },
+  "images": {
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "small": "{{driverAssetsPath}}/images/small.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "setup"
+      },
+      "options": {
+        "singular": true
+      }
+    },
+    {
+      "id": "setup"
+    },
+    {
+      "id": "custom_budget"
+    }
+  ],
+  "repair": [
+    {
+      "id": "repair_start"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "options": {
+        "singular": true
+      },
+      "navigation": {
+        "prev": "repair_start",
+        "next": "setup"
+      }
+    },
+    {
+      "id": "setup"
+    },
+    {
+      "id": "fix_values"
+    },
+    {
+      "id": "budget"
+    },
+    {
+      "id": "custom_budget"
+    },
+    {
+      "id": "loading",
+      "template": "loading"
+    },
+    {
+      "id": "done",
+      "template": "done"
+    }
+  ],
+  "settings": [
+    {
+      "type": "group",
+      "label": {
+        "en": "Meter readings",
+        "nl": "Meterstanden",
+        "de": "Zählerstände",
+        "fr": "Relevés du compteur",
+        "it": "Letture del contatore",
+        "sv": "Mätarställningar",
+        "no": "Målerstander",
+        "es": "Lecturas del contador",
+        "da": "Målerstande",
+        "pl": "Odczyty licznika",
+        "ru": "Показания счётчика",
+        "ar": "قراءات العداد",
+        "ko": "계량기 값"
+      },
+      "children": [
+        {
+          "id": "repair_note",
+          "type": "label",
+          "label": {
+            "en": "Change the settings below via Repair.",
+            "nl": "Wijzig de instellingen hieronder via Repareren.",
+            "de": "Ändern Sie die Einstellungen unten über Reparieren.",
+            "fr": "Modifiez les réglages ci-dessous via Réparer.",
+            "it": "Modifica le impostazioni qui sotto tramite Ripara.",
+            "sv": "Ändra inställningarna nedan via Reparera.",
+            "no": "Endre innstillingene nedenfor via Reparer.",
+            "es": "Cambia los ajustes de abajo en Reparar.",
+            "da": "Ændr indstillingerne nedenfor via Reparer.",
+            "pl": "Zmień poniższe ustawienia przez Napraw.",
+            "ru": "Изменяйте настройки ниже через «Исправить».",
+            "ar": "غيّر الإعدادات أدناه عبر إصلاح.",
+            "ko": "아래 설정은 수리에서 변경하세요."
+          },
+          "value": ""
+        },
+        {
+          "id": "appliance_device_id",
+          "type": "label",
+          "label": {
+            "en": "Appliance ID",
+            "nl": "Apparaat-ID",
+            "de": "Geräte-ID",
+            "fr": "ID de l'appareil",
+            "it": "ID elettrodomestico",
+            "sv": "Apparat-ID",
+            "no": "Apparat-ID",
+            "es": "ID del electrodoméstico",
+            "da": "Apparat-ID",
+            "pl": "ID urządzenia",
+            "ru": "ID прибора",
+            "ar": "معرّف الجهاز",
+            "ko": "가전 ID"
+          },
+          "value": "unknown",
+          "hint": {
+            "en": "ID of the smart appliance.",
+            "nl": "ID van het slimme apparaat.",
+            "de": "ID des smarten Geräts.",
+            "fr": "ID de l'appareil connecté.",
+            "it": "ID dell'elettrodomestico smart.",
+            "sv": "ID för den smarta apparaten.",
+            "no": "ID til den smarte apparaten.",
+            "es": "ID del electrodoméstico inteligente.",
+            "da": "ID for det smarte apparat.",
+            "pl": "ID inteligentnego urządzenia.",
+            "ru": "ID умного прибора.",
+            "ar": "معرّف الجهاز الذكي.",
+            "ko": "스마트 가전의 ID."
+          }
+        },
+        {
+          "id": "appliance_device_name",
+          "type": "label",
+          "label": {
+            "en": "Appliance",
+            "nl": "Apparaat",
+            "de": "Gerät",
+            "fr": "Appareil",
+            "it": "Elettrodomestico",
+            "sv": "Apparat",
+            "no": "Apparat",
+            "es": "Electrodoméstico",
+            "da": "Apparat",
+            "pl": "Urządzenie",
+            "ru": "Прибор",
+            "ar": "الجهاز",
+            "ko": "가전"
+          },
+          "value": "unknown",
+          "hint": {
+            "en": "Smart appliance that reports when it is ready.",
+            "nl": "Slim apparaat dat meldt wanneer het klaarstaat.",
+            "de": "Smartes Gerät, das meldet, wann es bereit ist.",
+            "fr": "Appareil connecté qui signale quand il est prêt.",
+            "it": "Elettrodomestico smart che segnala quando è pronto.",
+            "sv": "Smart apparat som meddelar när den är redo.",
+            "no": "Smart apparat som melder når den er klar.",
+            "es": "Electrodoméstico inteligente que avisa cuando está listo.",
+            "da": "Smart apparat, der melder, når det er klar.",
+            "pl": "Inteligentne urządzenie, które zgłasza gotowość.",
+            "ru": "Умный прибор, который сообщает о готовности.",
+            "ar": "جهاز ذكي يبلغ عندما يكون جاهزًا.",
+            "ko": "준비되면 알려주는 스마트 가전."
+          }
+        },
+        {
+          "id": "homey_device_id",
+          "type": "label",
+          "label": {
+            "en": "Device ID",
+            "nl": "Apparaat ID",
+            "de": "Geräte ID",
+            "fr": "ID de l'appareil",
+            "it": "ID dispositivo",
+            "sv": "Enhets ID",
+            "no": "Enhets ID",
+            "es": "ID del dispositivo",
+            "da": "Enheds-ID",
+            "pl": "ID urządzenia",
+            "ru": "ID устройства",
+            "ar": "معرف الجهاز",
+            "ko": "디바이스 ID"
+          },
+          "value": "unknown",
+          "hint": {
+            "en": "ID of the source device, or virtual (via flow).",
+            "nl": "ID van het bronapparaat, of virtueel (via flow).",
+            "de": "ID des Quellgeräts oder virtuell (über Flow).",
+            "fr": "ID de l'appareil source, ou virtuel (via Flow).",
+            "it": "ID del dispositivo sorgente, o virtuale (tramite Flow).",
+            "sv": "ID för källenheten, eller virtuell (via Flow).",
+            "no": "ID til kildeenheten, eller virtuell (via Flow).",
+            "es": "ID del dispositivo de origen, o virtual (mediante Flow).",
+            "da": "ID for kildeenheden, eller virtuel (via Flow).",
+            "pl": "ID urządzenia źródłowego lub wirtualne (przez Flow).",
+            "ru": "ID устройства-источника или виртуальное (через Flow).",
+            "ar": "معرّف الجهاز المصدر، أو افتراضي (عبر Flow).",
+            "ko": "소스 디바이스의 ID, 또는 가상(Flow를 통해)."
+          }
+        },
+        {
+          "id": "homey_device_name",
+          "type": "label",
+          "label": {
+            "en": "Device name",
+            "nl": "Apparaatnaam",
+            "de": "Gerätename",
+            "fr": "Nom de l'appareil",
+            "it": "Nome dispositivo",
+            "sv": "Enhets namn",
+            "no": "Enhets navn",
+            "es": "Nombre del dispositivo",
+            "da": "Enhedsnavn",
+            "pl": "Nazwa urządzenia",
+            "ru": "Имя устройства",
+            "ar": "اسم الجهاز",
+            "ko": "디바이스 이름"
+          },
+          "value": "unknown",
+          "hint": {
+            "en": "Device that supplies the readings.",
+            "nl": "Apparaat dat de metingen levert.",
+            "de": "Gerät, das die Messwerte liefert.",
+            "fr": "Appareil qui fournit les mesures.",
+            "it": "Dispositivo che fornisce le misure.",
+            "sv": "Enheten som levererar mätvärdena.",
+            "no": "Enheten som leverer målingene.",
+            "es": "Dispositivo que proporciona las mediciones.",
+            "da": "Enheden, der leverer målingerne.",
+            "pl": "Urządzenie, które dostarcza odczyty.",
+            "ru": "Устройство, которое передаёт показания.",
+            "ar": "الجهاز الذي يوفّر القراءات.",
+            "ko": "측정값을 제공하는 디바이스."
+          }
+        },
+        {
+          "id": "source_capability",
+          "type": "label",
+          "label": {
+            "en": "Source capability",
+            "nl": "Bron-capability",
+            "de": "Quell-Capability",
+            "fr": "Capability source",
+            "it": "Capability sorgente",
+            "sv": "Källcapability",
+            "no": "Kildecapability",
+            "es": "Capability de origen",
+            "da": "Kildecapability",
+            "pl": "Capability źródła",
+            "ru": "Capability источника",
+            "ar": "قدرة المصدر",
+            "ko": "소스 기능"
+          },
+          "hint": {
+            "en": "What is read from the source device.",
+            "nl": "Wat van het bronapparaat gelezen wordt.",
+            "de": "Was vom Quellgerät gelesen wird.",
+            "fr": "Ce qui est lu sur l'appareil source.",
+            "it": "Cosa viene letto dal dispositivo sorgente.",
+            "sv": "Vad som läses från källenheten.",
+            "no": "Hva som leses fra kildeenheten.",
+            "es": "Lo que se lee del dispositivo de origen.",
+            "da": "Hvad der læses fra kildeenheden.",
+            "pl": "Co jest odczytywane z urządzenia źródłowego.",
+            "ru": "Что считывается с устройства-источника.",
+            "ar": "ما يُقرأ من الجهاز المصدر.",
+            "ko": "소스 디바이스에서 읽는 항목."
+          },
+          "value": "-"
+        },
+        {
+          "id": "view_use_measure_source",
+          "type": "label",
+          "label": {
+            "en": "Use Watt as source",
+            "nl": "Gebruik Watt als bron",
+            "de": "Watt als Quelle benutzen",
+            "fr": "Utiliser Watt comme source",
+            "it": "Usa Watt come sorgente",
+            "sv": "Använd Watt som källa",
+            "no": "Bruk Watt som kilde",
+            "es": "Usar Watt como fuente",
+            "da": "Brug Watt som kilde",
+            "pl": "Użyj Wata jako źródła",
+            "ru": "Использовать Ватт как источник",
+            "ar": "استخدم وات كمصدر",
+            "ko": "Watt를 소스로 사용"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Calculates the energy from the power (W), not from the meter.",
+            "nl": "Berekent de energie uit het vermogen (W), niet uit de meter.",
+            "de": "Berechnet die Energie aus der Leistung (W), nicht aus dem Zähler.",
+            "fr": "Calcule l'énergie à partir de la puissance (W), pas du compteur.",
+            "it": "Calcola l'energia dalla potenza (W), non dal contatore.",
+            "sv": "Beräknar energin från effekten (W), inte från mätaren.",
+            "no": "Beregner energien fra effekten (W), ikke fra måleren.",
+            "es": "Calcula la energía a partir de la potencia (W), no del contador.",
+            "da": "Beregner energien ud fra effekten (W), ikke fra måleren.",
+            "pl": "Oblicza energię z mocy (W), a nie z licznika.",
+            "ru": "Считает энергию по мощности (Вт), а не по счётчику.",
+            "ar": "يحسب الطاقة من القدرة (واط)، وليس من العداد.",
+            "ko": "계량기가 아닌 전력(W)으로 에너지를 계산합니다."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Appliance",
+        "nl": "Apparaat",
+        "de": "Gerät",
+        "fr": "Appareil",
+        "it": "Elettrodomestico",
+        "sv": "Apparat",
+        "no": "Apparat",
+        "es": "Electrodoméstico",
+        "da": "Apparat",
+        "pl": "Urządzenie",
+        "ru": "Прибор",
+        "ar": "الجهاز",
+        "ko": "가전"
+      },
+      "children": [
+        {
+          "id": "view_appliance_windows",
+          "type": "label",
+          "label": {
+            "en": "Start windows",
+            "nl": "Startvensters",
+            "de": "Startfenster",
+            "fr": "Plages de démarrage",
+            "it": "Finestre di avvio",
+            "sv": "Startfönster",
+            "no": "Startvinduer",
+            "es": "Ventanas de inicio",
+            "da": "Startvinduer",
+            "pl": "Okna startu",
+            "ru": "Окна запуска",
+            "ar": "نوافذ البدء",
+            "ko": "시작 시간대"
+          },
+          "value": "-",
+          "hint": {
+            "en": "When the appliance is ready, the cheapest start in the next window is planned. Empty: within 24 hours.",
+            "nl": "Staat het apparaat klaar, dan wordt de goedkoopste start in het eerstvolgende venster gepland. Leeg: binnen 24 uur.",
+            "de": "Ist das Gerät bereit, wird der günstigste Start im nächsten Fenster geplant. Leer: innerhalb von 24 Stunden.",
+            "fr": "Quand l'appareil est prêt, le démarrage le moins cher de la plage suivante est planifié. Vide : dans les 24 heures.",
+            "it": "Quando l'elettrodomestico è pronto, viene pianificato l'avvio più economico nella finestra successiva. Vuoto: entro 24 ore.",
+            "sv": "När apparaten är redo planeras den billigaste starten i nästa fönster. Tomt: inom 24 timmar.",
+            "no": "Når apparatet er klart, planlegges den billigste starten i neste vindu. Tomt: innen 24 timer.",
+            "es": "Cuando el electrodoméstico está listo, se planifica el inicio más barato en la siguiente ventana. Vacío: en 24 horas.",
+            "da": "Når apparatet er klar, planlægges den billigste start i næste vindue. Tomt: inden for 24 timer.",
+            "pl": "Gdy urządzenie jest gotowe, planowany jest najtańszy start w następnym oknie. Puste: w ciągu 24 godzin.",
+            "ru": "Когда прибор готов, планируется самый дешёвый запуск в следующем окне. Пусто: в течение 24 часов.",
+            "ar": "عندما يكون الجهاز جاهزًا، يُخطَّط أرخص بدء في النافذة التالية. فارغ: خلال 24 ساعة.",
+            "ko": "가전이 준비되면 다음 시간대에서 가장 저렴한 시작을 계획합니다. 비어 있음: 24시간 이내."
+          }
+        },
+        {
+          "id": "view_smart_start",
+          "type": "label",
+          "label": {
+            "en": "PbtH starts it",
+            "nl": "PbtH start het",
+            "de": "PbtH startet es",
+            "fr": "PbtH le démarre",
+            "it": "PbtH lo avvia",
+            "sv": "PbtH startar den",
+            "no": "PbtH starter den",
+            "es": "PbtH lo inicia",
+            "da": "PbtH starter det",
+            "pl": "PbtH je uruchamia",
+            "ru": "PbtH запускает его",
+            "ar": "PbtH يشغّله",
+            "ko": "PbtH가 시작"
+          },
+          "value": "-",
+          "hint": {
+            "en": "At \"Time to start\" PbtH also sends the start command.",
+            "nl": "Bij \"Tijd om te starten\" stuurt PbtH ook het startcommando.",
+            "de": "Bei \"Zeit zum Starten\" sendet PbtH auch den Startbefehl.",
+            "fr": "À « Heure de démarrer », PbtH envoie aussi la commande de démarrage.",
+            "it": "A \"Ora di avviare\" PbtH invia anche il comando di avvio.",
+            "sv": "Vid \"Dags att starta\" skickar PbtH också startkommandot.",
+            "no": "Ved \"Tid for å starte\" sender PbtH også startkommandoen.",
+            "es": "En \"Hora de iniciar\" PbtH también envía la orden de inicio.",
+            "da": "Ved \"Tid til at starte\" sender PbtH også startkommandoen.",
+            "pl": "Przy „Czas na start” PbtH wysyła też polecenie startu.",
+            "ru": "При «Время запуска» PbtH также отправляет команду запуска.",
+            "ar": "عند \"وقت البدء\" يرسل PbtH أيضًا أمر البدء.",
+            "ko": "'시작할 시간'에 PbtH가 시작 명령도 보냅니다."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Energy price",
+        "nl": "Energieprijs",
+        "de": "Energiepreis",
+        "fr": "Prix de l'énergie",
+        "it": "Prezzo dell'energia",
+        "sv": "Energipris",
+        "no": "Energipris",
+        "es": "Precio de la energía",
+        "da": "Energipris",
+        "pl": "Cena energii",
+        "ru": "Цена энергии",
+        "ar": "سعر الطاقة",
+        "ko": "에너지 가격"
+      },
+      "children": [
+        {
+          "id": "price_info",
+          "type": "label",
+          "label": {
+            "en": "Price",
+            "nl": "Prijs",
+            "de": "Preis",
+            "fr": "Prix",
+            "it": "Prezzo",
+            "sv": "Pris",
+            "no": "Pris",
+            "es": "Precio",
+            "da": "Pris",
+            "pl": "Cena",
+            "ru": "Цена",
+            "ar": "السعر",
+            "ko": "가격"
+          },
+          "value": "-",
+          "hint": {
+            "en": "An Energy Price device, or a fixed tariff.",
+            "nl": "Een Energieprijs-apparaat, of een vast tarief.",
+            "de": "Ein Energiepreis-Gerät oder ein Festtarif.",
+            "fr": "Un appareil Prix de l'énergie, ou un tarif fixe.",
+            "it": "Un dispositivo Prezzo energia, o una tariffa fissa.",
+            "sv": "En Energipris-enhet, eller en fast tariff.",
+            "no": "En Energipris-enhet, eller en fast tariff.",
+            "es": "Un dispositivo Precio de la energía, o una tarifa fija.",
+            "da": "En Energipris-enhed, eller en fast tarif.",
+            "pl": "Urządzenie Cena energii lub stała taryfa.",
+            "ru": "Устройство «Цена энергии» или фиксированный тариф.",
+            "ar": "جهاز سعر الطاقة، أو تعرفة ثابتة.",
+            "ko": "에너지 가격 디바이스 또는 고정 요금."
+          }
+        },
+        {
+          "id": "view_markup_month",
+          "type": "label",
+          "label": {
+            "en": "Fixed monthly costs",
+            "nl": "Vaste maandelijkse kosten",
+            "de": "Fixkosten pro Monat",
+            "fr": "Coûts mensuels fixes",
+            "it": "Costi fissi mensili",
+            "sv": "Fasta månadskostnader",
+            "no": "Faste månedlige kostnader",
+            "es": "Costos mensuales fijos",
+            "da": "Faste månedlige omkostninger",
+            "pl": "Stałe koszty miesięczne",
+            "ru": "Фиксированные ежемесячные расходы",
+            "ar": "التكاليف الشهرية الثابتة",
+            "ko": "고정 월별 비용"
+          },
+          "value": "-",
+          "hint": {
+            "en": "E.g. a standing charge.",
+            "nl": "Bijv. vastrecht.",
+            "de": "Z. B. eine Grundgebühr.",
+            "fr": "P. ex. un abonnement.",
+            "it": "Ad es. una quota fissa.",
+            "sv": "T.ex. en fast avgift.",
+            "no": "F.eks. et fastledd.",
+            "es": "P. ej. una cuota fija.",
+            "da": "F.eks. et fast abonnement.",
+            "pl": "Np. opłata stała.",
+            "ru": "Например, абонентская плата.",
+            "ar": "مثل رسوم ثابتة.",
+            "ko": "예) 기본요금."
+          }
+        },
+        {
+          "id": "view_markup_day",
+          "type": "label",
+          "label": {
+            "en": "Fixed daily costs",
+            "nl": "Vaste dagelijkse kosten",
+            "de": "Fixkosten pro Tag",
+            "fr": "Coûts quotidiens fixes",
+            "it": "Costi fissi giornalieri",
+            "sv": "Fasta dagliga kostnader",
+            "no": "Faste daglige kostnader",
+            "es": "Costos diarios fijos",
+            "da": "Faste daglige omkostninger",
+            "pl": "Stałe koszty dzienne",
+            "ru": "Фиксированные ежедневные расходы",
+            "ar": "التكاليف اليومية الثابتة",
+            "ko": "고정 일일 비용"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The same, if you pay it per day.",
+            "nl": "Hetzelfde, als je het per dag betaalt.",
+            "de": "Dasselbe, wenn Sie es pro Tag zahlen.",
+            "fr": "Idem, si vous le payez par jour.",
+            "it": "Lo stesso, se lo paghi al giorno.",
+            "sv": "Samma, om du betalar den per dag.",
+            "no": "Det samme, hvis du betaler det per dag.",
+            "es": "Lo mismo, si lo pagas por día.",
+            "da": "Det samme, hvis du betaler det pr. dag.",
+            "pl": "To samo, jeśli płacisz za dzień.",
+            "ru": "То же, если оплата посуточная.",
+            "ar": "نفس الشيء إذا كنت تدفعها يوميًا.",
+            "ko": "일 단위로 낸다면 여기에."
+          }
+        },
+        {
+          "id": "view_markup_hour",
+          "type": "label",
+          "label": {
+            "en": "Fixed hourly costs",
+            "nl": "Vaste uurlijkse kosten",
+            "de": "Fixkosten pro Stunde",
+            "fr": "Coûts horaires fixes",
+            "it": "Costi fissi orari",
+            "sv": "Fasta timkostnader",
+            "no": "Faste timekostnader",
+            "es": "Costos por hora fijos",
+            "da": "Faste timeomkostninger",
+            "pl": "Stałe koszty godzinowe",
+            "ru": "Фиксированные почасовые расходы",
+            "ar": "التكاليف الساعية الثابتة",
+            "ko": "고정 시간별 비용"
+          },
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Advanced",
+        "nl": "Geavanceerd",
+        "de": "Erweitert",
+        "fr": "Avancé",
+        "it": "Avanzate",
+        "sv": "Avancerat",
+        "no": "Avansert",
+        "es": "Avanzado",
+        "da": "Avanceret",
+        "pl": "Zaawansowane",
+        "ru": "Дополнительно",
+        "ar": "متقدم",
+        "ko": "고급"
+      },
+      "children": [
+        {
+          "id": "view_tariff_type",
+          "type": "label",
+          "label": {
+            "en": "Tariff selection",
+            "nl": "Tariefselectie",
+            "de": "Tarifauswahl",
+            "fr": "Sélection du tarif",
+            "it": "Selezione tariffa",
+            "sv": "Tariffval",
+            "no": "Tariffvalg",
+            "es": "Selección de tarifa",
+            "da": "Tarifvalg",
+            "pl": "Wybór taryfy",
+            "ru": "Выбор тарифа",
+            "ar": "اختيار التعريفة",
+            "ko": "요금 선택"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Automatic: the export price while you export, else the import price.",
+            "nl": "Automatisch: de exportprijs zolang je exporteert, anders de importprijs.",
+            "de": "Automatisch: der Exportpreis, solange Sie exportieren, sonst der Importpreis.",
+            "fr": "Automatique : le prix d'export pendant que vous exportez, sinon le prix d'import.",
+            "it": "Automatico: il prezzo di esportazione mentre esporti, altrimenti quello di importazione.",
+            "sv": "Automatisk: exportpriset när du levererar tillbaka, annars importpriset.",
+            "no": "Automatisk: eksportprisen når du leverer tilbake, ellers importprisen.",
+            "es": "Automático: el precio de exportación mientras exportas, si no el de importación.",
+            "da": "Automatisk: eksportprisen, mens du leverer tilbage, ellers importprisen.",
+            "pl": "Automatycznie: cena eksportu, gdy eksportujesz, w przeciwnym razie cena importu.",
+            "ru": "Автоматически: цена экспорта, пока вы экспортируете, иначе цена импорта.",
+            "ar": "تلقائي: سعر التصدير أثناء إعادة الكهرباء، وإلا سعر الاستيراد.",
+            "ko": "자동: 송전 중에는 송전 가격, 그 외에는 수전 가격."
+          }
+        },
+        {
+          "id": "view_decimals_meter",
+          "type": "label",
+          "label": {
+            "en": "Meter decimals",
+            "nl": "Decimalen meter",
+            "de": "Zählerdezimalstellen",
+            "fr": "Décimales du compteur",
+            "it": "Decimali contatore",
+            "sv": "Mätardecimaler",
+            "no": "Målerdesimaler",
+            "es": "Decimales del contador",
+            "da": "Målerdecimaler",
+            "pl": "Miejsca dziesiętne licznika",
+            "ru": "Десятичные знаки счётчика",
+            "ar": "الكسور العشرية للعداد",
+            "ko": "계량기 소수 자릿수"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Decimals shown for the meter values.",
+            "nl": "Aantal decimalen van de meterwaarden.",
+            "de": "Angezeigte Dezimalstellen der Zählerwerte.",
+            "fr": "Décimales affichées pour les valeurs du compteur.",
+            "it": "Decimali mostrati per i valori del contatore.",
+            "sv": "Antal decimaler för mätarvärdena.",
+            "no": "Antall desimaler for målerverdiene.",
+            "es": "Decimales mostrados en los valores del contador.",
+            "da": "Antal decimaler for målerværdierne.",
+            "pl": "Liczba miejsc po przecinku wartości licznika.",
+            "ru": "Число знаков после запятой у показаний счётчика.",
+            "ar": "عدد الخانات العشرية لقيم العداد.",
+            "ko": "미터 값에 표시되는 소수 자릿수."
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Forecast and planner",
+        "nl": "Voorspelling en planner",
+        "de": "Prognose und Planer",
+        "fr": "Prévision et planificateur",
+        "es": "Previsión y planificador",
+        "it": "Previsione e pianificatore",
+        "da": "Prognose og planlægger",
+        "sv": "Prognos och planerare",
+        "no": "Prognose og planlegger",
+        "pl": "Prognoza i planer",
+        "ru": "Прогноз и планировщик",
+        "ar": "التوقع والمخطط",
+        "ko": "예측 및 플래너"
+      },
+      "children": [
+        {
+          "id": "appliance_status",
+          "type": "label",
+          "value": "-",
+          "label": {
+            "en": "Learned program",
+            "nl": "Geleerd programma",
+            "de": "Gelerntes Programm",
+            "fr": "Programme appris",
+            "es": "Programa aprendido",
+            "it": "Programma appreso",
+            "da": "Lært program",
+            "sv": "Inlärt program",
+            "no": "Lært program",
+            "pl": "Wyuczony program",
+            "ru": "Изученная программа",
+            "ar": "البرنامج المُتعلَّم",
+            "ko": "학습된 프로그램"
+          },
+          "hint": {
+            "en": "What was learned so far: runs, energy and duration per program, peak power and starts per week.",
+            "nl": "Wat tot nu toe is geleerd: runs, energie en duur per programma, piekvermogen en starts per week.",
+            "de": "Was bisher gelernt wurde: Läufe, Energie und Dauer pro Programm, Spitzenleistung und Starts pro Woche.",
+            "fr": "Ce qui a été appris : cycles, énergie et durée par programme, puissance de pointe et démarrages par semaine.",
+            "es": "Lo aprendido hasta ahora: ciclos, energía y duración por programa, potencia máxima y arranques por semana.",
+            "it": "Quanto appreso finora: cicli, energia e durata per programma, potenza di picco e avvii a settimana.",
+            "da": "Hvad der er lært indtil nu: kørsler, energi og varighed pr. program, spidseffekt og starter pr. uge.",
+            "sv": "Det som lärts in hittills: körningar, energi och längd per program, toppeffekt och starter per vecka.",
+            "no": "Det som er lært så langt: kjøringer, energi og varighet per program, toppeffekt og starter per uke.",
+            "pl": "Czego nauczono się do tej pory: cykle, energia i czas na program, moc szczytowa i starty na tydzień.",
+            "ru": "Что изучено на данный момент: запуски, энергия и длительность программы, пиковая мощность и запуски в неделю.",
+            "ar": "ما تم تعلّمه حتى الآن: مرات التشغيل، والطاقة والمدة لكل برنامج، وذروة القدرة، ومرات البدء أسبوعيًا.",
+            "ko": "지금까지 학습한 내용: 실행 횟수, 프로그램별 에너지와 시간, 최대 전력, 주당 시작 횟수."
+          }
+        }
+      ]
+    }
+  ],
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "lan"
+  ]
+}

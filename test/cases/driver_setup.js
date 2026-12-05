@@ -350,7 +350,7 @@ const manifestIds = (driverId) => {
     assert.strictEqual(byId(view, 'appliance_windows').step, 'appliance');
     assert.deepStrictEqual(byId(view, 'appliance_windows').showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
     assert.ok(!byId(view, 'climate'));
-    assert.deepStrictEqual(byId(view, 'appliance_mode').options.map((o) => o.id), ['off', 'forecast', 'plan', 'climate']);
+    assert.deepStrictEqual(byId(view, 'appliance_mode').options.map((o) => o.id), ['off', 'forecast', 'climate']);
     assert.ok(view.steps.find((s) => s.id === byId(view, 'markup_month').step).hidden);
   });
 
@@ -365,7 +365,7 @@ const manifestIds = (driverId) => {
     assert.strictEqual(plan.climate, false);
     assert.throws(() => driver.setupParsed({ appliance_windows: '18-' }));
     assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'off', climate: true }), 'climate');
-    assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'plan', climate: false }), 'plan');
+    assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'plan', climate: false }), 'forecast');
     assert.strictEqual(PowerDriver.applianceMode({ source_device_type: 'Homey device', appliance_mode: 'climate' }), 'off');
   });
 

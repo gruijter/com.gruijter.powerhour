@@ -201,7 +201,10 @@
     "nav_done": "Klaar",
     "change_more": "Meer wijzigen",
     "setup_window_add": "+ Venster toevoegen",
-    "setup_window_until": "tot"
+    "setup_window_until": "tot",
+    "smart_ready": "Klaar om te starten",
+    "smart_start": "Startcommando",
+    "smart_remote": "Bediening op afstand"
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",
@@ -469,5 +472,7 @@
   "warning_negative_home": "Thuisverbruik van __name__ is vaak negatief: een apparaat telt dubbel of ontbreekt.",
   "warning_energy_double_count": "Homey Energy telt meer verbruik dan je meter, dus __name__ klopt niet.",
   "appliance_by_advice": "advies",
-  "error_appliance_windows": "Ongeldige startvensters: __text__ (bijv. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Ongeldige startvensters: __text__ (bijv. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Starten mislukt: __error__",
+  "appliance_plan_moved": "__device__ leert nu alleen. Wil je het via een flow starten, voeg het dan toe als Slim apparaat."
 }

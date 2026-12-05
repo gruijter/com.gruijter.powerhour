@@ -201,7 +201,10 @@
     "nav_done": "Fertig",
     "change_more": "Mehr ändern",
     "setup_window_add": "+ Fenster hinzufügen",
-    "setup_window_until": "bis"
+    "setup_window_until": "bis",
+    "smart_ready": "Startbereit",
+    "smart_start": "Startbefehl",
+    "smart_remote": "Fernsteuerung"
   },
   "load_forecast_accuracy": "Mittl. Fehler __mae__ W (__pct__%), Bias __bias__ W, __days__ Tage",
   "load_forecast_accuracy_collecting": "Daten werden gesammelt",
@@ -469,5 +472,7 @@
   "warning_negative_home": "Der Hausverbrauch von __name__ ist oft negativ: ein Gerät wird doppelt gezählt oder fehlt.",
   "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch als Ihr Zähler, daher stimmt __name__ nicht.",
   "appliance_by_advice": "Empfehlung",
-  "error_appliance_windows": "Ungültige Startfenster: __text__ (z. B. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Ungültige Startfenster: __text__ (z. B. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Start fehlgeschlagen: __error__",
+  "appliance_plan_moved": "__device__ lernt jetzt nur. Zum Starten per Flow füge es als Smartes Gerät hinzu."
 }

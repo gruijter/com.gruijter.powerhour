@@ -34,7 +34,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=power&capabilities=button.retrain"
+      "filter": "driver_id=power|appliance&capabilities=button.retrain"
     }
   ],
   "tokens": [

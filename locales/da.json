@@ -201,7 +201,10 @@
     "nav_done": "Færdig",
     "change_more": "Ændr mere",
     "setup_window_add": "+ Tilføj vindue",
-    "setup_window_until": "til"
+    "setup_window_until": "til",
+    "smart_ready": "Klar til start",
+    "smart_start": "Startkommando",
+    "smart_remote": "Fjernbetjening"
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",
   "load_forecast_accuracy_collecting": "Indsamler data",
@@ -469,5 +472,7 @@
   "warning_negative_home": "Husets forbrug i __name__ er ofte negativt: en enhed tælles dobbelt eller mangler.",
   "warning_energy_double_count": "Homey Energy tæller mere forbrug end din måler, så __name__ er ikke korrekt.",
   "appliance_by_advice": "råd",
-  "error_appliance_windows": "Ugyldige startvinduer: __text__ (f.eks. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Ugyldige startvinduer: __text__ (f.eks. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Start mislykkedes: __error__",
+  "appliance_plan_moved": "__device__ lærer nu kun. Tilføj det som Smart apparat for at starte det via et flow."
 }

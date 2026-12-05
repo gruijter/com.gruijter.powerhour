@@ -29,7 +29,6 @@ const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
 
 const PROPOSAL_WAIT_MS = 10000;
-const SHIFTABLE_CLASSES = ['dishwasher', 'washer', 'dryer', 'washer_and_dryer'];
 const NO_APPLIANCE_CLASSES = ['solarpanel', 'battery', 'evcharger', 'car'];
 const CLIMATE_CLASSES = ['heatpump', 'airconditioning', 'heater'];
 
@@ -129,8 +128,12 @@ const driverSpecifics = {
 
 class PowerDriver extends GenericDriver {
 
+  driverSpecifics() {
+    return driverSpecifics;
+  }
+
   async onInit() {
-    this.ds = driverSpecifics;
+    this.ds = this.driverSpecifics();
     await super.onInit().catch(this.error);
     this.doubleCountListener = () => {
       EnergyDoubleCount.run(this.homey).catch((err) => this.error(err));
@@ -157,11 +160,11 @@ class PowerDriver extends GenericDriver {
   }
 
   viewValue(id, settings, value) {
-    return id === 'appliance_mode' ? PowerDriver.setupMode(settings) : value;
+    return id === 'appliance_mode' ? this.constructor.setupMode(settings) : value;
   }
 
   setupValue(id, value, dev, current) {
-    return id === 'appliance_mode' && current.device ? PowerDriver.setupMode(current.settings) : value;
+    return id === 'appliance_mode' && current.device ? this.constructor.setupMode(current.settings) : value;
   }
 
   setupParsed(settings) {
@@ -201,8 +204,7 @@ class PowerDriver extends GenericDriver {
     const timezone = this.homey.clock.getTimezone();
     const model = ApplianceModel.learnHistory(ApplianceModel.initModel(), entries, { timezone });
     if (!ApplianceModel.isProgramAppliance(model)) return {};
-    const shiftable = [source.class, source.virtualClass].some((c) => SHIFTABLE_CLASSES.includes(c));
-    const proposal = { appliance_mode: shiftable ? 'plan' : 'forecast', appliance_windows: ApplianceWindows.propose(model.runs, timezone) };
+    const proposal = { appliance_mode: 'forecast', appliance_windows: ApplianceWindows.propose(model.runs, timezone) };
     this.log('setup proposal from history:', source.name, proposal, `${model.runs.length} runs`);
     return proposal;
   }
@@ -216,12 +218,12 @@ class PowerDriver extends GenericDriver {
 
   static applianceMode(settings = {}) {
     if (settings.source_device_type !== 'Homey device') return 'off';
-    return ['forecast', 'plan'].includes(settings.appliance_mode) ? settings.appliance_mode : 'off';
+    return ['forecast', 'plan'].includes(settings.appliance_mode) ? 'forecast' : 'off';
   }
 
   capabilitiesFor(settings = {}) {
     const caps = super.capabilitiesFor(settings);
-    const mode = PowerDriver.applianceMode(settings);
+    const mode = this.constructor.applianceMode(settings);
     if (mode !== 'off') caps.push('button.retrain', 'appliance_next_run');
     if (mode === 'forecast') caps.push('appliance_today', 'appliance_tomorrow');
     return caps;
@@ -297,5 +299,8 @@ class PowerDriver extends GenericDriver {
   }
 
 }
+
+PowerDriver.driverSpecifics = driverSpecifics;
+PowerDriver.STEPS = STEPS;
 
 module.exports = PowerDriver;

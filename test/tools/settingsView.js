@@ -67,6 +67,10 @@ const LAYOUT = {
   },
   grid: { status: [{ group: 'Home load forecast', ids: ['forecast_accuracy'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   power: { status: [{ group: 'Forecast and planner', ids: ['appliance_status'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
+  appliance: {
+    status: [{ group: 'Forecast and planner', ids: ['appliance_status'] }],
+    source: ['appliance_device_id', 'appliance_device_name', 'homey_device_id', 'homey_device_name', 'source_capability'],
+  },
   solar: { status: [{ group: 'Solar panels', ids: ['training_status', 'peakPowerAllTime'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   gas: { source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   water: { source: ['homey_device_id', 'homey_device_name', 'source_capability'] },

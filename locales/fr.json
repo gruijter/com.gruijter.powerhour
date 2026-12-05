@@ -201,7 +201,10 @@
     "nav_done": "Terminé",
     "change_more": "Modifier plus",
     "setup_window_add": "+ Ajouter une plage",
-    "setup_window_until": "à"
+    "setup_window_until": "à",
+    "smart_ready": "Prêt à démarrer",
+    "smart_start": "Commande de démarrage",
+    "smart_remote": "Commande à distance"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",
@@ -469,5 +472,7 @@
   "warning_negative_home": "La consommation de la maison de __name__ est souvent négative : un appareil est compté deux fois ou manque.",
   "warning_energy_double_count": "Homey Energy compte plus de consommation que votre compteur, donc __name__ n'est pas correct.",
   "appliance_by_advice": "conseil",
-  "error_appliance_windows": "Plages de démarrage invalides : __text__ (p. ex. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Plages de démarrage invalides : __text__ (p. ex. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Échec du démarrage : __error__",
+  "appliance_plan_moved": "__device__ ne fait plus qu'apprendre. Pour le démarrer via un flow, ajoutez-le comme Appareil connecté."
 }

@@ -201,7 +201,10 @@
     "nav_done": "Klar",
     "change_more": "Ändra mer",
     "setup_window_add": "+ Lägg till fönster",
-    "setup_window_until": "till"
+    "setup_window_until": "till",
+    "smart_ready": "Redo att starta",
+    "smart_start": "Startkommando",
+    "smart_remote": "Fjärrstyrning"
   },
   "load_forecast_accuracy": "Medelfel __mae__ W (__pct__%), bias __bias__ W, __days__ dagar",
   "load_forecast_accuracy_collecting": "Samlar in data",
@@ -469,5 +472,7 @@
   "warning_negative_home": "Hushållets förbrukning i __name__ är ofta negativ: en enhet räknas dubbelt eller saknas.",
   "warning_energy_double_count": "Homey Energy räknar mer förbrukning än din mätare, så __name__ stämmer inte.",
   "appliance_by_advice": "råd",
-  "error_appliance_windows": "Ogiltiga startfönster: __text__ (t.ex. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Ogiltiga startfönster: __text__ (t.ex. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Start misslyckades: __error__",
+  "appliance_plan_moved": "__device__ lär sig nu bara. Lägg till den som Smart apparat för att starta den via ett flöde."
 }

@@ -1,0 +1,118 @@
+<form class="homey-form" onsubmit="return false;" data-view="repair_start">
+	<fieldset class="homey-form-fieldset">
+		<div id="done" style="display: none;">
+			<legend class="homey-form-legend" id="doneText"></legend>
+		</div>
+		<div id="when" style="display: none;">
+			<legend class="homey-form-legend" data-i18n="repair.plan_question"></legend>
+			<fieldset class="homey-form-radio-set" id="whenChoice"></fieldset>
+			<div class="homey-form-group" id="fromGroup" style="display: none;">
+				<label class="homey-form-label" for="from" data-i18n="repair.plan_from"></label>
+				<input class="homey-form-input" type="date" id="from">
+			</div>
+			<p class="homey-subtitle" id="pending" style="display: none;"></p>
+		</div>
+		<div id="what">
+			<legend class="homey-form-legend" data-i18n="repair.start_question"></legend>
+			<fieldset class="homey-form-radio-set" id="choice"></fieldset>
+		</div>
+	</fieldset>
+	<div class="pbth-nav-space"></div>
+	<div class="pbth-nav">
+		<button class="homey-button-transparent pbth-prev" id="startClose"></button>
+		<button class="homey-button-primary pbth-next" id="startNext"><span id="startNextText"></span><span class="homey-icon-arrow-right" id="startNextIcon"></span></button>
+	</div>
+</form>
+<style>
+	label.homey-form-radio + .homey-subtitle, label.homey-form-checkbox + .homey-subtitle { margin: -10px 0 16px 26px; }
+	.pbth-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: var(--homey-su-2); background: var(--homey-color-white); }
+	.pbth-prev { padding-left: 0; color: var(--homey-color-mono-60); flex: 1 1 auto; min-width: 0; height: auto; white-space: normal; text-align: left; margin-right: var(--homey-su-2); }
+	.pbth-next { width: 50%; }
+	.pbth-nav-space { height: 88px; }
+</style>
+
+<script>
+	(() => {
+		const forms = document.querySelectorAll('form[data-view="repair_start"]');
+		const root = forms[forms.length - 1];
+		Homey.setTitle(Homey.__('repair.start_title'));
+		let doneMode = false;
+		const setDone = (on) => {
+			doneMode = on;
+			root.querySelector('#done').style.display = on ? '' : 'none';
+			root.querySelector('#when').style.display = !on && plan ? '' : 'none';
+			if (!on) showChoices(); // eslint-disable-line no-use-before-define
+			else root.querySelector('#what').style.display = 'none';
+			root.querySelector('#startNextText').textContent = Homey.__(on ? 'repair.nav_done' : 'repair.nav_next');
+			root.querySelector('#startNextIcon').style.display = on ? 'none' : '';
+			root.querySelector('#startClose').textContent = Homey.__(on ? 'repair.change_more' : 'repair.nav_close');
+		};
+		root.querySelector('#startClose').addEventListener('click', () => {
+			if (doneMode) setDone(false);
+			else Homey.done();
+		});
+		const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+		const set = root.querySelector('#choice');
+		const radio = (parent, name, value, label, checked) => {
+			const node = el('label', { className: 'homey-form-radio' });
+			node.appendChild(el('input', {
+				className: 'homey-form-radio-input', type: 'radio', name, value, checked,
+			}));
+			node.appendChild(el('span', { className: 'homey-form-radio-checkmark' }));
+			node.appendChild(el('span', { className: 'homey-form-radio-text', textContent: label }));
+			parent.appendChild(node);
+			return node;
+		};
+		let choices = [];
+		let plan = null;
+		const later = () => {
+			const checked = root.querySelector('input[name="when"]:checked');
+			return !!plan && !!checked && checked.value === 'later';
+		};
+		const showChoices = () => {
+			root.querySelector('#fromGroup').style.display = later() ? '' : 'none';
+			const shown = choices.filter((c) => (later() ? c.plan : c.now !== false));
+			set.innerHTML = '';
+			shown.forEach((c, i) => {
+				radio(set, 'choice', c.id, c.label, i === 0);
+				if (c.info) set.appendChild(el('p', { className: 'homey-subtitle', textContent: c.info }));
+			});
+			root.querySelector('#what').style.display = shown.length > 1 ? '' : 'none';
+		};
+		Homey.emit('start_get').then((result) => {
+			choices = result.choices;
+			plan = result.plan || null;
+			if (plan) {
+				const whenSet = root.querySelector('#whenChoice');
+				radio(whenSet, 'when', 'now', Homey.__('repair.plan_now'), !plan.pending);
+				radio(whenSet, 'when', 'later', Homey.__('repair.plan_later'), !!plan.pending);
+				whenSet.addEventListener('change', showChoices);
+				const from = root.querySelector('#from');
+				from.value = plan.from;
+				from.min = plan.min;
+				if (plan.pending) {
+					const pending = root.querySelector('#pending');
+					pending.textContent = plan.pending;
+					pending.style.display = '';
+				}
+			}
+			if (result.saved) {
+				root.querySelector('#doneText').textContent = typeof result.saved === 'string' ? result.saved : Homey.__('repair.start_saved');
+			}
+			setDone(!!result.saved);
+		}).catch((error) => Homey.alert(error.message || error, 'error'));
+
+		root.querySelector('#startNext').addEventListener('click', () => {
+			if (doneMode) {
+				Homey.done();
+				return;
+			}
+			const checked = root.querySelector('input[name="choice"]:checked');
+			if (!checked) return;
+			const from = later() ? root.querySelector('#from').value : null;
+			Homey.emit('start_set', { id: checked.value, from }).then((view) => Homey.showView(view))
+				.catch((error) => Homey.alert(error.message || error, 'error'));
+		});
+		Homey.hideLoadingOverlay();
+	})();
+</script>

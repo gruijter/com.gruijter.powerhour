@@ -48,6 +48,7 @@ Lowest energy costs, most self-consumption. Set up from your phone.
 | 🔋 Smart Battery | Plans and controls home batteries | [battery](./manual/README.battery.md) |
 | 🚗 Smart EV Charger | Charges at the cheapest time or on solar, ready for departure | [evCharger](./manual/README.evCharger.md) |
 | ⚡ Power Monitor | Use per appliance, standby, cheapest program start | [power](./manual/README.power.md) |
+| 🧺 Smart Appliance | Starts a smart dishwasher or dryer at the cheapest time when it is ready | [appliance](./manual/README.appliance.md) |
 | 🛢️ Gas Monitor | Gas use and costs | [gas](./manual/README.gas.md) |
 | 💧 Water Monitor | Water use, costs, leak check | [water](./manual/README.water.md) |
 

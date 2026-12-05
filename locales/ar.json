@@ -201,7 +201,10 @@
     "nav_done": "تم",
     "change_more": "تغيير المزيد",
     "setup_window_add": "+ إضافة نافذة",
-    "setup_window_until": "حتى"
+    "setup_window_until": "حتى",
+    "smart_ready": "جاهز للبدء",
+    "smart_start": "أمر البدء",
+    "smart_remote": "التحكم عن بُعد"
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",
@@ -469,5 +472,7 @@
   "warning_negative_home": "استهلاك المنزل في __name__ سالب غالبًا: جهاز يُحسب مرتين أو مفقود.",
   "warning_energy_double_count": "يحسب Homey Energy استهلاكًا أكثر من عدادك، لذلك __name__ غير صحيح.",
   "appliance_by_advice": "نصيحة",
-  "error_appliance_windows": "نوافذ بدء غير صالحة: __text__ (مثلًا 07:00-12:00، 18:00-23:00)"
+  "error_appliance_windows": "نوافذ بدء غير صالحة: __text__ (مثلًا 07:00-12:00، 18:00-23:00)",
+  "appliance_start_failed": "فشل البدء: __error__",
+  "appliance_plan_moved": "__device__ يتعلّم الآن فقط. لتشغيله عبر تدفق، أضِفه كجهاز ذكي."
 }

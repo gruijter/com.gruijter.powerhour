@@ -201,7 +201,10 @@
     "nav_done": "Gotowe",
     "change_more": "Zmień więcej",
     "setup_window_add": "+ Dodaj okno",
-    "setup_window_until": "do"
+    "setup_window_until": "do",
+    "smart_ready": "Gotowe do startu",
+    "smart_start": "Polecenie startu",
+    "smart_remote": "Sterowanie zdalne"
   },
   "load_forecast_accuracy": "Śr. błąd __mae__ W (__pct__%), odchylenie __bias__ W, __days__ dni",
   "load_forecast_accuracy_collecting": "Zbieranie danych",
@@ -469,5 +472,7 @@
   "warning_negative_home": "Zużycie domu w __name__ jest często ujemne: urządzenie jest liczone podwójnie lub go brakuje.",
   "warning_energy_double_count": "Homey Energy liczy więcej zużycia niż licznik, więc __name__ jest niepoprawne.",
   "appliance_by_advice": "porada",
-  "error_appliance_windows": "Nieprawidłowe okna startu: __text__ (np. 07:00-12:00, 18:00-23:00)"
+  "error_appliance_windows": "Nieprawidłowe okna startu: __text__ (np. 07:00-12:00, 18:00-23:00)",
+  "appliance_start_failed": "Start nie powiódł się: __error__",
+  "appliance_plan_moved": "__device__ teraz tylko się uczy. Aby uruchamiać je przez flow, dodaj je jako Inteligentne urządzenie."
 }

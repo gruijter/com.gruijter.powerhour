@@ -1,0 +1,32 @@
+# 🧺 Smart Appliance
+
+**A smart dishwasher or dryer starts at the cheapest time once it is ready.**
+[← Overview](../README.md)
+
+---
+
+## What it does
+
+- Sees when the appliance is ready (e.g. **Remote start allowed**).
+- Plans the cheapest start in the next start window.
+- **Time to start** fires at that moment. PbtH can also send the start command itself.
+- The forecast shows only planned starts.
+- Use and costs from the plug, like a Power Monitor.
+
+---
+
+## Setup
+
+1. **Add Device** → **Power by the Hour** → **Smart Appliance**.
+2. Pick the appliance with its plug. A plug with the same name comes first.
+3. Check **Ready to start** and **Start command**. Set the start windows, e.g. `07:00-16:00, 22:00-07:00`.
+
+- **PbtH starts it:** PbtH sends the start command. Off: your flow starts it on **Time to start**.
+- No start windows: the cheapest start within 24 hours.
+- Not ready any more before the start: the plan is cancelled.
+
+---
+
+## Flow cards
+
+Same as the [Power Monitor](./README.power.md#flow-cards) appliance cards: **Time to start**, program started/finished, plan or cancel a start.
