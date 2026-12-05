@@ -332,6 +332,13 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.ok(Math.abs(plan.deadline - w.toMs) < 1000, 'start by = ready time minus program length');
     assert.ok(plan.startMs >= Math.max(plan.createdMs, w.fromMs) - 15 * MIN && plan.startMs <= w.toMs);
     assert.deepStrictEqual(dev.windowPlans(Date.now()), []);
+    const stale = { ...plan, deadline: plan.createdMs + 60 * MIN };
+    dev.appliancePlan = stale;
+    const capObj = homeConnect.capabilitiesObj.remote_control_start_allowed;
+    Object.assign(capObj, { value: true, lastUpdated: new Date().toISOString() });
+    await dev.linkSmartAppliance();
+    Object.assign(capObj, { value: false, lastUpdated: undefined });
+    assert.ok(dev.appliancePlan !== stale && Math.abs(dev.appliancePlan.deadline - w.toMs) < 5000, 'restart replans a ready plan with the new settings');
     await dev.listeners.remote_control_start_allowed(false);
     assert.strictEqual(dev.appliancePlan, null);
     assert.strictEqual(dev.noNextRunText(), 'appliance_not_ready');

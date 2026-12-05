@@ -236,7 +236,9 @@ class ApplianceDevice extends PowerDevice {
       return at ? new Date(at).getTime() : 0;
     }));
     const last = this.applianceModel && this.applianceModel.runs[this.applianceModel.runs.length - 1];
-    if (this.smartReady && !this.appliancePlan && !(last && last.end >= since)) await this.planWhenReady();
+    const plan = this.appliancePlan;
+    const replan = !plan || (plan.byReady && !plan.notified);
+    if (this.smartReady && replan && !(last && last.end >= since)) await this.planWhenReady();
   }
 
   async onSmartValues(roles, value) {
