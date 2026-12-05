@@ -224,6 +224,9 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
       __: (k) => k,
     };
     driver.error = () => {};
+    driver.getDevices = () => [{ getSettings: () => ({ appliance_device_id: 'aeg' }) }];
+    assert.deepStrictEqual((await driver.discoverDevices()).map((d) => d.name), ['zz_Vaatwasser'], 'already paired not listed');
+    driver.getDevices = () => [];
     const list = await driver.discoverDevices();
     assert.deepStrictEqual(list.map((d) => d.name), ['zz_Vaatwasser', 'zz_Droger']);
     const dev = list[0];

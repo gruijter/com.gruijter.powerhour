@@ -121,10 +121,7 @@ class ApplianceDriver extends PowerDriver {
 
   async setupProposals(dev) {
     const best = (await this.plugsFor(dev.settings.appliance_device_id).catch(() => []))[0];
-    if (!best || best.score < 2) return {};
-    const withPlug = { ...dev, settings: { ...dev.settings, homey_device_id: best.plug.id, source_device_type: 'Homey device' } };
-    const proposal = await super.setupProposals(withPlug).catch(() => ({}));
-    return { appliance_meter: best.plug.id, ...(proposal.appliance_windows ? { appliance_windows: proposal.appliance_windows } : {}) };
+    return best && best.score >= 2 ? { appliance_meter: best.plug.id } : {};
   }
 
   setupParsed(settings, repairing) {
@@ -178,7 +175,8 @@ class ApplianceDriver extends PowerDriver {
 
   async discoverDevices() {
     const randomId = crypto.randomBytes(3).toString('hex');
-    return (await this.allDevices()).filter((d) => ApplianceCaps.isSmartAppliance(d)).map((appliance) => {
+    const paired = new Set(this.getDevices().map((dev) => dev.getSettings().appliance_device_id));
+    return (await this.allDevices()).filter((d) => ApplianceCaps.isSmartAppliance(d) && !paired.has(d.id)).map((appliance) => {
       const settings = {
         ...this.getDeviceSettings(appliance),
         homey_device_id: NO_METER,

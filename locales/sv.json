@@ -202,13 +202,13 @@
     "change_more": "Ändra mer",
     "setup_window_add": "+ Lägg till fönster",
     "setup_window_until": "till",
-    "smart_ready": "Redo att starta",
+    "smart_ready": "Fjärrstart på",
     "smart_start": "Startkommando",
     "smart_remote": "Fjärrstyrning",
     "smart_no_meter": "Ingen mätplugg",
     "smart_running": "Körs",
     "smart_timeLeft": "Återstående tid",
-    "step_smart_text": "När apparaten är redo planerar PbtH den billigaste starten och ger \"Dags att starta\". Ditt flow startar då apparaten, eller så gör PbtH det."
+    "step_smart_text": "När fjärrstart är på planerar PbtH den billigaste starten och ger \"Dags att starta\". Ditt flow startar då apparaten, eller så gör PbtH det."
   },
   "load_forecast_accuracy": "Medelfel __mae__ W (__pct__%), bias __bias__ W, __days__ dagar",
   "load_forecast_accuracy_collecting": "Samlar in data",
@@ -479,5 +479,5 @@
   "error_appliance_windows": "Ogiltiga startfönster: __text__ (t.ex. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Start misslyckades: __error__",
   "appliance_plan_moved": "__device__ lär sig nu bara. Lägg till den som Smart apparat för att starta den via ett flöde.",
-  "appliance_not_ready": "Inte redo"
+  "appliance_not_ready": "Fjärrstart av"
 }

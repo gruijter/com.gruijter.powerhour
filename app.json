@@ -21293,19 +21293,19 @@
               },
               "value": "-",
               "hint": {
-                "en": "When the appliance is ready, the cheapest start in the next window is planned. Empty: within 24 hours.",
-                "nl": "Staat het apparaat klaar, dan wordt de goedkoopste start in het eerstvolgende venster gepland. Leeg: binnen 24 uur.",
-                "de": "Ist das Gerät bereit, wird der günstigste Start im nächsten Fenster geplant. Leer: innerhalb von 24 Stunden.",
-                "fr": "Quand l'appareil est prêt, le démarrage le moins cher de la plage suivante est planifié. Vide : dans les 24 heures.",
-                "it": "Quando l'elettrodomestico è pronto, viene pianificato l'avvio più economico nella finestra successiva. Vuoto: entro 24 ore.",
-                "sv": "När apparaten är redo planeras den billigaste starten i nästa fönster. Tomt: inom 24 timmar.",
-                "no": "Når apparatet er klart, planlegges den billigste starten i neste vindu. Tomt: innen 24 timer.",
-                "es": "Cuando el electrodoméstico está listo, se planifica el inicio más barato en la siguiente ventana. Vacío: en 24 horas.",
-                "da": "Når apparatet er klar, planlægges den billigste start i næste vindue. Tomt: inden for 24 timer.",
-                "pl": "Gdy urządzenie jest gotowe, planowany jest najtańszy start w następnym oknie. Puste: w ciągu 24 godzin.",
-                "ru": "Когда прибор готов, планируется самый дешёвый запуск в следующем окне. Пусто: в течение 24 часов.",
-                "ar": "عندما يكون الجهاز جاهزًا، يُخطَّط أرخص بدء في النافذة التالية. فارغ: خلال 24 ساعة.",
-                "ko": "가전이 준비되면 다음 시간대에서 가장 저렴한 시작을 계획합니다. 비어 있음: 24시간 이내."
+                "en": "When remote start is on, the cheapest start in the next window is planned. Empty: within 24 hours.",
+                "nl": "Staat op afstand starten aan, dan wordt de goedkoopste start in het eerstvolgende venster gepland. Leeg: binnen 24 uur.",
+                "de": "Ist der Fernstart an, wird der günstigste Start im nächsten Fenster geplant. Leer: innerhalb von 24 Stunden.",
+                "fr": "Quand le démarrage à distance est activé, le départ le moins cher dans la prochaine fenêtre est planifié. Vide : dans les 24 heures.",
+                "it": "Quando l'avvio remoto è attivo, viene pianificato l'avvio più economico nella prossima finestra. Vuoto: entro 24 ore.",
+                "sv": "När fjärrstart är på planeras den billigaste starten i nästa fönster. Tomt: inom 24 timmar.",
+                "no": "Når fjernstart er på, planlegges den billigste starten i neste vindu. Tomt: innen 24 timer.",
+                "es": "Cuando el inicio remoto está activado, se planifica el inicio más barato en la próxima ventana. Vacío: en 24 horas.",
+                "da": "Når fjernstart er slået til, planlægges den billigste start i næste vindue. Tomt: inden for 24 timer.",
+                "pl": "Gdy zdalny start jest włączony, planowany jest najtańszy start w następnym oknie. Puste: w ciągu 24 godzin.",
+                "ru": "Когда удалённый запуск включён, планируется самый дешёвый запуск в следующем окне. Пусто: в течение 24 часов.",
+                "ar": "عندما يكون التشغيل عن بُعد مفعّلًا، يُخطط لأرخص بدء في النافذة التالية. فارغ: خلال 24 ساعة.",
+                "ko": "원격 시작이 켜져 있으면 다음 창에서 가장 저렴한 시작이 계획됩니다. 비어 있음: 24시간 이내."
               }
             },
             {

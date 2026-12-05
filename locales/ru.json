@@ -202,13 +202,13 @@
     "change_more": "Изменить ещё",
     "setup_window_add": "+ Добавить окно",
     "setup_window_until": "до",
-    "smart_ready": "Готов к запуску",
+    "smart_ready": "Удалённый запуск включён",
     "smart_start": "Команда запуска",
     "smart_remote": "Дистанционное управление",
     "smart_no_meter": "Без розетки-счётчика",
     "smart_running": "Работает",
     "smart_timeLeft": "Оставшееся время",
-    "step_smart_text": "Когда прибор готов, PbtH планирует самый дешёвый запуск и сообщает «Время запуска». Тогда прибор запускает ваш flow или сам PbtH."
+    "step_smart_text": "Когда удалённый запуск включён, PbtH планирует самый дешёвый запуск и сообщает «Время запуска». Тогда прибор запускает ваш flow или сам PbtH."
   },
   "load_forecast_accuracy": "Ср. ошибка __mae__ Вт (__pct__%), смещение __bias__ Вт, __days__ дн.",
   "load_forecast_accuracy_collecting": "Сбор данных",
@@ -479,5 +479,5 @@
   "error_appliance_windows": "Неверные окна запуска: __text__ (напр. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Не удалось запустить: __error__",
   "appliance_plan_moved": "__device__ теперь только обучается. Чтобы запускать его через поток, добавьте его как Умный прибор.",
-  "appliance_not_ready": "Не готов"
+  "appliance_not_ready": "Удалённый запуск выключен"
 }

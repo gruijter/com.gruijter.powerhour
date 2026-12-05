@@ -1,13 +1,13 @@
 # 🧺 Smart Appliance
 
-**A smart dishwasher or dryer starts at the cheapest time once it is ready.**
+**A smart dishwasher or dryer starts at the cheapest time once remote start is on.**
 [← Overview](../README.md)
 
 ---
 
 ## What it does
 
-- Sees when the appliance is ready (e.g. **Remote start allowed**).
+- Sees when remote start is on (e.g. **Remote start allowed**).
 - Plans the cheapest start in the next start window.
 - **Time to start** fires at that moment. PbtH can also send the start command itself.
 - The forecast shows only planned starts.
@@ -24,7 +24,7 @@
 
 - **PbtH starts it:** PbtH sends the start command. Off: your flow starts it on **Time to start**.
 - No start windows: the cheapest start within 24 hours.
-- Not ready any more before the start: the plan is cancelled.
+- Remote start off before the start: the plan is cancelled.
 
 ---
 

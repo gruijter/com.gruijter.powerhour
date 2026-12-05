@@ -202,13 +202,13 @@
     "change_more": "تغيير المزيد",
     "setup_window_add": "+ إضافة نافذة",
     "setup_window_until": "حتى",
-    "smart_ready": "جاهز للبدء",
+    "smart_ready": "التشغيل عن بُعد مفعّل",
     "smart_start": "أمر البدء",
     "smart_remote": "التحكم عن بُعد",
     "smart_no_meter": "لا يوجد قابس قياس",
     "smart_running": "قيد التشغيل",
     "smart_timeLeft": "الوقت المتبقي",
-    "step_smart_text": "عندما يكون الجهاز جاهزًا، يخطط PbtH لأرخص بدء ويعطي \"وقت البدء\". عندها يشغّل الـ flow الجهاز، أو يشغّله PbtH."
+    "step_smart_text": "عندما يكون التشغيل عن بُعد مفعّلًا، يخطط PbtH لأرخص بدء ويعطي \"وقت البدء\". عندها يشغّل الـ flow الجهاز، أو يشغّله PbtH."
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",
@@ -479,5 +479,5 @@
   "error_appliance_windows": "نوافذ بدء غير صالحة: __text__ (مثلًا 07:00-12:00، 18:00-23:00)",
   "appliance_start_failed": "فشل البدء: __error__",
   "appliance_plan_moved": "__device__ يتعلّم الآن فقط. لتشغيله عبر تدفق، أضِفه كجهاز ذكي.",
-  "appliance_not_ready": "غير جاهز"
+  "appliance_not_ready": "التشغيل عن بُعد متوقف"
 }
