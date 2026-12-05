@@ -23,11 +23,23 @@ const PowerDevice = require('../power/device');
 const ApplianceCaps = require('../../lib/helpers/ApplianceCaps');
 const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
 const ApplianceModel = require('../../lib/strategies/ApplianceModel');
+const EnergyLoads = require('../../lib/helpers/EnergyLoads');
+const { ownDeviceIds } = require('../../lib/helpers/FlowScan');
 
 const NO_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_DURATION_MIN = 120;
 const SLOT_MIN = 15;
 const WINDOW_SEARCH_MS = 8 * 24 * 60 * 60 * 1000;
+const SLOT_MS = SLOT_MIN * 60000;
+const BASE_MS = 45 * 60000;
+const MIN_COVER = 0.8;
+const LOAD_SAMPLE_MS = 5 * 60000;
+const LOAD_KEEP_MS = 6 * 60 * 60000;
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+};
 
 class ApplianceDevice extends PowerDevice {
 
@@ -52,7 +64,10 @@ class ApplianceDevice extends PowerDevice {
   }
 
   estimatedProfile() {
-    const kwh = Number(this.getSettings().appliance_kwh) || 1;
+    const fromGrid = ((this.applianceModel && this.applianceModel.runs) || []).filter((r) => r.fromGrid);
+    const kwh = fromGrid.length
+      ? Math.round((fromGrid.reduce((a, r) => a + r.kwh.reduce((b, v) => b + v, 0), 0) / fromGrid.length) * 1000) / 1000
+      : Number(this.getSettings().appliance_kwh) || 1;
     const durationMin = Math.round(this.getStoreValue('smartDurationMin') || DEFAULT_DURATION_MIN);
     const slots = Math.max(1, Math.ceil(durationMin / SLOT_MIN));
     const curveKwh = new Array(slots).fill(kwh / slots);
@@ -77,10 +92,103 @@ class ApplianceDevice extends PowerDevice {
     return this.estimatedProfile();
   }
 
-  estimatedPowerW() {
+  estimatedPowerW(now = Date.now()) {
     if (!ApplianceCaps.isRunningValue((this.smartValues || {}).running)) return 0;
     const profile = this.getApplianceProfile();
-    return profile ? Math.round((profile.kwh * 60000) / profile.durationMin) : 0;
+    if (!profile) return 0;
+    const flat = Math.round((profile.kwh * 60000) / profile.durationMin);
+    if (!profile.runs || !this.smartRunStart) return flat;
+    const w = profile.curveW[Math.floor((now - this.smartRunStart) / SLOT_MS)];
+    return typeof w === 'number' ? Math.max(w, 1) : flat;
+  }
+
+  gridHistory() {
+    try {
+      return this.homey.drivers.getDriver('grid').getDevices()
+        .map((dev) => dev.powerHistory).find((h) => Array.isArray(h) && h.length) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  otherPbthDevices() {
+    const devices = (id) => {
+      try {
+        return this.homey.drivers.getDriver(id).getDevices();
+      } catch {
+        return [];
+      }
+    };
+    return ['power', 'appliance'].flatMap(devices)
+      .filter((dev) => dev !== this && !dev.estimated && typeof dev.getAvgPower === 'function');
+  }
+
+  async sampleLoads(now = Date.now()) {
+    if (this.loadSampling || now - (this.loadSampleTm || 0) < LOAD_SAMPLE_MS - 30000) return;
+    let api;
+    try {
+      ({ api } = this.homey.app);
+    } catch {
+    }
+    if (!api || !api.energy) return;
+    this.loadSampling = true;
+    try {
+      const skip = ownDeviceIds(this.homey);
+      skip.add(this.getSettings().appliance_device_id);
+      const { w, ids } = await EnergyLoads.liveLoadW(api, skip);
+      const pbth = this.otherPbthDevices()
+        .filter((dev) => !ids.has(dev.getSettings().homey_device_id))
+        .reduce((sum, dev) => sum + (dev.getAvgPower(now - LOAD_SAMPLE_MS, now) || 0), 0);
+      this.loadSampleTm = now;
+      this.loadSamples = [...(this.loadSamples || []).filter((e) => e.t >= now - LOAD_KEEP_MS), { t: now, w: Math.round(w + pbth) }];
+    } finally {
+      this.loadSampling = false;
+    }
+  }
+
+  knownLoadAt(ms) {
+    let best = null;
+    (this.loadSamples || []).forEach((e) => {
+      if (Math.abs(e.t - ms) <= LOAD_SAMPLE_MS && (!best || Math.abs(e.t - ms) < Math.abs(best.t - ms))) best = e;
+    });
+    return best ? best.w : null;
+  }
+
+  gridRunKwh(run, history = this.gridHistory()) {
+    if (!history) return null;
+    const rest = history.filter((e) => typeof e.power === 'number' && e.time >= run.start - BASE_MS && e.time < run.end + SLOT_MS)
+      .map((e) => ({ t: e.time, known: this.knownLoadAt(e.time), home: e.power }))
+      .filter((e) => e.known !== null)
+      .map((e) => ({ t: e.t, w: e.home - e.known }));
+    const base = median(rest.filter((e) => e.t < run.start).map((e) => e.w));
+    if (base === null) return null;
+    const limits = ApplianceCaps.typical(this.smartDevice);
+    let covered = 0;
+    const kwh = run.kwh.map((v, i) => {
+      const from = run.start + i * SLOT_MS;
+      const to = Math.min(from + SLOT_MS, Math.max(run.end, from + 60000));
+      const values = rest.filter((e) => e.t >= from && e.t < to).map((e) => e.w);
+      if (!values.length) return v;
+      covered += 1;
+      const w = Math.min(limits.maxW, Math.max(0, values.reduce((a, x) => a + x, 0) / values.length - base));
+      return Math.round(((w * (to - from)) / 3600000000) * 10000) / 10000;
+    });
+    const total = kwh.reduce((a, v) => a + v, 0);
+    if (covered < MIN_COVER * run.kwh.length || total < limits.minKwh || total > limits.maxKwh) return null;
+    return kwh;
+  }
+
+  async onApplianceFinished(run) {
+    if (this.estimated && run) {
+      const kwh = this.gridRunKwh(run);
+      if (kwh) {
+        run.kwh = kwh;
+        run.fromGrid = true;
+        this.applianceProfileCache = null;
+        this.log('Program curve from grid meter:', kwh.map((v) => Math.round(v * 4000)).join(' '), 'W');
+      } else this.log('Program curve from grid meter: no grid data or not usual for this appliance, estimate kept');
+    }
+    return super.onApplianceFinished(run);
   }
 
   async sampleAppliance() {
@@ -88,6 +196,7 @@ class ApplianceDevice extends PowerDevice {
       const watt = this.estimatedPowerW();
       await this.setCapability(this.ds.cmap.measure_source, watt).catch(this.error);
       await this.updateMeterFromMeasure(watt).catch(this.error);
+      this.sampleLoads().catch(this.error);
     }
     return super.sampleAppliance();
   }

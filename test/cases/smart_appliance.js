@@ -230,6 +230,57 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.strictEqual(dev.estimatedPowerW(), 0);
   });
 
+  await test('no meter plug: program curve from the grid meter minus Homey Energy and PbtH loads', async () => {
+    const { dev } = device({ smart: electrolux, settings: { source_device_type: 'appliance estimate', appliance_kwh: 0.5 } });
+    dev.driver = { constructor: ApplianceDriver };
+    dev.applianceModel = ApplianceModel.initModel();
+    dev.getId = () => 'self';
+    dev.smartDevice = electrolux;
+    const start = at('2026-12-01T10:00:00');
+    const history = [];
+    const live = (t) => (t >= start + 15 * MIN && t < start + 60 * MIN ? 400 : 50);
+    for (let t = start - 60 * MIN; t < start + 90 * MIN; t += 5 * MIN) {
+      let w = 300 + live(t);
+      if (t >= start && t < start + 15 * MIN) w += 2000;
+      else if (t >= start + 15 * MIN && t < start + 60 * MIN) w += 600 + 100;
+      history.push({ time: t, power: w });
+    }
+    const flowFed = { getSettings: () => ({ homey_device_id: 'x' }), getAvgPower: (from) => (from >= start + 10 * MIN && from < start + 55 * MIN ? 100 : 0) };
+    const plugged = { getSettings: () => ({ homey_device_id: 'plug1' }), getAvgPower: () => 999 };
+    const drivers = { grid: [{ powerHistory: history }], power: [flowFed, plugged], appliance: [dev] };
+    dev.homey.drivers = {
+      getDriver: (id) => ({ getDevices: () => drivers[id] || [] }),
+      getDrivers: () => Object.fromEntries(Object.entries(drivers).map(([id, list]) => [id, { getDevices: () => list.map((d) => ({ getId: () => d.getId && d.getId() })) }])),
+    };
+    let now = 0;
+    dev.homey.app.api.energy = {
+      getLiveReport: async ({ zone } = {}) => (zone ? {
+        items: [
+          { type: 'device', id: 'plug1', values: { W: live(now) } },
+          {
+            type: 'device', id: 'bat', isHomeBattery: true, values: { W: 3000 },
+          },
+          { type: 'device', id: 'aeg', values: { W: 500 } },
+        ],
+      } : { items: [{ type: 'zone', id: 'z1' }, { type: 'cumulative', id: 'p1', values: { W: 5000 } }] }),
+    };
+    for (now = start - 60 * MIN; now < start + 90 * MIN; now += 5 * MIN) await dev.sampleLoads(now);
+    assert.strictEqual(dev.knownLoadAt(start + 20 * MIN), 500);
+    const run = { start, end: start + 60 * MIN, kwh: [0.125, 0.125, 0.125, 0.125] };
+    dev.applianceModel.runs = [run];
+    dev.updateApplianceDisplay = async () => {};
+    await dev.onApplianceFinished(run);
+    assert.deepStrictEqual(run.kwh, [0.5, 0.15, 0.15, 0.15]);
+    assert.strictEqual(run.fromGrid, true);
+    assert.strictEqual(dev.getApplianceProfile().kwh, 0.95);
+    const gap = { start: start + 200 * MIN, end: start + 260 * MIN, kwh: [0.1, 0.1, 0.1, 0.1] };
+    assert.strictEqual(dev.gridRunKwh(gap, history), null, 'no grid data');
+    const tooBig = history.map((e) => ({ ...e, power: e.time >= start && e.time < start + 60 * MIN ? e.power + 9000 : e.power }));
+    const peak = dev.gridRunKwh({ ...run, kwh: [0, 0, 0, 0] }, tooBig);
+    assert.ok(peak.every((v) => v <= 0.75), 'clamped at the usual peak of a washer-dryer');
+    assert.strictEqual(dev.gridRunKwh({ start, end: start + 15 * MIN, kwh: [0] }, history.map((e) => ({ ...e, power: 300 + live(e.time) }))), null, 'nothing used: not a washer-dryer run');
+  });
+
   await test('ready: cheapest start planned in the next window, cancelled when not ready', async () => {
     const { dev } = device({ smart: homeConnect });
     await dev.linkSmartAppliance();

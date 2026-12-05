@@ -11,7 +11,7 @@
 - Plans the cheapest start in the next start window.
 - **Time to start** fires at that moment. PbtH can also send the start command itself.
 - The forecast shows only planned starts.
-- Use and costs from a meter plug. Without one: estimated from **kWh per program** while it runs.
+- Use and costs from a meter plug. Without one: learned from the grid meter after each program; until then estimated from **kWh per program**.
 
 ---
 
