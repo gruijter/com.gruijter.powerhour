@@ -20,7 +20,7 @@ const STEPS = [
     id: 'charger', ids: ['chargerControl', 'chargePower', 'variableChargePower', 'minChargeMinutes', 'chargerPhase', 'chargerBalancing'], repairOnly: true,
   },
   {
-    id: 'car', ids: ['batCapacity', 'carStartCharge', 'floorSoc', 'reserveSoc', 'reserveHours', 'maxSoc'], repairOnlyIds: ['carStartCharge', 'reserveSoc', 'reserveHours'],
+    id: 'car', ids: ['batCapacity', 'carStartCharge', 'floorSoc', 'reserveSoc', 'reserveHours', 'maxSoc'], repairOnlyIds: ['carStartCharge', 'floorSoc', 'reserveHours'],
   },
   {
     id: 'ev_price', ids: ['tariff_update_group', 'cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'], repairOnlyIds: ['cheapCharge', 'cheapPrice', 'maxPrice', 'solarGridPower'],
