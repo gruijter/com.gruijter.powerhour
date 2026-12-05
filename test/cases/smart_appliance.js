@@ -173,6 +173,35 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.strictEqual(ApplianceCaps.isSmartAppliance(plug('p', 'Plug', 'x')), false);
   });
 
+  await test('store apps: wash appliances found by class or driver name, others not', () => {
+    const dev = (driverId, cls, caps) => ({
+      driverId: `homey:app:${driverId}`,
+      class: cls,
+      capabilities: caps,
+      capabilitiesObj: Object.fromEntries(caps.map((id) => [id, cap(/enabled|enable$|allowed/.test(id) ? 'boolean' : 'string', null)])),
+    });
+    const cases = [
+      ['com.miele:washing_machine', 'washer', ['display_status', 'display_time_remaining'], 'washer', null],
+      ['nl.arendz.miele:washing-machine', 'other', ['status', 'remaining_time', 'remote_enable'], 'washer', 'remote_enable'],
+      ['com.lge.thinq.appliance:dish_washer', 'dishwasher', ['lg_dish_washer_current_state', 'lg_remote_control_enabled', 'lg_remain_time'], 'dishwasher', 'lg_remote_control_enabled'],
+      ['com.lucaamo.hon:washing-machine', 'washer', ['remote_control_enabled', 'washer_job_state', 'measure_remaining_time'], 'washer', 'remote_control_enabled'],
+      ['com.smartthings:dryer', 'dryer', ['samsung_dryer_current_job_state', 'samsung_dryer_remote_controller_enabled'], 'dryer', 'samsung_dryer_remote_controller_enabled'],
+      ['com.electrolux-aeg.ocp:dishwasher', 'washer_and_dryer', ['measure_applianceState'], 'dishwasher', 'measure_applianceState'],
+      ['com.electrolux-aeg.ocp:air-conditioning', 'washer_and_dryer', ['measure_applianceState'], null, null],
+      ['com.home-connect:oven', 'other', ['remote_control_start_allowed', 'bshc_string.progress'], null, null],
+      ['com.home-connect:washer-dryer', 'other', ['remote_control_start_allowed'], 'washer_and_dryer', 'remote_control_start_allowed'],
+      ['com.lge.thinq.appliance:washtower_dryer', 'dryer', [], 'dryer', null],
+    ];
+    cases.forEach(([id, cls, caps, type, ready]) => {
+      const d = dev(id, cls, caps);
+      assert.strictEqual(ApplianceCaps.applianceType(d), type, id);
+      assert.strictEqual(ApplianceCaps.resolveApplianceCaps(d).ready || null, type ? ready : ApplianceCaps.resolveApplianceCaps(d).ready || null, id);
+      assert.strictEqual(ApplianceCaps.isSmartAppliance(d), !!(type && ready), id);
+    });
+    ['Running', 'In use', 'drying', 'preWash', 'aiWash'].forEach((v) => assert.strictEqual(ApplianceCaps.isRunningValue(v), true, v));
+    ['finished', 'idle', 'none', 'delayWash', 'Programmed'].forEach((v) => assert.strictEqual(ApplianceCaps.isRunningValue(v), false, v));
+  });
+
   await test('pairing: appliances only; meter plug choice with none first, then the likely plug', async () => {
     const driver = Object.create(ApplianceDriver.prototype);
     driver.ds = driver.driverSpecifics();
