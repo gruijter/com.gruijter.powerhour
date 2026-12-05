@@ -137,6 +137,19 @@ class CarChargeDriver extends GenericDriver {
     return { found: false };
   }
 
+  async listUnpaired(own = null) {
+    const list = await super.listUnpaired(own);
+    const used = this.getDevices().filter((dev) => dev !== own).map((dev) => dev.getSettings())
+      .filter((s) => s.homey_device_id);
+    const alone = new Set(used.filter((s) => !s.ev_device_id || s.ev_device_id === 'none').map((s) => s.homey_device_id));
+    const withCar = new Set(used.filter((s) => s.ev_device_id && s.ev_device_id !== 'none').map((s) => s.homey_device_id));
+    return list.filter((dev) => {
+      const s = dev.settings || {};
+      const car = s.ev_device_id && s.ev_device_id !== 'none';
+      return !alone.has(s.homey_device_id) && (car || !withCar.has(s.homey_device_id));
+    });
+  }
+
   sourceKey(settings) {
     return settings.homey_device_id ? `${settings.homey_device_id}|${settings.ev_device_id || 'none'}` : null;
   }

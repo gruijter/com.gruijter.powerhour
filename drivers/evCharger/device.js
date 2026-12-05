@@ -1127,8 +1127,11 @@ class CarChargeDevice extends GenericDevice {
     return this.controlError || super.deviceWarning();
   }
 
-  async _setControlError(err) {
-    const text = err ? this.homey.__('bat_control_failed', { name: this.sourceDevice.name, error: err.message || String(err) }) : null;
+  async _setControlError(err, source = 'switch') {
+    if (!this.controlErrors) this.controlErrors = {};
+    const name = this.sourceDevice ? this.sourceDevice.name : this.getName();
+    this.controlErrors[source] = err ? this.homey.__('bat_control_failed', { name, error: err.message || String(err) }) : null;
+    const text = this.controlErrors.switch || this.controlErrors.power || null;
     if (text === (this.controlError || null)) return;
     this.controlError = text;
     await this.updateWarning().catch(this.error);
@@ -1144,11 +1147,11 @@ class CarChargeDevice extends GenericDevice {
       maxW: this.fuseCapW ? Math.min(this.fuseCapW, this._chargePowerW()) : this._chargePowerW(),
     });
     try {
-      await this._sendVariablePower(variable, power, '[EV Control]');
-      await this._setControlError(null);
+      const sent = await this._sendVariablePower(variable, power, '[EV Control]');
+      if (sent !== null) await this._setControlError(null, 'power');
     } catch (err) {
       this.error(`[EV Control] Setting charger ${variable.cap} for ${power} W failed:`, err.message || err);
-      await this._setControlError(err);
+      await this._setControlError(err, 'power');
     }
   }
 
@@ -1220,7 +1223,10 @@ class CarChargeDevice extends GenericDevice {
   async _applyChargerControl() {
     const capabilityId = this.sourceCapGroup && this.sourceCapGroup.switchCap;
     if (!this.getSettings().chargerControl || !capabilityId || !this.sourceDevice || !this.presence) {
-      if (this.controlError) await this._setControlError(null);
+      if (this.controlError) {
+        await this._setControlError(null, 'power');
+        await this._setControlError(null);
+      }
       return;
     }
     const now = Date.now();

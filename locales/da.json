@@ -466,7 +466,7 @@
   },
   "warning_same_source": "__devices__ bruger samme enhed. Slet én af dem.",
   "warning_same_charger": "__devices__ bruger samme lader og bil. Slet én af dem.",
-  "warning_double_source": "__devices__ tæller den samme enhed dobbelt. Brug den kun i én af dem.",
-  "warning_negative_home": "Husets forbrug i __name__ er ofte negativt. Tælles en enhed dobbelt, eller mangler der en?",
-  "warning_energy_double_count": "Homey Energy tæller mere forbrug, end din måler måler. Derfor er __name__ ikke korrekt."
+  "warning_double_source": "__devices__ tæller den samme enhed dobbelt.",
+  "warning_negative_home": "Husets forbrug i __name__ er ofte negativt: en enhed tælles dobbelt eller mangler.",
+  "warning_energy_double_count": "Homey Energy tæller mere forbrug end din måler, så __name__ er ikke korrekt."
 }

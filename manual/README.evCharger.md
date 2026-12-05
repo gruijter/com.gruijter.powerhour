@@ -25,7 +25,7 @@
 - **Charger:** class *EV charger*, or Homey's energy setting *This device is an EV charger*. A smart plug works too.
 - **Car (optional):** gives real SoC, home/away and charge state.
 - **Repair:** other charger or car, device values, charger power and fuse, reserve, prices, departure times, budget. The device settings only show the values.
-- A charger (or charger + car) that already has a device is not listed again.
+- A charger (or charger + car) that already has a device is not listed again. A charger with a device of its own is not listed with a car, and the other way round.
 
 ---
 

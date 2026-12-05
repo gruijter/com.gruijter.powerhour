@@ -466,7 +466,7 @@
   },
   "warning_same_source": "__devices__ nutzen dasselbe Gerät. Löschen Sie eines davon.",
   "warning_same_charger": "__devices__ nutzen dieselbe Ladestation und dasselbe Auto. Löschen Sie eines davon.",
-  "warning_double_source": "__devices__ zählen dasselbe Gerät doppelt. Verwenden Sie es nur in einem davon.",
-  "warning_negative_home": "Der Hausverbrauch von __name__ ist oft negativ. Wird ein Gerät doppelt gezählt oder fehlt eines?",
-  "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch, als Ihr Zähler misst. __name__ stimmt daher nicht."
+  "warning_double_source": "__devices__ zählen dasselbe Gerät doppelt.",
+  "warning_negative_home": "Der Hausverbrauch von __name__ ist oft negativ: ein Gerät wird doppelt gezählt oder fehlt.",
+  "warning_energy_double_count": "Homey Energy zählt mehr Verbrauch als Ihr Zähler, daher stimmt __name__ nicht."
 }

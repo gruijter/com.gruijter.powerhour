@@ -466,7 +466,7 @@
   },
   "warning_same_source": "__devices__ använder samma enhet. Ta bort en av dem.",
   "warning_same_charger": "__devices__ använder samma laddare och bil. Ta bort en av dem.",
-  "warning_double_source": "__devices__ räknar samma enhet två gånger. Använd den i bara en av dem.",
-  "warning_negative_home": "Hushållets förbrukning i __name__ är ofta negativ. Räknas en enhet dubbelt, eller saknas en?",
-  "warning_energy_double_count": "Homey Energy räknar mer förbrukning än din mätare mäter. Därför stämmer inte __name__."
+  "warning_double_source": "__devices__ räknar samma enhet två gånger.",
+  "warning_negative_home": "Hushållets förbrukning i __name__ är ofta negativ: en enhet räknas dubbelt eller saknas.",
+  "warning_energy_double_count": "Homey Energy räknar mer förbrukning än din mätare, så __name__ stämmer inte."
 }

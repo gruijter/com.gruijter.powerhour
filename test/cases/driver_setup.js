@@ -299,7 +299,6 @@ const manifestIds = (driverId) => {
     const { view, handlers } = await pairView(driver);
     assert.ok(!view.steps.some((s) => s.id === 'levels'));
     assert.strictEqual(byId(view, 'floorSoc').step, 'car');
-    // Pairing asks only the essentials: the rest sits on a hidden step, departure and year only in repair.
     assert.ok(!view.settings.some((s) => s.id.startsWith('show_')));
     const shown = view.steps.filter((s) => !s.hidden).map((s) => s.id);
     assert.deepStrictEqual(shown.filter((id) => id !== 'device'), ['car', 'ev_price']);
@@ -349,6 +348,43 @@ const manifestIds = (driverId) => {
     assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['appliance', 'price']);
     assert.strictEqual(byId(view, 'climate').step, 'appliance');
     assert.ok(view.steps.find((s) => s.id === byId(view, 'markup_month').step).hidden);
+  });
+
+  await test('power repair: an appliance is not counted by itself', async () => {
+    const driver = await fakeDriver(PowerDriver);
+    const own = {
+      source_device_type: 'Homey device', homey_device_id: 'plug', appliance_mode: 'plan', tariff_update_group: 1,
+    };
+    const device = { getName: () => 'Washer', getSettings: () => own, getStoreValue: () => null };
+    const power = { getDevices: () => [device], constructor: { applianceMode: PowerDriver.applianceMode } };
+    const { getDriver } = driver.homey.drivers;
+    driver.homey.drivers.getDriver = (id) => (id === 'power' ? power : getDriver(id));
+    const s = session();
+    PairSetup.registerRepair(driver, s, device, async () => [], []);
+    const view = await s.handlers.setup_get();
+    await s.handlers.setup_set(values(view));
+  });
+
+  await test('pairing with found meters: daily reset still asked, grid needs export found too', async () => {
+    const driver = await fakeDriver(SolarDriver);
+    driver.setupRoles = async () => ({
+      deviceId: 'src', items: [], pairHidden: true, pairKeep: ['homey_device_daily_reset'],
+    });
+    const { view } = await pairView(driver, { source_device_type: 'Homey device' });
+    const step = view.steps.find((st) => st.id === byId(view, 'homey_device_daily_reset').step);
+    assert.ok(!step.hidden && !step.roles, step.id);
+    const grid = await fakeDriver(GridDriver);
+    delete grid.setupRoles;
+    const caps = (list) => ({
+      id: 'src', name: 'P1', capabilities: list, capabilitiesObj: {},
+    });
+    grid._setupSourceDevice = async () => caps(['meter_power.imported', 'measure_power']);
+    grid.autoSourceCapGroup = () => ({ p1: 'meter_power.imported', n1: null });
+    const dev = { settings: { source_device_type: 'Homey device', homey_device_id: 'src' } };
+    assert.strictEqual((await grid.setupRoles(dev, {})).pairHidden, false);
+    grid.autoSourceCapGroup = () => ({ p1: 'meter_power.imported', n1: 'meter_power.exported' });
+    grid._setupSourceDevice = async () => caps(['meter_power.imported', 'meter_power.exported', 'measure_power']);
+    assert.strictEqual((await grid.setupRoles(dev, {})).pairHidden, true);
   });
 
   await test('solar: location in the advanced step', async () => {

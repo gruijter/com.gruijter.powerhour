@@ -2,9 +2,6 @@
 
 'use strict';
 
-// Unit cases for double count checks (SourceConflict, NegativeHome, EnergyDoubleCount).
-// Run: node test/cases/double_count.js
-
 const assert = require('assert');
 const SourceConflict = require('../../lib/helpers/SourceConflict');
 const NegativeHome = require('../../lib/helpers/NegativeHome');
@@ -73,6 +70,16 @@ const PLUG = { source_device_type: 'Homey device', homey_device_id: 'plug', appl
     assert.strictEqual(SourceConflict.warning(ev), 'warning_double_source|Charger, Washer');
     assert.strictEqual(SourceConflict.countedBy(h.homey, PLUG, app), 'Charger');
     assert.strictEqual(h.notes.length, 1);
+  });
+
+  await test('one notice per shared source, same text from every device', async () => {
+    const h = home();
+    const bat = h.add('battery', 'Bat', { homey_device_id: 'plug' });
+    const pv = h.add('solar', 'PV', { homey_device_id: 'plug' });
+    const app = h.add('power', 'Washer', PLUG);
+    for (let i = 0; i < 3; i += 1) [app, bat, pv].forEach((d) => SourceConflict.warning(d));
+    assert.strictEqual(h.notes.length, 1);
+    assert.strictEqual(h.notes[0], 'warning_double_source|Bat, PV, Washer');
   });
 
   await test('power summarizer (no appliance) on the same source: no warning', async () => {
@@ -162,6 +169,16 @@ const PLUG = { source_device_type: 'Homey device', homey_device_id: 'plug', appl
     assert.strictEqual(EnergyDoubleCount.isDoubled(DEV_DAY), true);
     assert.strictEqual(EnergyDoubleCount.isDoubled({ ...DEV_DAY, consumedPeriod: 9.5 }), false);
     assert.strictEqual(EnergyDoubleCount.isDoubled({ consumedPeriod: 1 }), null);
+  });
+
+  await test('Homey Energy: no verdict when a generator or battery is missing from the report', async () => {
+    const pvMissing = { importedPeriod: 12, exportedPeriod: 6, consumedPeriod: 18 };
+    assert.strictEqual(EnergyDoubleCount.isDoubled(pvMissing), false);
+    const winter = { importedPeriod: 12, exportedPeriod: 0, consumedPeriod: 18 };
+    assert.strictEqual(EnergyDoubleCount.isDoubled(winter), true);
+    assert.strictEqual(EnergyDoubleCount.isDoubled(winter, { solar: true }), false);
+    assert.strictEqual(EnergyDoubleCount.isDoubled(winter, { battery: true }), false);
+    assert.strictEqual(EnergyDoubleCount.isDoubled(DEV_DAY, { solar: true, battery: true }), true);
   });
 
   await test('Homey Energy: warns after 3 doubled days, only with a consumed source', async () => {
