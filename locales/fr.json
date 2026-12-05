@@ -207,7 +207,8 @@
     "smart_remote": "Commande à distance",
     "smart_no_meter": "Pas de prise de mesure",
     "smart_running": "En marche",
-    "smart_timeLeft": "Temps restant"
+    "smart_timeLeft": "Temps restant",
+    "step_smart_text": "Quand l'appareil est prêt, PbtH planifie le départ le moins cher et signale \"Heure de démarrer\". Ton flow démarre alors l'appareil, ou PbtH le fait."
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",
@@ -477,5 +478,6 @@
   "appliance_by_advice": "conseil",
   "error_appliance_windows": "Plages de démarrage invalides : __text__ (p. ex. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Échec du démarrage : __error__",
-  "appliance_plan_moved": "__device__ ne fait plus qu'apprendre. Pour le démarrer via un flow, ajoutez-le comme Appareil connecté."
+  "appliance_plan_moved": "__device__ ne fait plus qu'apprendre. Pour le démarrer via un flow, ajoutez-le comme Appareil connecté.",
+  "appliance_not_ready": "Pas prêt"
 }

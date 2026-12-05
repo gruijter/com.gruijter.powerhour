@@ -703,6 +703,10 @@ class PowerDevice extends GenericDevice {
     return expected === null ? null : { startMs: expected, source: 'expected' };
   }
 
+  noNextRunText() {
+    return '-';
+  }
+
   async updateAppliancePlanDisplay() {
     if (!this.applianceModel) return;
     const profile = this.getApplianceProfile();
@@ -711,13 +715,13 @@ class PowerDevice extends GenericDevice {
     const now = Date.now();
 
     const nextRun = this.nextRun(now);
-    let next = '-';
+    let next = this.noNextRunText();
     if (nextRun) {
       const start = nextRun.startMs <= now ? this.homey.__('ev_now') : this.dayHhmm(nextRun.startMs);
       let end = (run ? run.start : Math.max(nextRun.startMs, now)) + runMs;
       if (run && end <= now) end = Math.floor(now / SLOT_MS) * SLOT_MS + SLOT_MS;
       next = profile ? `${start}–${this.hhmm(end)}` : start;
-      if (nextRun.source === 'plan') next += ` · ${this.homey.__('appliance_by_flow')}`;
+      if (nextRun.source === 'plan' && !(this.appliancePlan && this.appliancePlan.byReady)) next += ` · ${this.homey.__('appliance_by_flow')}`;
       else if (nextRun.source === 'window' && !this.appliancePlanning) next += ` · ${this.homey.__('appliance_by_advice')}`;
     }
 

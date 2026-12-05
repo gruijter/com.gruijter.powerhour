@@ -207,7 +207,8 @@
     "smart_remote": "Control remoto",
     "smart_no_meter": "Sin enchufe medidor",
     "smart_running": "En marcha",
-    "smart_timeLeft": "Tiempo restante"
+    "smart_timeLeft": "Tiempo restante",
+    "step_smart_text": "Cuando el aparato está listo, PbtH planifica el inicio más barato y avisa \"Hora de iniciar\". Tu flow inicia entonces el aparato, o lo hace PbtH."
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",
@@ -477,5 +478,6 @@
   "appliance_by_advice": "consejo",
   "error_appliance_windows": "Ventanas de inicio no válidas: __text__ (p. ej. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Error al iniciar: __error__",
-  "appliance_plan_moved": "__device__ ahora solo aprende. Para iniciarlo con un flow, añádelo como Electrodoméstico inteligente."
+  "appliance_plan_moved": "__device__ ahora solo aprende. Para iniciarlo con un flow, añádelo como Electrodoméstico inteligente.",
+  "appliance_not_ready": "No está listo"
 }

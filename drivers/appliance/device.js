@@ -51,6 +51,7 @@ class ApplianceDevice extends PowerDevice {
     await super.initAppliance();
     if (this.isDestroyed) return;
     await this.linkSmartAppliance().catch(this.error);
+    if (!this.isDestroyed && this.applianceModel) await this.updateAppliancePlanDisplay().catch(this.error);
   }
 
   async bootstrapAppliance() {
@@ -250,6 +251,7 @@ class ApplianceDevice extends PowerDevice {
     if (ready === null || ready === this.smartReady) return;
     this.smartReady = ready;
     this.log(`Smart appliance ${ready ? 'ready' : 'not ready'}:`, this.smartValues);
+    if (!ready) await this.updateAppliancePlanDisplay().catch(this.error);
     if (ready) {
       if (!this.appliancePlan) await this.planWhenReady();
       return;
@@ -285,6 +287,10 @@ class ApplianceDevice extends PowerDevice {
       this.appliancePlan.byReady = true;
       await this.setStoreValue('appliancePlan', this.appliancePlan).catch(this.error);
     }
+  }
+
+  noNextRunText() {
+    return this.smartCaps && this.smartCaps.ready && this.smartReady === false ? this.homey.__('appliance_not_ready') : super.noNextRunText();
   }
 
   windowPlans(now, endMs) {

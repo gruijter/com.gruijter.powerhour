@@ -207,7 +207,8 @@
     "smart_remote": "Fjernstyring",
     "smart_no_meter": "Ingen måleplugg",
     "smart_running": "Kjører",
-    "smart_timeLeft": "Gjenstående tid"
+    "smart_timeLeft": "Gjenstående tid",
+    "step_smart_text": "Når apparatet er klart, planlegger PbtH den billigste starten og gir \"Tid for å starte\". Flowen din starter da apparatet, eller PbtH gjør det."
   },
   "load_forecast_accuracy": "Gj.sn. avvik __mae__ W (__pct__%), bias __bias__ W, __days__ dager",
   "load_forecast_accuracy_collecting": "Samler inn data",
@@ -477,5 +478,6 @@
   "appliance_by_advice": "råd",
   "error_appliance_windows": "Ugyldige startvinduer: __text__ (f.eks. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Start mislyktes: __error__",
-  "appliance_plan_moved": "__device__ lærer nå bare. Legg den til som Smart apparat for å starte den via en flow."
+  "appliance_plan_moved": "__device__ lærer nå bare. Legg den til som Smart apparat for å starte den via en flow.",
+  "appliance_not_ready": "Ikke klar"
 }

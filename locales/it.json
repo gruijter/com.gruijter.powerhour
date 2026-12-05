@@ -207,7 +207,8 @@
     "smart_remote": "Controllo remoto",
     "smart_no_meter": "Nessuna presa di misura",
     "smart_running": "In funzione",
-    "smart_timeLeft": "Tempo residuo"
+    "smart_timeLeft": "Tempo residuo",
+    "step_smart_text": "Quando l'apparecchio è pronto, PbtH pianifica l'avvio più economico e segnala \"Ora di avviare\". Il tuo flow avvia allora l'apparecchio, oppure lo fa PbtH."
   },
   "load_forecast_accuracy": "Errore medio __mae__ W (__pct__%), bias __bias__ W, __days__ giorni",
   "load_forecast_accuracy_collecting": "Raccolta dati",
@@ -477,5 +478,6 @@
   "appliance_by_advice": "consiglio",
   "error_appliance_windows": "Finestre di avvio non valide: __text__ (ad es. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Avvio non riuscito: __error__",
-  "appliance_plan_moved": "__device__ ora impara soltanto. Per avviarlo con un flow, aggiungilo come Elettrodomestico smart."
+  "appliance_plan_moved": "__device__ ora impara soltanto. Per avviarlo con un flow, aggiungilo come Elettrodomestico smart.",
+  "appliance_not_ready": "Non pronto"
 }

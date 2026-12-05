@@ -207,7 +207,8 @@
     "smart_remote": "Bediening op afstand",
     "smart_no_meter": "Geen meetplug",
     "smart_running": "Draait",
-    "smart_timeLeft": "Resterende tijd"
+    "smart_timeLeft": "Resterende tijd",
+    "step_smart_text": "Staat het apparaat klaar, dan plant PbtH de goedkoopste start en geeft \"Tijd om te starten\". Je flow start dan het apparaat, of PbtH doet het zelf."
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",
@@ -477,5 +478,6 @@
   "appliance_by_advice": "advies",
   "error_appliance_windows": "Ongeldige startvensters: __text__ (bijv. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Starten mislukt: __error__",
-  "appliance_plan_moved": "__device__ leert nu alleen. Wil je het via een flow starten, voeg het dan toe als Slim apparaat."
+  "appliance_plan_moved": "__device__ leert nu alleen. Wil je het via een flow starten, voeg het dan toe als Slim apparaat.",
+  "appliance_not_ready": "Staat niet klaar"
 }

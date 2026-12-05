@@ -331,6 +331,7 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.deepStrictEqual(dev.windowPlans(Date.now()), []);
     await dev.listeners.remote_control_start_allowed(false);
     assert.strictEqual(dev.appliancePlan, null);
+    assert.strictEqual(dev.noNextRunText(), 'appliance_not_ready');
   });
 
   await test('start command only when ticked and ready', async () => {
