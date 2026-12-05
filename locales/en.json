@@ -208,7 +208,8 @@
     "smart_no_meter": "No meter plug",
     "smart_running": "Running",
     "smart_timeLeft": "Time left",
-    "step_smart_text": "When remote start is on, PbtH plans the cheapest start and gives \"Time to start\". Your flow starts the appliance then, or PbtH does it."
+    "step_smart_text": "When remote start is on, PbtH plans the cheapest start and gives \"Time to start\". Your flow starts the appliance then, or PbtH does it.",
+    "setup_time_add": "+ Add time"
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",
@@ -479,5 +480,6 @@
   "error_appliance_windows": "Invalid start windows: __text__ (e.g. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Start failed: __error__",
   "appliance_plan_moved": "__device__ now only learns. To let a flow start it, add it as a Smart Appliance.",
-  "appliance_not_ready": "Remote start off"
+  "appliance_not_ready": "Remote start off",
+  "error_ready_by": "Invalid times: {{text}}. Use e.g. 09:45, 15:45."
 }

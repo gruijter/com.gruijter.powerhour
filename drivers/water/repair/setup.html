@@ -81,6 +81,55 @@
 				row.appendChild(month);
 				group.appendChild(row);
 				group.appendChild(hidden);
+			} else if (s.type === 'times') {
+				const hidden = el('input', { type: 'hidden', id: `set_${s.id}`, value: s.value || '' });
+				const pad = (n) => String(n).padStart(2, '0');
+				const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+				const rows = String(hidden.value).split(/[;,\s]+/).filter(Boolean).map((t) => {
+					const [h, m = '0'] = t.split(':');
+					return Number(h) * 60 + Number(m);
+				}).filter(Number.isFinite);
+				const list = el('div');
+				const write = () => {
+					hidden.value = rows.map(hhmm).join(', ');
+				};
+				const render = () => {
+					list.innerHTML = '';
+					rows.forEach((v, i) => {
+						const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
+						const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;width:auto;box-sizing:border-box' });
+						const times = [];
+						for (let m = 0; m < 1440; m += 15) times.push(m);
+						if (!times.includes(v)) times.push(v);
+						times.sort((a, b) => a - b).forEach((m) => sel.appendChild(option(m, hhmm(m), v)));
+						sel.addEventListener('change', () => {
+							rows[i] = Number(sel.value);
+							write();
+						});
+						const remove = el('button', {
+							className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
+						});
+						remove.addEventListener('click', () => {
+							rows.splice(i, 1);
+							write();
+							render();
+							paginate();
+						});
+						[sel, remove].forEach((n) => line.appendChild(n));
+						list.appendChild(line);
+					});
+				};
+				const add = el('button', {
+					className: 'homey-button-transparent', type: 'button', textContent: Homey.__('repair.setup_time_add'), style: 'width:auto;min-width:0;padding-left:0',
+				});
+				add.addEventListener('click', () => {
+					rows.push(rows.length ? (rows[rows.length - 1] + 360) % 1440 : 585);
+					write();
+					render();
+					paginate();
+				});
+				render();
+				[list, add, hidden].forEach((n) => group.appendChild(n));
 			} else if (s.type === 'windows') {
 				const hidden = el('input', { type: 'hidden', id: `set_${s.id}`, value: s.value || '' });
 				const pad = (n) => String(n).padStart(2, '0');

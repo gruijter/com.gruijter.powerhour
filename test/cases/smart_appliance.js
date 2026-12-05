@@ -329,12 +329,29 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     const plan = dev.appliancePlan;
     assert.ok(plan && plan.byReady);
     const w = dev.readyWindow(plan.createdMs);
-    assert.strictEqual(plan.deadline, w.toMs);
+    assert.ok(Math.abs(plan.deadline - w.toMs) < 1000, 'start by = ready time minus program length');
     assert.ok(plan.startMs >= Math.max(plan.createdMs, w.fromMs) - 15 * MIN && plan.startMs <= w.toMs);
     assert.deepStrictEqual(dev.windowPlans(Date.now()), []);
     await dev.listeners.remote_control_start_allowed(false);
     assert.strictEqual(dev.appliancePlan, null);
     assert.strictEqual(dev.noNextRunText(), 'appliance_not_ready');
+  });
+
+  await test('ready by: finished before the next feasible time, else within the max hours', async () => {
+    const { dev } = device({ smart: homeConnect, settings: { smart_ready_by: '09:45, 15:45' } });
+    const runMs = dev.getApplianceProfile().durationMin * MIN;
+    const evening = at('2026-12-05T18:39:00');
+    assert.strictEqual(dev.readyWindow(evening).toMs, at('2026-12-06T09:45:00') - runMs);
+    const morning = at('2026-12-06T08:30:00');
+    assert.strictEqual(dev.readyWindow(morning).toMs, at('2026-12-06T15:45:00') - runMs, 'too late for 09:45');
+    const none = device({ smart: homeConnect, settings: { smart_max_hours: 6 } }).dev;
+    assert.strictEqual(none.readyWindow(evening).toMs, evening + 6 * 60 * MIN - runMs);
+    const driver = Object.create(ApplianceDriver.prototype);
+    driver.homey = { __: (k) => k };
+    const parsed = { smart_ready_by: '15:45 9:45' };
+    driver.setupParsed(parsed);
+    assert.strictEqual(parsed.smart_ready_by, '09:45, 15:45');
+    assert.throws(() => driver.setupParsed({ smart_ready_by: '25:00' }));
   });
 
   await test('start command only when ticked and ready', async () => {

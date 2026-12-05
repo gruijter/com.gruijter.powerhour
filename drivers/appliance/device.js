@@ -26,10 +26,10 @@ const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 const EnergyLoads = require('../../lib/helpers/EnergyLoads');
 const { ownDeviceIds } = require('../../lib/helpers/FlowScan');
 
-const NO_WINDOW_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DEFAULT_MAX_HOURS = 12;
 const DEFAULT_DURATION_MIN = 120;
 const SLOT_MIN = 15;
-const WINDOW_SEARCH_MS = 8 * 24 * 60 * 60 * 1000;
 const SLOT_MS = SLOT_MIN * 60000;
 const BASE_MS = 45 * 60000;
 const MIN_COVER = 0.8;
@@ -272,9 +272,15 @@ class ApplianceDevice extends PowerDevice {
   }
 
   readyWindow(now = Date.now()) {
-    if (!this.applianceWindows || !this.applianceWindows.length) return { fromMs: now, toMs: now + NO_WINDOW_MS };
-    return ApplianceWindows.occurrences(this.applianceWindows, now, now + WINDOW_SEARCH_MS, this.timeZone)
-      .find((w) => w.toMs > now) || null;
+    const profile = this.getApplianceProfile();
+    const runMs = profile ? profile.durationMin * 60000 : 0;
+    const settings = this.getSettings();
+    const times = ApplianceWindows.parseTimes(settings.smart_ready_by) || [];
+    const finish = times.length
+      ? ApplianceWindows.nextTime(times, now + runMs, this.timeZone)
+      : now + (Number(settings.smart_max_hours) || DEFAULT_MAX_HOURS) * HOUR_MS;
+    if (!finish) return null;
+    return { fromMs: now, toMs: Math.max(now, finish - runMs) };
   }
 
   async planWhenReady() {
@@ -293,9 +299,8 @@ class ApplianceDevice extends PowerDevice {
     return this.smartCaps && this.smartCaps.ready && this.smartReady === false ? this.homey.__('appliance_not_ready') : super.noNextRunText();
   }
 
-  windowPlans(now, endMs) {
-    if (this.smartCaps && this.smartCaps.ready) return [];
-    return super.windowPlans(now, endMs);
+  windowPlans() {
+    return [];
   }
 
   async triggerTimeToStart(tokens, t) {

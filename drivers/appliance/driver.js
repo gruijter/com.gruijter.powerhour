@@ -24,12 +24,13 @@ const PowerDriver = require('../power/driver');
 const GenericDriver = require('../../lib/genericDeviceDrivers/generic_sum_driver');
 const ApplianceCaps = require('../../lib/helpers/ApplianceCaps');
 const PairSetup = require('../../lib/helpers/PairSetup');
+const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
 
 const NO_METER = 'none';
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'appliance', text: 'smart', ids: ['appliance_meter', 'appliance_kwh', 'appliance_windows', 'smart_start'] },
+  { id: 'appliance', text: 'smart', ids: ['appliance_meter', 'appliance_kwh', 'smart_ready_by', 'smart_max_hours', 'smart_start'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', 'markup_month', 'markup_day', 'markup_hour'], repairOnlyIds: ['markup_month', 'markup_day', 'markup_hour'] },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
 ];
@@ -126,6 +127,11 @@ class ApplianceDriver extends PowerDriver {
 
   setupParsed(settings, repairing) {
     super.setupParsed(settings, repairing);
+    if (settings.smart_ready_by !== undefined) {
+      const times = ApplianceWindows.parseTimes(settings.smart_ready_by);
+      if (!times) throw Error(this.homey.__('error_ready_by', { text: settings.smart_ready_by }));
+      settings.smart_ready_by = ApplianceWindows.formatTimes(times);
+    }
     if (settings.appliance_meter === undefined) return;
     if (settings.appliance_meter === NO_METER) {
       Object.assign(settings, {

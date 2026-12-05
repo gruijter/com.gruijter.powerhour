@@ -208,7 +208,8 @@
     "smart_no_meter": "Brak gniazdka pomiarowego",
     "smart_running": "Pracuje",
     "smart_timeLeft": "Pozostały czas",
-    "step_smart_text": "Gdy zdalny start jest włączony, PbtH planuje najtańszy start i zgłasza \"Czas na start\". Wtedy twój flow uruchamia urządzenie albo robi to PbtH."
+    "step_smart_text": "Gdy zdalny start jest włączony, PbtH planuje najtańszy start i zgłasza \"Czas na start\". Wtedy twój flow uruchamia urządzenie albo robi to PbtH.",
+    "setup_time_add": "+ Dodaj godzinę"
   },
   "load_forecast_accuracy": "Śr. błąd __mae__ W (__pct__%), odchylenie __bias__ W, __days__ dni",
   "load_forecast_accuracy_collecting": "Zbieranie danych",
@@ -479,5 +480,6 @@
   "error_appliance_windows": "Nieprawidłowe okna startu: __text__ (np. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Start nie powiódł się: __error__",
   "appliance_plan_moved": "__device__ teraz tylko się uczy. Aby uruchamiać je przez flow, dodaj je jako Inteligentne urządzenie.",
-  "appliance_not_ready": "Zdalny start wyłączony"
+  "appliance_not_ready": "Zdalny start wyłączony",
+  "error_ready_by": "Nieprawidłowe godziny: {{text}}. Np. 09:45, 15:45."
 }

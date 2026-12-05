@@ -208,7 +208,8 @@
     "smart_no_meter": "Kein Messstecker",
     "smart_running": "Läuft",
     "smart_timeLeft": "Restzeit",
-    "step_smart_text": "Ist der Fernstart an, plant PbtH den günstigsten Start und meldet \"Zeit zum Starten\". Dein Flow startet dann das Gerät, oder PbtH macht es selbst."
+    "step_smart_text": "Ist der Fernstart an, plant PbtH den günstigsten Start und meldet \"Zeit zum Starten\". Dein Flow startet dann das Gerät, oder PbtH macht es selbst.",
+    "setup_time_add": "+ Zeit hinzufügen"
   },
   "load_forecast_accuracy": "Mittl. Fehler __mae__ W (__pct__%), Bias __bias__ W, __days__ Tage",
   "load_forecast_accuracy_collecting": "Daten werden gesammelt",
@@ -479,5 +480,6 @@
   "error_appliance_windows": "Ungültige Startfenster: __text__ (z. B. 07:00-12:00, 18:00-23:00)",
   "appliance_start_failed": "Start fehlgeschlagen: __error__",
   "appliance_plan_moved": "__device__ lernt jetzt nur. Zum Starten per Flow füge es als Smartes Gerät hinzu.",
-  "appliance_not_ready": "Fernstart aus"
+  "appliance_not_ready": "Fernstart aus",
+  "error_ready_by": "Ungültige Zeiten: {{text}}. Z. B. 09:45, 15:45."
 }
