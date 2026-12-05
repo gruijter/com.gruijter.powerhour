@@ -31,19 +31,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "For a day that differs: the cheapest start in this window. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
-    "nl": "Voor een afwijkende dag: de goedkoopste start in dit venster. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
-    "de": "Für einen abweichenden Tag: der günstigste Start in diesem Fenster. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
-    "fr": "Pour un jour différent : le démarrage le moins cher dans cette plage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
-    "it": "Per un giorno diverso: l'avvio più economico in questa finestra. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
-    "sv": "För en avvikande dag: den billigaste starten i detta fönster. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
-    "no": "For en avvikende dag: den billigste starten i dette vinduet. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
-    "es": "Para un día distinto: el inicio más barato en esta ventana. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
-    "da": "Til en afvigende dag: den billigste start i dette vindue. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
-    "pl": "Na inny dzień: najtańszy start w tym oknie. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
-    "ru": "Для особого дня: самый дешёвый запуск в этом окне. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
-    "ar": "ليوم مختلف: أرخص بدء في هذه النافذة. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
-    "ko": "다른 날을 위해: 이 시간대의 가장 저렴한 시작. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
+    "en": "One extra start, apart from the start windows. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
+    "nl": "Eén extra start, los van de startvensters. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
+    "de": "Ein zusätzlicher Start, unabhängig von den Startfenstern. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
+    "fr": "Un démarrage en plus, indépendant des plages de démarrage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
+    "it": "Un avvio in più, indipendente dalle finestre di avvio. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
+    "sv": "En extra start, fristående från startfönstren. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
+    "no": "Én ekstra start, uavhengig av startvinduene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
+    "es": "Un inicio extra, aparte de las ventanas de inicio. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
+    "da": "Én ekstra start, uafhængig af startvinduerne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
+    "pl": "Jeden dodatkowy start, niezależny od okien startu. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
+    "ru": "Один дополнительный запуск, независимо от окон запуска. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
+    "ar": "بدء إضافي واحد، مستقل عن نوافذ البدء. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
+    "ko": "시작 시간대와 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
   },
   "args": [
     {

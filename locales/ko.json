@@ -175,7 +175,7 @@
     "step_peak": "용량 요금",
     "step_peak_text": "전력망 사업자가 최대 피크에 요금을 부과하는 경우, 피크 계산 방식입니다.",
     "step_appliance": "가전",
-    "step_appliance_text": "가능하면 최근 14일 기록에서 제안합니다.",
+    "step_appliance_info": "무엇이 연결되어 있나요?",
     "step_panels": "태양광 패널",
     "step_device_meters": "에너지 미터",
     "step_device_meters_text": "충전 및 방전 에너지를 세는 미터입니다. 보통 '자동'이 맞습니다.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: 예약된 변경이 이제 적용됩니다.",
     "plan_failed": "__name__: 예약된 변경 실패: __error__",
     "nav_done": "완료",
-    "change_more": "더 변경"
+    "change_more": "더 변경",
+    "setup_window_add": "+ 시간대 추가",
+    "setup_window_until": "~"
   },
   "load_forecast_accuracy": "평균 오차 __mae__ W (__pct__%), 편향 __bias__ W, __days__일",
   "load_forecast_accuracy_collecting": "데이터 수집 중",

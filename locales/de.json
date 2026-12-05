@@ -175,7 +175,7 @@
     "step_peak": "Leistungspreis",
     "step_peak_text": "Wenn dein Netzbetreiber deine höchsten Spitzen berechnet: wie sie gezählt werden.",
     "step_appliance": "Gerät",
-    "step_appliance_text": "Wenn möglich aus den letzten 14 Tagen vorgeschlagen.",
+    "step_appliance_info": "Was ist angeschlossen?",
     "step_panels": "Solaranlage",
     "step_device_meters": "Energiezähler",
     "step_device_meters_text": "Welche Zähler die geladene und entladene Energie zählen. Meist ist 'Automatisch' richtig.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: die geplante Änderung ist jetzt aktiv.",
     "plan_failed": "__name__: die geplante Änderung ist fehlgeschlagen: __error__",
     "nav_done": "Fertig",
-    "change_more": "Mehr ändern"
+    "change_more": "Mehr ändern",
+    "setup_window_add": "+ Fenster hinzufügen",
+    "setup_window_until": "bis"
   },
   "load_forecast_accuracy": "Mittl. Fehler __mae__ W (__pct__%), Bias __bias__ W, __days__ Tage",
   "load_forecast_accuracy_collecting": "Daten werden gesammelt",

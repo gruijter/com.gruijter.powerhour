@@ -175,7 +175,7 @@
     "step_peak": "تعرفة القدرة",
     "step_peak_text": "إذا كان مشغّل الشبكة يحتسب أعلى ذرواتك: طريقة احتسابها.",
     "step_appliance": "الجهاز",
-    "step_appliance_text": "مقترح من آخر 14 يومًا حيثما أمكن.",
+    "step_appliance_info": "ما الموصول؟",
     "step_panels": "الألواح الشمسية",
     "step_device_meters": "عدادات الطاقة",
     "step_device_meters_text": "أي العدادات تحسب الطاقة المشحونة والمفرغة. عادةً يكون 'تلقائي' صحيحًا.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: التغيير المخطط مفعّل الآن.",
     "plan_failed": "__name__: فشل التغيير المخطط: __error__",
     "nav_done": "تم",
-    "change_more": "تغيير المزيد"
+    "change_more": "تغيير المزيد",
+    "setup_window_add": "+ إضافة نافذة",
+    "setup_window_until": "حتى"
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",

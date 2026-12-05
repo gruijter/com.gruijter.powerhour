@@ -175,7 +175,7 @@
     "step_peak": "Effekttariff",
     "step_peak_text": "Om nätägaren tar betalt för dina högsta toppar: hur de räknas.",
     "step_appliance": "Apparat",
-    "step_appliance_text": "Föreslaget från de senaste 14 dagarna där det går.",
+    "step_appliance_info": "Vad är anslutet?",
     "step_panels": "Solpaneler",
     "step_device_meters": "Energimätare",
     "step_device_meters_text": "Vilka mätare som räknar laddad och urladdad energi. Oftast är 'Automatiskt' rätt.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: den planerade ändringen gäller nu.",
     "plan_failed": "__name__: den planerade ändringen misslyckades: __error__",
     "nav_done": "Klar",
-    "change_more": "Ändra mer"
+    "change_more": "Ändra mer",
+    "setup_window_add": "+ Lägg till fönster",
+    "setup_window_until": "till"
   },
   "load_forecast_accuracy": "Medelfel __mae__ W (__pct__%), bias __bias__ W, __days__ dagar",
   "load_forecast_accuracy_collecting": "Samlar in data",

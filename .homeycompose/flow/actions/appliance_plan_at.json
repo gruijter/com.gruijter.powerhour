@@ -31,19 +31,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "For a day that differs. Shows at \"Next start\"; \"Time to start\" fires at that time.",
-    "nl": "Voor een afwijkende dag. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af.",
-    "de": "Für einen abweichenden Tag. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus.",
-    "fr": "Pour un jour différent. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors.",
-    "it": "Per un giorno diverso. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta a quell'ora.",
-    "sv": "För en avvikande dag. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då.",
-    "no": "For en avvikende dag. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da.",
-    "es": "Para un día distinto. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces.",
-    "da": "Til en afvigende dag. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da.",
-    "pl": "Na inny dzień. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy.",
-    "ru": "Для особого дня. Показан в «Следующий запуск»; тогда срабатывает «Время запуска».",
-    "ar": "ليوم مختلف. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها.",
-    "ko": "다른 날을 위해. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다."
+    "en": "One extra start, apart from the start windows. Shows at \"Next start\"; \"Time to start\" fires then.",
+    "nl": "Eén extra start, los van de startvensters. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af.",
+    "de": "Ein zusätzlicher Start, unabhängig von den Startfenstern. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus.",
+    "fr": "Un démarrage en plus, indépendant des plages de démarrage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors.",
+    "it": "Un avvio in più, indipendente dalle finestre di avvio. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora.",
+    "sv": "En extra start, fristående från startfönstren. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då.",
+    "no": "Én ekstra start, uavhengig av startvinduene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da.",
+    "es": "Un inicio extra, aparte de las ventanas de inicio. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces.",
+    "da": "Én ekstra start, uafhængig af startvinduerne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da.",
+    "pl": "Jeden dodatkowy start, niezależny od okien startu. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy.",
+    "ru": "Один дополнительный запуск, независимо от окон запуска. Показан в «Следующий запуск»; тогда срабатывает «Время запуска».",
+    "ar": "بدء إضافي واحد، مستقل عن نوافذ البدء. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها.",
+    "ko": "시작 시간대와 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다."
   },
   "args": [
     {

@@ -175,7 +175,7 @@
     "step_peak": "Tarifa por potencia",
     "step_peak_text": "Si tu distribuidora cobra por tus picos más altos: cómo se cuentan.",
     "step_appliance": "Electrodoméstico",
-    "step_appliance_text": "Propuesto a partir de los últimos 14 días si es posible.",
+    "step_appliance_info": "¿Qué está conectado?",
     "step_panels": "Paneles solares",
     "step_device_meters": "Contadores de energía",
     "step_device_meters_text": "Qué contadores cuentan la energía cargada y descargada. Normalmente 'Automático' es correcto.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: el cambio programado ya está activo.",
     "plan_failed": "__name__: el cambio programado ha fallado: __error__",
     "nav_done": "Listo",
-    "change_more": "Cambiar más"
+    "change_more": "Cambiar más",
+    "setup_window_add": "+ Añadir ventana",
+    "setup_window_until": "hasta"
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",

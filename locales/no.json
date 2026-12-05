@@ -175,7 +175,7 @@
     "step_peak": "Effekttariff",
     "step_peak_text": "Om nettselskapet tar betalt for de høyeste toppene dine: hvordan de telles.",
     "step_appliance": "Apparat",
-    "step_appliance_text": "Foreslått fra de siste 14 dagene der det går.",
+    "step_appliance_info": "Hva er tilkoblet?",
     "step_panels": "Solcellepaneler",
     "step_device_meters": "Energimålere",
     "step_device_meters_text": "Hvilke målere som teller energi ladet inn og ut. Vanligvis er 'Automatisk' riktig.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: den planlagte endringen gjelder nå.",
     "plan_failed": "__name__: den planlagte endringen mislyktes: __error__",
     "nav_done": "Ferdig",
-    "change_more": "Endre mer"
+    "change_more": "Endre mer",
+    "setup_window_add": "+ Legg til vindu",
+    "setup_window_until": "til"
   },
   "load_forecast_accuracy": "Gj.sn. avvik __mae__ W (__pct__%), bias __bias__ W, __days__ dager",
   "load_forecast_accuracy_collecting": "Samler inn data",

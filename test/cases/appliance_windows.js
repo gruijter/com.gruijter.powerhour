@@ -59,7 +59,7 @@ const cheapAt = (ms) => {
   return (h >= 10 && h < 12) || (h >= 20 && h < 22) ? 0.10 : 0.30;
 };
 
-const device = ({ windows = '06:00-14:00, 14:00-23:00', planning = true, on = null } = {}) => {
+const device = ({ windows = '06:00-14:00, 14:00-23:00', planning = true } = {}) => {
   const fired = [];
   const dev = Object.create(PowerDevice.prototype);
   Object.assign(dev, {
@@ -74,11 +74,14 @@ const device = ({ windows = '06:00-14:00, 14:00-23:00', planning = true, on = nu
       i18n: { getLanguage: () => 'en' },
       __: (k) => k,
     },
-    getCapabilityValue: () => on,
+    getCapabilityValue: () => null,
     setStoreValue: async () => {},
     log: () => {},
     error: () => {},
     updateAppliancePlanDisplay: async () => {},
+    setAppliancePlan: async (plan) => {
+      dev.appliancePlan = plan;
+    },
     priceAt: cheapAt,
   });
   return { dev, fired };
@@ -131,18 +134,30 @@ const runDay = async (dev, day) => {
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['20:00']);
   });
 
-  await test('a flow plan in the window replaces it', async () => {
+  await test('window and flow plan at the same time: one "Time to start"', async () => {
     const { dev, fired } = device();
-    dev.appliancePlan = { startMs: at('2026-11-20T21:00:00'), deadline: at('2026-11-20T22:00:00') };
-    await runDay(dev, '2026-11-20');
+    dev.appliancePlan = {
+      startMs: at('2026-11-20T10:00:00'), deadline: at('2026-11-20T10:00:00'), notified: false, createdMs: at('2026-11-20T04:00:00'),
+    };
+    const realNow = Date.now;
+    try {
+      for (let t = at('2026-11-20T09:55:00'); t < at('2026-11-20T10:20:00'); t += MIN) {
+        dev.now = t;
+        Date.now = () => t;
+        await dev.checkPlannedStart(t);
+        await dev.checkWindows(t);
+      }
+    } finally {
+      Date.now = realNow;
+    }
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['10:00']);
   });
 
-  await test('windows off: no start, forecast from habit', async () => {
-    const { dev, fired } = device({ on: false });
+  await test('a flow plan does not change the windows', async () => {
+    const { dev, fired } = device();
+    dev.appliancePlan = { startMs: at('2026-11-20T21:00:00'), deadline: at('2026-11-20T22:00:00') };
     await runDay(dev, '2026-11-20');
-    assert.strictEqual(fired.length, 0);
-    assert.strictEqual(dev.forecastDays(), null);
+    assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['10:00', '20:00']);
   });
 
   await test('flow starts it: the windows are the forecast', () => {

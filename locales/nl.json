@@ -175,7 +175,7 @@
     "step_peak": "Capaciteitstarief",
     "step_peak_text": "Als je netbeheerder rekent voor je hoogste pieken: hoe die worden geteld.",
     "step_appliance": "Apparaat",
-    "step_appliance_text": "Waar mogelijk voorgesteld uit de laatste 14 dagen.",
+    "step_appliance_info": "Wat hangt hieraan?",
     "step_panels": "Zonnepanelen",
     "step_device_meters": "Energiemeters",
     "step_device_meters_text": "Welke meters de geladen en ontladen energie tellen. Meestal is 'Automatisch' goed.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: de geplande wijziging is nu actief.",
     "plan_failed": "__name__: de geplande wijziging is mislukt: __error__",
     "nav_done": "Klaar",
-    "change_more": "Meer wijzigen"
+    "change_more": "Meer wijzigen",
+    "setup_window_add": "+ Venster toevoegen",
+    "setup_window_until": "tot"
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",

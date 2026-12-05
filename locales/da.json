@@ -175,7 +175,7 @@
     "step_peak": "Effekttarif",
     "step_peak_text": "Hvis netselskabet tager betaling for dine højeste spidser: hvordan de tælles.",
     "step_appliance": "Apparat",
-    "step_appliance_text": "Foreslået ud fra de sidste 14 dage, hvor muligt.",
+    "step_appliance_info": "Hvad er tilsluttet?",
     "step_panels": "Solpaneler",
     "step_device_meters": "Energimålere",
     "step_device_meters_text": "Hvilke målere der tæller den opladede og afladede energi. Normalt er 'Automatisk' rigtigt.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: den planlagte ændring gælder nu.",
     "plan_failed": "__name__: den planlagte ændring mislykkedes: __error__",
     "nav_done": "Færdig",
-    "change_more": "Ændr mere"
+    "change_more": "Ændr mere",
+    "setup_window_add": "+ Tilføj vindue",
+    "setup_window_until": "til"
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",
   "load_forecast_accuracy_collecting": "Indsamler data",

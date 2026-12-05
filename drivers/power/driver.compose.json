@@ -491,19 +491,19 @@
           },
           "value": "-",
           "hint": {
-            "en": "E.g. 07:00-12:00, 18:00-23:00. In each window \"Time to start\" fires once, at the cheapest start. Empty: none.",
-            "nl": "Bijv. 07:00-12:00, 18:00-23:00. Per venster gaat \"Tijd om te starten\" één keer af, op de goedkoopste start. Leeg: geen.",
-            "de": "Z. B. 07:00-12:00, 18:00-23:00. Pro Fenster löst \"Zeit zum Starten\" einmal aus, beim günstigsten Start. Leer: keine.",
-            "fr": "P. ex. 07:00-12:00, 18:00-23:00. Dans chaque plage, « Heure de démarrer » se déclenche une fois, au démarrage le moins cher. Vide : aucune.",
-            "it": "Ad es. 07:00-12:00, 18:00-23:00. In ogni finestra \"Ora di avviare\" scatta una volta, all'avvio più economico. Vuoto: nessuna.",
-            "sv": "T.ex. 07:00-12:00, 18:00-23:00. I varje fönster utlöses \"Dags att starta\" en gång, vid den billigaste starten. Tomt: inga.",
-            "no": "F.eks. 07:00-12:00, 18:00-23:00. I hvert vindu utløses \"Tid for å starte\" én gang, ved den billigste starten. Tomt: ingen.",
-            "es": "P. ej. 07:00-12:00, 18:00-23:00. En cada ventana \"Hora de iniciar\" se activa una vez, en el inicio más barato. Vacío: ninguna.",
-            "da": "F.eks. 07:00-12:00, 18:00-23:00. I hvert vindue udløses \"Tid til at starte\" én gang, ved den billigste start. Tomt: ingen.",
-            "pl": "Np. 07:00-12:00, 18:00-23:00. W każdym oknie „Czas na start” wyzwala się raz, przy najtańszym starcie. Puste: brak.",
-            "ru": "Напр. 07:00-12:00, 18:00-23:00. В каждом окне «Время запуска» срабатывает один раз, в самый дешёвый момент. Пусто: нет.",
-            "ar": "مثلًا 07:00-12:00، 18:00-23:00. في كل نافذة يعمل \"وقت البدء\" مرة واحدة، عند أرخص بدء. فارغ: لا شيء.",
-            "ko": "예: 07:00-12:00, 18:00-23:00. 시간대마다 '시작할 시간'이 가장 저렴한 시작에 한 번 실행됩니다. 비움: 없음."
+            "en": "In each window \"Time to start\" fires once, at the cheapest start.",
+            "nl": "Per venster gaat \"Tijd om te starten\" één keer af, op de goedkoopste start.",
+            "de": "Pro Fenster löst \"Zeit zum Starten\" einmal aus, beim günstigsten Start.",
+            "fr": "Dans chaque plage, « Heure de démarrer » se déclenche une fois, au démarrage le moins cher.",
+            "it": "In ogni finestra \"Ora di avviare\" scatta una volta, all'avvio più economico.",
+            "sv": "I varje fönster utlöses \"Dags att starta\" en gång, vid den billigaste starten.",
+            "no": "I hvert vindu utløses \"Tid for å starte\" én gang, ved den billigste starten.",
+            "es": "En cada ventana \"Hora de iniciar\" se activa una vez, en el inicio más barato.",
+            "da": "I hvert vindue udløses \"Tid til at starte\" én gang, ved den billigste start.",
+            "pl": "W każdym oknie „Czas na start” wyzwala się raz, przy najtańszym starcie.",
+            "ru": "В каждом окне «Время запуска» срабатывает один раз, в самый дешёвый момент.",
+            "ar": "في كل نافذة يعمل \"وقت البدء\" مرة واحدة، عند أرخص بدء.",
+            "ko": "시간대마다 '시작할 시간'이 가장 저렴한 시작에 한 번 실행됩니다."
           }
         }
       ]

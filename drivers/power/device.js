@@ -110,14 +110,6 @@ class PowerDevice extends GenericDevice {
       await this.updateAppliancePlanDisplay();
       this.notifyGrid();
     });
-    if (this.hasCapability('appliance_windows_on')) {
-      listen('appliance_windows_on', async (value) => {
-        this.log(`Appliance start windows ${value ? 'on' : 'off'}`);
-        this.applianceWindowsOn = value;
-        await this.updateAppliancePlanDisplay();
-        this.notifyGrid();
-      });
-    }
     this.applianceTimer = this.homey.setInterval(() => {
       this.sampleAppliance().catch(this.error);
     }, APPLIANCE_SAMPLE_MS);
@@ -489,7 +481,7 @@ class PowerDevice extends GenericDevice {
     await this.setStoreValue('appliancePlan', plan).catch(this.error);
     this.log('Appliance planned start reached');
     const { expected_end: expectedEnd, cost } = this.planTokens(plan);
-    if (this.homey.app.trigger_appliance_planned_start) await this.homey.app.trigger_appliance_planned_start(this, { expected_end: expectedEnd, cost }, {});
+    await this.triggerTimeToStart({ expected_end: expectedEnd, cost }, t);
     await this.updateAppliancePlanDisplay();
   }
 
@@ -550,9 +542,7 @@ class PowerDevice extends GenericDevice {
   }
 
   windowsActive() {
-    if (!this.applianceWindows || !this.applianceWindows.length) return false;
-    const on = this.applianceWindowsOn !== undefined ? this.applianceWindowsOn : this.getCapabilityValue('appliance_windows_on');
-    return on !== false;
+    return !!(this.applianceWindows && this.applianceWindows.length);
   }
 
   ranIn(w) {
@@ -566,14 +556,20 @@ class PowerDevice extends GenericDevice {
     const priceAt = (ms) => this.priceAt(ms);
     const slot = Math.floor(now / SLOT_MS) * SLOT_MS;
     const done = this.applianceWindowDone || {};
-    const plan = this.appliancePlan && this.appliancePlan.startMs ? this.appliancePlan : null;
     return ApplianceWindows.occurrences(this.applianceWindows, now, endMs, this.timeZone)
-      .filter((w) => w.toMs > now && !done[w.key] && !this.ranIn(w) && !(plan && plan.startMs >= w.fromMs && plan.startMs < w.toMs))
+      .filter((w) => w.toMs > now && !done[w.key] && !this.ranIn(w))
       .map((w) => {
         const fromMs = Math.max(w.fromMs, slot);
         const best = profile ? ApplianceModel.cheapestSlotStart(profile, { priceAt, fromMs, toMs: w.toMs }) : null;
         return { ...w, startMs: best ? best.startMs : fromMs, cost: best ? best.cost : null };
       });
+  }
+
+  async triggerTimeToStart(tokens, t) {
+    const minute = Math.floor(t / 60000);
+    if (this.timeToStartMinute === minute) return;
+    this.timeToStartMinute = minute;
+    if (this.homey.app.trigger_appliance_planned_start) await this.homey.app.trigger_appliance_planned_start(this, tokens, {});
   }
 
   async checkWindows(t) {
@@ -591,7 +587,7 @@ class PowerDevice extends GenericDevice {
     this.windowStart = { startMs: Math.floor(t / SLOT_MS) * SLOT_MS, deadline: w.toMs };
     this.log(`Appliance start window ${this.hhmm(w.fromMs)}-${this.hhmm(w.toMs)}: time to start`);
     const { expected_end: expectedEnd, cost } = this.planTokens({ startMs: t, cost: w.cost, costNow: null });
-    if (this.homey.app.trigger_appliance_planned_start) await this.homey.app.trigger_appliance_planned_start(this, { expected_end: expectedEnd, cost }, {});
+    await this.triggerTimeToStart({ expected_end: expectedEnd, cost }, t);
     await this.updateAppliancePlanDisplay();
   }
 

@@ -14634,19 +14634,19 @@
         },
         "highlight": true,
         "hint": {
-          "en": "For a day that differs. Shows at \"Next start\"; \"Time to start\" fires at that time.",
-          "nl": "Voor een afwijkende dag. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af.",
-          "de": "Für einen abweichenden Tag. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus.",
-          "fr": "Pour un jour différent. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors.",
-          "it": "Per un giorno diverso. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta a quell'ora.",
-          "sv": "För en avvikande dag. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då.",
-          "no": "For en avvikende dag. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da.",
-          "es": "Para un día distinto. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces.",
-          "da": "Til en afvigende dag. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da.",
-          "pl": "Na inny dzień. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy.",
-          "ru": "Для особого дня. Показан в «Следующий запуск»; тогда срабатывает «Время запуска».",
-          "ar": "ليوم مختلف. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها.",
-          "ko": "다른 날을 위해. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다."
+          "en": "One extra start, apart from the start windows. Shows at \"Next start\"; \"Time to start\" fires then.",
+          "nl": "Eén extra start, los van de startvensters. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af.",
+          "de": "Ein zusätzlicher Start, unabhängig von den Startfenstern. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus.",
+          "fr": "Un démarrage en plus, indépendant des plages de démarrage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors.",
+          "it": "Un avvio in più, indipendente dalle finestre di avvio. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora.",
+          "sv": "En extra start, fristående från startfönstren. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då.",
+          "no": "Én ekstra start, uavhengig av startvinduene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da.",
+          "es": "Un inicio extra, aparte de las ventanas de inicio. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces.",
+          "da": "Én ekstra start, uafhængig af startvinduerne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da.",
+          "pl": "Jeden dodatkowy start, niezależny od okien startu. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy.",
+          "ru": "Один дополнительный запуск, независимо от окон запуска. Показан в «Следующий запуск»; тогда срабатывает «Время запуска».",
+          "ar": "بدء إضافي واحد، مستقل عن نوافذ البدء. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها.",
+          "ko": "시작 시간대와 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다."
         },
         "args": [
           {
@@ -14841,19 +14841,19 @@
         },
         "highlight": true,
         "hint": {
-          "en": "For a day that differs: the cheapest start in this window. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
-          "nl": "Voor een afwijkende dag: de goedkoopste start in dit venster. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
-          "de": "Für einen abweichenden Tag: der günstigste Start in diesem Fenster. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
-          "fr": "Pour un jour différent : le démarrage le moins cher dans cette plage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
-          "it": "Per un giorno diverso: l'avvio più economico in questa finestra. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
-          "sv": "För en avvikande dag: den billigaste starten i detta fönster. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
-          "no": "For en avvikende dag: den billigste starten i dette vinduet. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
-          "es": "Para un día distinto: el inicio más barato en esta ventana. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
-          "da": "Til en afvigende dag: den billigste start i dette vindue. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
-          "pl": "Na inny dzień: najtańszy start w tym oknie. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
-          "ru": "Для особого дня: самый дешёвый запуск в этом окне. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
-          "ar": "ليوم مختلف: أرخص بدء في هذه النافذة. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
-          "ko": "다른 날을 위해: 이 시간대의 가장 저렴한 시작. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
+          "en": "One extra start, apart from the start windows. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
+          "nl": "Eén extra start, los van de startvensters. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
+          "de": "Ein zusätzlicher Start, unabhängig von den Startfenstern. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
+          "fr": "Un démarrage en plus, indépendant des plages de démarrage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
+          "it": "Un avvio in più, indipendente dalle finestre di avvio. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
+          "sv": "En extra start, fristående från startfönstren. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
+          "no": "Én ekstra start, uavhengig av startvinduene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
+          "es": "Un inicio extra, aparte de las ventanas de inicio. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
+          "da": "Én ekstra start, uafhængig af startvinduerne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
+          "pl": "Jeden dodatkowy start, niezależny od okien startu. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
+          "ru": "Один дополнительный запуск, независимо от окон запуска. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
+          "ar": "بدء إضافي واحد، مستقل عن نوافذ البدء. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
+          "ko": "시작 시간대와 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
         },
         "args": [
           {
@@ -31596,19 +31596,19 @@
               },
               "value": "-",
               "hint": {
-                "en": "E.g. 07:00-12:00, 18:00-23:00. In each window \"Time to start\" fires once, at the cheapest start. Empty: none.",
-                "nl": "Bijv. 07:00-12:00, 18:00-23:00. Per venster gaat \"Tijd om te starten\" één keer af, op de goedkoopste start. Leeg: geen.",
-                "de": "Z. B. 07:00-12:00, 18:00-23:00. Pro Fenster löst \"Zeit zum Starten\" einmal aus, beim günstigsten Start. Leer: keine.",
-                "fr": "P. ex. 07:00-12:00, 18:00-23:00. Dans chaque plage, « Heure de démarrer » se déclenche une fois, au démarrage le moins cher. Vide : aucune.",
-                "it": "Ad es. 07:00-12:00, 18:00-23:00. In ogni finestra \"Ora di avviare\" scatta una volta, all'avvio più economico. Vuoto: nessuna.",
-                "sv": "T.ex. 07:00-12:00, 18:00-23:00. I varje fönster utlöses \"Dags att starta\" en gång, vid den billigaste starten. Tomt: inga.",
-                "no": "F.eks. 07:00-12:00, 18:00-23:00. I hvert vindu utløses \"Tid for å starte\" én gang, ved den billigste starten. Tomt: ingen.",
-                "es": "P. ej. 07:00-12:00, 18:00-23:00. En cada ventana \"Hora de iniciar\" se activa una vez, en el inicio más barato. Vacío: ninguna.",
-                "da": "F.eks. 07:00-12:00, 18:00-23:00. I hvert vindue udløses \"Tid til at starte\" én gang, ved den billigste start. Tomt: ingen.",
-                "pl": "Np. 07:00-12:00, 18:00-23:00. W każdym oknie „Czas na start” wyzwala się raz, przy najtańszym starcie. Puste: brak.",
-                "ru": "Напр. 07:00-12:00, 18:00-23:00. В каждом окне «Время запуска» срабатывает один раз, в самый дешёвый момент. Пусто: нет.",
-                "ar": "مثلًا 07:00-12:00، 18:00-23:00. في كل نافذة يعمل \"وقت البدء\" مرة واحدة، عند أرخص بدء. فارغ: لا شيء.",
-                "ko": "예: 07:00-12:00, 18:00-23:00. 시간대마다 '시작할 시간'이 가장 저렴한 시작에 한 번 실행됩니다. 비움: 없음."
+                "en": "In each window \"Time to start\" fires once, at the cheapest start.",
+                "nl": "Per venster gaat \"Tijd om te starten\" één keer af, op de goedkoopste start.",
+                "de": "Pro Fenster löst \"Zeit zum Starten\" einmal aus, beim günstigsten Start.",
+                "fr": "Dans chaque plage, « Heure de démarrer » se déclenche une fois, au démarrage le moins cher.",
+                "it": "In ogni finestra \"Ora di avviare\" scatta una volta, all'avvio più economico.",
+                "sv": "I varje fönster utlöses \"Dags att starta\" en gång, vid den billigaste starten.",
+                "no": "I hvert vindu utløses \"Tid for å starte\" én gang, ved den billigste starten.",
+                "es": "En cada ventana \"Hora de iniciar\" se activa una vez, en el inicio más barato.",
+                "da": "I hvert vindue udløses \"Tid til at starte\" én gang, ved den billigste start.",
+                "pl": "W każdym oknie „Czas na start” wyzwala się raz, przy najtańszym starcie.",
+                "ru": "В каждом окне «Время запуска» срабатывает один раз, в самый дешёвый момент.",
+                "ar": "في كل نافذة يعمل \"وقت البدء\" مرة واحدة، عند أرخص بدء.",
+                "ko": "시간대마다 '시작할 시간'이 가장 저렴한 시작에 한 번 실행됩니다."
               }
             }
           ]
@@ -38579,44 +38579,6 @@
           }
         }
       ]
-    },
-    "appliance_windows_on": {
-      "type": "boolean",
-      "title": {
-        "en": "Start windows",
-        "nl": "Startvensters",
-        "de": "Startfenster",
-        "fr": "Plages de démarrage",
-        "it": "Finestre di avvio",
-        "sv": "Startfönster",
-        "no": "Startvinduer",
-        "es": "Ventanas de inicio",
-        "da": "Startvinduer",
-        "pl": "Okna startu",
-        "ru": "Окна запуска",
-        "ar": "نوافذ البدء",
-        "ko": "시작 시간대"
-      },
-      "desc": {
-        "en": "Off: no start per window, e.g. on holiday.",
-        "nl": "Uit: geen start per venster, bijv. op vakantie.",
-        "de": "Aus: kein Start pro Fenster, z. B. im Urlaub.",
-        "fr": "Désactivé : pas de démarrage par plage, p. ex. en vacances.",
-        "it": "Spento: nessun avvio per finestra, ad es. in vacanza.",
-        "sv": "Av: ingen start per fönster, t.ex. på semester.",
-        "no": "Av: ingen start per vindu, f.eks. på ferie.",
-        "es": "Apagado: sin inicio por ventana, p. ej. de vacaciones.",
-        "da": "Fra: ingen start pr. vindue, f.eks. på ferie.",
-        "pl": "Wył.: brak startu w oknach, np. na urlopie.",
-        "ru": "Выкл.: без запуска по окнам, напр. в отпуске.",
-        "ar": "إيقاف: لا بدء لكل نافذة، مثلًا في العطلة.",
-        "ko": "끄기: 시간대별 시작 없음(예: 휴가 중)."
-      },
-      "uiComponent": "toggle",
-      "icon": "/assets/appliance_start.svg",
-      "getable": true,
-      "setable": true,
-      "insights": false
     },
     "battery_action": {
       "type": "enum",

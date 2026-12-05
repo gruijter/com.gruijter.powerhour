@@ -44,7 +44,6 @@
 - **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**.
 
 **Start windows**, e.g. `07:00-12:00, 18:00-23:00`: **Time to start** fires once per window, at the cheapest start. Not if the program already ran in that window.
-- **Start windows** (tile): off pauses them, e.g. on holiday.
 - **Next start** shows the coming start.
 - **Learned program** (settings): runs, energy, duration, starts per week.
 

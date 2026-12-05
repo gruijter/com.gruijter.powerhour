@@ -175,7 +175,7 @@
     "step_peak": "Tarif de capacité",
     "step_peak_text": "Si votre gestionnaire de réseau facture vos pics les plus élevés : leur calcul.",
     "step_appliance": "Appareil",
-    "step_appliance_text": "Proposé à partir des 14 derniers jours si possible.",
+    "step_appliance_info": "Qu'est-ce qui est branché ?",
     "step_panels": "Panneaux solaires",
     "step_device_meters": "Compteurs d'énergie",
     "step_device_meters_text": "Quels compteurs comptent l'énergie chargée et déchargée. En général 'Automatique' convient.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__ : le changement prévu est maintenant actif.",
     "plan_failed": "__name__ : le changement prévu a échoué : __error__",
     "nav_done": "Terminé",
-    "change_more": "Modifier plus"
+    "change_more": "Modifier plus",
+    "setup_window_add": "+ Ajouter une plage",
+    "setup_window_until": "à"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",

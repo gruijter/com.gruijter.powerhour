@@ -175,7 +175,7 @@
     "step_peak": "Tariffa di potenza",
     "step_peak_text": "Se il gestore di rete fa pagare i tuoi picchi più alti: come vengono contati.",
     "step_appliance": "Elettrodomestico",
-    "step_appliance_text": "Proposto dagli ultimi 14 giorni, se possibile.",
+    "step_appliance_info": "Cosa è collegato?",
     "step_panels": "Pannelli solari",
     "step_device_meters": "Contatori di energia",
     "step_device_meters_text": "Quali contatori contano l'energia caricata e scaricata. Di solito 'Automatico' va bene.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: la modifica pianificata è ora attiva.",
     "plan_failed": "__name__: la modifica pianificata non è riuscita: __error__",
     "nav_done": "Fatto",
-    "change_more": "Modifica altro"
+    "change_more": "Modifica altro",
+    "setup_window_add": "+ Aggiungi finestra",
+    "setup_window_until": "a"
   },
   "load_forecast_accuracy": "Errore medio __mae__ W (__pct__%), bias __bias__ W, __days__ giorni",
   "load_forecast_accuracy_collecting": "Raccolta dati",

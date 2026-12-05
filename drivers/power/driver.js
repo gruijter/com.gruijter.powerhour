@@ -223,7 +223,6 @@ class PowerDriver extends GenericDriver {
     const caps = super.capabilitiesFor(settings);
     const mode = PowerDriver.applianceMode(settings);
     if (mode !== 'off') caps.push('button.retrain', 'appliance_next_run');
-    if (mode !== 'off' && (ApplianceWindows.parse(settings.appliance_windows) || []).length) caps.push('appliance_windows_on');
     return caps;
   }
 

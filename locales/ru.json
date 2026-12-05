@@ -175,7 +175,7 @@
     "step_peak": "Тариф за мощность",
     "step_peak_text": "Если оператор сети берёт плату за пиковую мощность: как она считается.",
     "step_appliance": "Прибор",
-    "step_appliance_text": "По возможности предложено по последним 14 дням.",
+    "step_appliance_info": "Что подключено?",
     "step_panels": "Солнечные панели",
     "step_device_meters": "Счётчики энергии",
     "step_device_meters_text": "Какие счётчики считают заряженную и отданную энергию. Обычно 'Автоматически' подходит.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: запланированное изменение теперь действует.",
     "plan_failed": "__name__: запланированное изменение не удалось: __error__",
     "nav_done": "Готово",
-    "change_more": "Изменить ещё"
+    "change_more": "Изменить ещё",
+    "setup_window_add": "+ Добавить окно",
+    "setup_window_until": "до"
   },
   "load_forecast_accuracy": "Ср. ошибка __mae__ Вт (__pct__%), смещение __bias__ Вт, __days__ дн.",
   "load_forecast_accuracy_collecting": "Сбор данных",

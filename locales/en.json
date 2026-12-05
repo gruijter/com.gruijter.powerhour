@@ -175,7 +175,7 @@
     "step_peak": "Capacity tariff",
     "step_peak_text": "If your grid operator charges for your highest peaks: how they are counted.",
     "step_appliance": "Appliance",
-    "step_appliance_text": "Proposed from the last 14 days where possible.",
+    "step_appliance_info": "What is connected?",
     "step_panels": "Solar panels",
     "step_device_meters": "Energy meters",
     "step_device_meters_text": "Which meters count the energy charged and discharged. Usually 'Automatic' is right.",
@@ -199,7 +199,9 @@
     "plan_applied": "__name__: the planned change is now in use.",
     "plan_failed": "__name__: the planned change failed: __error__",
     "nav_done": "Done",
-    "change_more": "Change more"
+    "change_more": "Change more",
+    "setup_window_add": "+ Add window",
+    "setup_window_until": "until"
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",
