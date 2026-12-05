@@ -228,7 +228,6 @@ class PowerDevice extends GenericDevice {
     if (this.appliancePlanning) {
       await this.checkPlannedStart(t);
       await this.checkDayPlans(t);
-      await this.checkExpectedStart(t);
       await this.checkStartTriggers(t);
     }
     if (event || t - this.applianceSaveTm >= APPLIANCE_SAVE_MS) await this.saveAppliance();
@@ -724,19 +723,6 @@ class PowerDevice extends GenericDevice {
       : null;
     if (dayPlan && (expected === null || dayPlan.startMs <= expected)) return { startMs: dayPlan.startMs, source: 'day' };
     return expected === null ? null : { startMs: expected, source: 'expected' };
-  }
-
-  async checkExpectedStart(t) {
-    const next = this.nextRun(t);
-    if (!next || next.source !== 'expected' || next.startMs > t || next.startMs === this.expectedStartFired) return;
-    this.expectedStartFired = next.startMs;
-    if (t - next.startMs > 3 * APPLIANCE_SAMPLE_MS) return;
-    this.log(`Appliance expected start ${this.hhmm(next.startMs)} reached`);
-    const profile = this.getApplianceProfile();
-    const cost = ApplianceModel.runCost(profile, (ms) => this.priceAt(ms), next.startMs);
-    const { expected_end: expectedEnd } = this.planTokens({ startMs: next.startMs, cost, costNow: null });
-    const tokens = { expected_end: expectedEnd, cost: cost === null ? 0 : Math.round(cost * 10000) / 10000 };
-    if (this.homey.app.trigger_appliance_planned_start) await this.homey.app.trigger_appliance_planned_start(this, tokens, {});
   }
 
   async updateAppliancePlanDisplay() {

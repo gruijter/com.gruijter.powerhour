@@ -1013,19 +1013,19 @@
         },
         "highlight": true,
         "hint": {
-          "en": "At the start of \"Next run\". Start the program from this flow, e.g. by switching on the plug or via the appliance's app.",
-          "nl": "Op de start van \"Volgende run\". Start het programma vanuit deze flow, bijv. door de stekker aan te zetten of via de app van het apparaat.",
-          "de": "Beim Start von \"Nächster Lauf\". Starten Sie das Programm aus diesem Flow, z. B. durch Einschalten der Steckdose oder über die App des Geräts.",
-          "fr": "Au démarrage de « Prochain cycle ». Lancez le programme depuis ce flow, p. ex. en allumant la prise ou via l'app de l'appareil.",
-          "es": "Al inicio de \"Próximo ciclo\". Inicie el programa desde este Flow, p. ej. encendiendo el enchufe o con la app del aparato.",
-          "it": "All'avvio di \"Prossimo ciclo\". Avvia il programma da questo flow, ad es. accendendo la presa o tramite l'app dell'elettrodomestico.",
-          "da": "Ved starten af \"Næste kørsel\". Start programmet fra dette flow, f.eks. ved at tænde stikket eller via apparatets app.",
-          "sv": "Vid starten av \"Nästa körning\". Starta programmet från detta Flow, t.ex. genom att slå på uttaget eller via apparatens app.",
-          "no": "Ved starten av \"Neste kjøring\". Start programmet fra denne Flow, f.eks. ved å slå på kontakten eller via apparatets app.",
-          "pl": "Przy starcie „Następny cykl”. Uruchom program z tego flow, np. włączając gniazdko lub przez aplikację urządzenia.",
-          "ru": "При запуске «Следующий цикл». Запустите программу из этого Flow, например включив розетку или через приложение прибора.",
-          "ar": "عند بدء \"التشغيل التالي\". ابدأ البرنامج من Flow هذا، مثلًا بتشغيل المقبس أو عبر تطبيق الجهاز.",
-          "ko": "'다음 운전' 시작 시. 이 Flow에서 프로그램을 시작하세요. 예: 플러그를 켜거나 가전 앱 사용."
+          "en": "At a planned start (Start today/tomorrow or via flow). Start the program from this flow, e.g. by switching on the plug or via the appliance's app.",
+          "nl": "Bij een geplande start (Start vandaag/morgen of via flow). Start het programma vanuit deze flow, bijv. door de stekker aan te zetten of via de app van het apparaat.",
+          "de": "Bei einem geplanten Start (Start heute/morgen oder per Flow). Starten Sie das Programm aus diesem Flow, z. B. durch Einschalten der Steckdose oder über die App des Geräts.",
+          "fr": "Lors d'un démarrage planifié (Démarrage aujourd'hui/demain ou par flow). Lancez le programme depuis ce flow, p. ex. en allumant la prise ou via l'app de l'appareil.",
+          "es": "En un inicio planificado (Inicio hoy/mañana o por Flow). Inicie el programa desde este Flow, p. ej. encendiendo el enchufe o con la app del aparato.",
+          "it": "A un avvio pianificato (Avvio oggi/domani o tramite flow). Avvia il programma da questo flow, ad es. accendendo la presa o tramite l'app dell'elettrodomestico.",
+          "da": "Ved en planlagt start (Start i dag/i morgen eller via flow). Start programmet fra dette flow, f.eks. ved at tænde stikket eller via apparatets app.",
+          "sv": "Vid en planerad start (Start i dag/i morgon eller via Flow). Starta programmet från detta Flow, t.ex. genom att slå på uttaget eller via apparatens app.",
+          "no": "Ved en planlagt start (Start i dag/i morgen eller via Flow). Start programmet fra denne Flow, f.eks. ved å slå på kontakten eller via apparatets app.",
+          "pl": "Przy zaplanowanym starcie (Start dziś/jutro lub przez flow). Uruchom program z tego flow, np. włączając gniazdko lub przez aplikację urządzenia.",
+          "ru": "При запланированном запуске (Запуск сегодня/завтра или через Flow). Запустите программу из этого Flow, например включив розетку или через приложение прибора.",
+          "ar": "عند بدء مخطط (البدء اليوم/غدًا أو عبر Flow). ابدأ البرنامج من Flow هذا، مثلًا بتشغيل المقبس أو عبر تطبيق الجهاز.",
+          "ko": "계획된 시작 시 (오늘/내일 시작 또는 Flow). 이 Flow에서 프로그램을 시작하세요. 예: 플러그를 켜거나 가전 앱 사용."
         },
         "args": [
           {
