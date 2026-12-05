@@ -21,11 +21,12 @@
 
 1. **Add Device** → **Power by the Hour** → **Solar Monitor**.
 2. Pick your inverter, or the meter or plug of your panels.
-3. Fill in **Peak power (W)**. Done.
+3. Fill in **Peak power (W)** and pick the price. Done.
 
 - Location: from your Homey.
 - Totals and the forecast are restored from Homey Insights at pairing.
-- **Repair:** other source, budget, settings. The device settings only show the values.
+- Year budget: estimated from peak power; change it via repair.
+- **Repair:** other source, device values, budget, settings. The device settings only show the values.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**. Only a virtual meter shows up in Homey Energy; others would count twice.
 
 ---

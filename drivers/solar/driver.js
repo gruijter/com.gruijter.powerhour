@@ -28,7 +28,7 @@ const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
   { id: 'panels', ids: ['peakPower'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency'] },
-  { id: 'year', ids: [], optional: 'pair' },
+  { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'lat', 'lon', 'decimals_meter', 'chartScale', 'chartMax'], repairOnly: true },
 ];
 
@@ -89,6 +89,13 @@ class SolarDriver extends GenericDriver {
   async onInit() {
     this.ds = driverSpecifics;
     await super.onInit().catch(this.error);
+  }
+
+  async setupRoles(dev, stored) {
+    const roles = await super.setupRoles(dev, stored);
+    if (!roles) return roles;
+    const needed = roles.items.find((item) => item.key === (dev.settings.use_measure_source ? 'watt' : 'p1'));
+    return { ...roles, pairHidden: !!(needed && needed.auto) };
   }
 
   scheduleHistory(retry = false) {

@@ -311,7 +311,7 @@ const manifestIds = (driverId) => {
   });
 
   await test('year optional when pairing: on with a preset budget, off means no budget', async () => {
-    const { view, handlers } = await pairView(await fakeDriver(SolarDriver), { source_device_type: 'Homey device' });
+    const { view, handlers } = await pairView(await fakeDriver(GasDriver), { source_device_type: 'Homey device' });
     const toggle = byId(view, 'show_year');
     assert.strictEqual(toggle.value, true);
     assert.deepStrictEqual(view.steps.find((s) => s.id === 'year').showIf, { id: 'show_year', value: true });
@@ -335,6 +335,8 @@ const manifestIds = (driverId) => {
   await test('solar: location in the advanced step', async () => {
     const { view } = await pairView(await fakeDriver(SolarDriver), { source_device_type: 'Homey device' });
     assert.strictEqual(byId(view, 'lat').step, 'advanced');
+    assert.strictEqual(view.steps.find((s) => s.id === 'year').hidden, true);
+    assert.ok(!view.settings.some((s) => s.id === 'show_year'));
     assert.strictEqual(byId(view, 'peakPower').value, 0);
   });
 
