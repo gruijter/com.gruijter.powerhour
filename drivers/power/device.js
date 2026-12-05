@@ -102,6 +102,9 @@ class PowerDevice extends GenericDevice {
       this.applianceListeners.add(cap);
       this.registerCapabilityListener(cap, fn);
     };
+    for (const day of this.appliancePlanning ? [] : ['today', 'tomorrow']) {
+      if (this.hasCapability(`appliance_${day}`)) listen(`appliance_${day}`, (value) => this.setApplianceDay(day, value));
+    }
     listen('button.retrain', async () => {
       this.log('Appliance retrain via button.retrain');
       await this.bootstrapAppliance();
@@ -198,7 +201,8 @@ class PowerDevice extends GenericDevice {
       if (plan && plan.startMs && Math.abs(start - plan.startMs) <= PLANNED_START_MS) return plan.deadline;
       return fired && Math.abs(start - fired.startMs) <= PLANNED_START_MS ? fired.deadline : null;
     };
-    const skipToday = this.appliancePlanning && this.windowsActive();
+    const skipToday = this.appliancePlanning
+      ? this.windowsActive() : this.applianceOffDates().includes(ApplianceModel.localDay(t, this.timeZone).date);
     const {
       model, event, run, restarted,
     } = ApplianceModel.processSample(this.applianceModel, {
@@ -596,10 +600,40 @@ class PowerDevice extends GenericDevice {
   }
 
   forecastDays() {
-    if (!this.appliancePlanning || !this.windowsActive()) return null;
     const now = Date.now();
-    const dates = ApplianceWindows.occurrences(this.applianceWindows, now, now + WINDOW_HORIZON_MS, this.timeZone).map((w) => w.date);
-    return { dates: [...new Set(dates)], starts: this.windowPlans(now).map((w) => w.startMs) };
+    if (!this.appliancePlanning) {
+      const dates = this.applianceOffDates();
+      return dates.length ? { dates, starts: [] } : null;
+    }
+    const dates = new Set();
+    for (let t = now; t <= now + WINDOW_HORIZON_MS + 24 * 3600000; t += 6 * 3600000) dates.add(ApplianceModel.localDay(t, this.timeZone).date);
+    return { dates: [...dates], starts: this.windowPlans(now).map((w) => w.startMs) };
+  }
+
+  pickerDate(day) {
+    const today = ApplianceModel.localDay(Date.now(), this.timeZone).date;
+    if (day === 'today') return today;
+    const [y, m, d] = today.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  }
+
+  applianceOffDates() {
+    if (this.appliancePlanning) return [];
+    const today = this.pickerDate('today');
+    const stored = this.getStoreValue('applianceOffDays') || [];
+    const dates = stored.filter((date) => date >= today);
+    if (dates.length !== stored.length) this.setStoreValue('applianceOffDays', dates).catch(this.error);
+    return dates;
+  }
+
+  async setApplianceDay(day, value) {
+    const date = this.pickerDate(day);
+    const dates = this.applianceOffDates().filter((x) => x !== date);
+    if (value === 'unused') dates.push(date);
+    await this.setStoreValue('applianceOffDays', dates);
+    this.log(`Appliance ${day} (${date}) set to ${value}`);
+    await this.updateAppliancePlanDisplay();
+    this.notifyGrid();
   }
 
   planTokens(plan) {
@@ -671,6 +705,11 @@ class PowerDevice extends GenericDevice {
     }
 
     if (this.hasCapability('appliance_next_run')) await this.setCapability('appliance_next_run', next).catch(this.error);
+    const off = this.applianceOffDates();
+    for (const day of ['today', 'tomorrow']) {
+      const value = off.includes(this.pickerDate(day)) ? 'unused' : 'auto';
+      if (this.hasCapability(`appliance_${day}`)) await this.setCapability(`appliance_${day}`, value).catch(this.error);
+    }
     await this.renderAppliancePlanCharts().catch(this.error);
   }
 

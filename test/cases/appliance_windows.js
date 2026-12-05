@@ -75,7 +75,12 @@ const device = ({ windows = '06:00-14:00, 14:00-23:00', planning = true } = {}) 
       __: (k) => k,
     },
     getCapabilityValue: () => null,
-    setStoreValue: async () => {},
+    store: {},
+    getStoreValue: (key) => dev.store[key],
+    setStoreValue: async (key, value) => {
+      dev.store[key] = value;
+    },
+    notifyGrid: () => {},
     log: () => {},
     error: () => {},
     updateAppliancePlanDisplay: async () => {},
@@ -174,6 +179,39 @@ const runDay = async (dev, day) => {
     const { dev } = device({ planning: false });
     assert.strictEqual(dev.forecastDays(), null);
     assert.strictEqual(dev.nextRun().source, 'window');
+  });
+
+  await test('flow starts it, no windows: only the flow plan is forecast', () => {
+    const { dev } = device({ windows: '' });
+    const now = Date.now();
+    const profile = dev.getApplianceProfile();
+    const series = () => ApplianceModel.getForecastSeries(dev.applianceModel, profile, now, now + 48 * 60 * MIN, now, TZ, dev.appliancePlan, cheapAt, dev.forecastDays());
+    const base = Math.round(dev.applianceModel.baseW || 0);
+    assert.ok(series().every((w) => w === base));
+    assert.strictEqual(dev.nextRun(), null);
+    dev.appliancePlan = { startMs: now + 5 * 60 * MIN, deadline: now + 8 * 60 * MIN };
+    assert.ok(series().some((w) => w > base));
+    assert.strictEqual(dev.nextRun().source, 'plan');
+  });
+
+  await test('self-started, day not used: no habit that day', async () => {
+    const { dev } = device({ windows: '', planning: false });
+    const now = Date.now();
+    const profile = dev.getApplianceProfile();
+    const today = dev.pickerDate('today');
+    const series = () => ApplianceModel.getForecastSeries(dev.applianceModel, profile, now, now + 48 * 60 * MIN, now, TZ, null, cheapAt, dev.forecastDays());
+    const onDay = (values, date) => values.filter((w, i) => ApplianceModel.localDay(now + i * 15 * MIN, TZ).date === date);
+    const base = Math.round(dev.applianceModel.baseW || 0);
+    const tomorrow = dev.pickerDate('tomorrow');
+    assert.ok(onDay(series(), tomorrow).some((w) => w > base));
+    await dev.setApplianceDay('tomorrow', 'unused');
+    assert.ok(onDay(series(), tomorrow).every((w) => w === base));
+    assert.deepStrictEqual(dev.applianceOffDates(), [tomorrow]);
+    await dev.setApplianceDay('tomorrow', 'auto');
+    await dev.setApplianceDay('today', 'unused');
+    assert.deepStrictEqual(dev.applianceOffDates(), [today]);
+    dev.store.applianceOffDays = ['2020-01-01', today];
+    assert.deepStrictEqual(dev.applianceOffDates(), [today]);
   });
 
   if (failed) process.exitCode = 1;

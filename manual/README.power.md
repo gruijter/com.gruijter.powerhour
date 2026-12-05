@@ -39,8 +39,8 @@
 ## What is connected?
 
 - **Just measure use:** TV, fridge, desk.
-- **Appliance with programs, I start it myself:** washing machine, dryer. Forecast from your habits. **Time to start** gives advice, e.g. to WhatsApp or a speaker.
-- **Appliance with programs, a flow starts it:** e.g. a dishwasher via its app. **Time to start** starts it; the forecast uses these starts.
+- **Appliance with programs, I start it myself:** washing machine, dryer. Forecast from your habits. **Time to start** gives advice, e.g. to WhatsApp or a speaker. Not using it today or tomorrow? Set **Start today** / **Start tomorrow** to Not used.
+- **Appliance with programs, a flow starts it:** e.g. a dishwasher via its app. **Time to start** starts it; the forecast uses only these starts and the planned flow start.
 - **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**.
 
 **Start windows**, e.g. `07:00-12:00, 18:00-23:00`: **Time to start** fires once per window, at the cheapest start. Not if the program already ran in that window.
