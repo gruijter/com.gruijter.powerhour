@@ -233,6 +233,8 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.strictEqual(dev.settings.source_device_type, 'appliance estimate');
     assert.ok(dev.capabilities.includes('appliance_next_run'));
     assert.ok(!dev.capabilities.includes('appliance_today'));
+    assert.ok(!driver.setupSettings(dev).includes('smart_start'), 'Home Connect: no start capability, no checkbox');
+    assert.ok(driver.setupSettings(list[1]).includes('smart_start'), 'AEG: start command');
     const options = await driver.setupOptions({ id: 'appliance_meter' }, dev);
     assert.deepStrictEqual(options.map((o) => o.id), ['none', 'p1', 'p3', 'p2']);
     const PairSetup = require('../../lib/helpers/PairSetup');

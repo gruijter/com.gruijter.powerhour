@@ -63,8 +63,11 @@ class ApplianceDriver extends PowerDriver {
     return settings.source_device_type === GenericDriver.SOURCE_ESTIMATE;
   }
 
-  setupSettings() {
-    return this.ds.setup.settings;
+  setupSettings(dev) {
+    const id = dev && dev.settings && dev.settings.appliance_device_id;
+    const device = id && this.getDevices().find((d) => d.getSettings().appliance_device_id === id && d.smartCaps);
+    const canStart = device ? !!device.smartCaps.start : (this.canStart || {})[id];
+    return canStart === false ? this.ds.setup.settings.filter((s) => s !== 'smart_start') : this.ds.setup.settings;
   }
 
   sourceSettingIds() {
@@ -182,6 +185,7 @@ class ApplianceDriver extends PowerDriver {
   async discoverDevices() {
     const randomId = crypto.randomBytes(3).toString('hex');
     const paired = new Set(this.getDevices().map((dev) => dev.getSettings().appliance_device_id));
+    this.canStart = {};
     return (await this.allDevices()).filter((d) => ApplianceCaps.isSmartAppliance(d) && !paired.has(d.id)).map((appliance) => {
       const settings = {
         ...this.getDeviceSettings(appliance),
@@ -192,6 +196,7 @@ class ApplianceDriver extends PowerDriver {
         appliance_device_name: appliance.name,
         appliance_mode: 'plan',
       };
+      this.canStart[appliance.id] = !!ApplianceCaps.resolveApplianceCaps(appliance).start;
       return {
         name: appliance.name,
         data: { id: `PH_${this.ds.driverId}_${appliance.id}_${randomId}` },
