@@ -204,7 +204,10 @@
     "setup_window_until": "til",
     "smart_ready": "Klar til start",
     "smart_start": "Startkommando",
-    "smart_remote": "Fjernbetjening"
+    "smart_remote": "Fjernbetjening",
+    "smart_no_meter": "Intet målestik",
+    "smart_running": "Kører",
+    "smart_timeLeft": "Resterende tid"
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",
   "load_forecast_accuracy_collecting": "Indsamler data",

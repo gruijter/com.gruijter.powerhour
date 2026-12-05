@@ -204,7 +204,10 @@
     "setup_window_until": "until",
     "smart_ready": "Ready to start",
     "smart_start": "Start command",
-    "smart_remote": "Remote control"
+    "smart_remote": "Remote control",
+    "smart_no_meter": "No meter plug",
+    "smart_running": "Running",
+    "smart_timeLeft": "Time left"
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",

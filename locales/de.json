@@ -204,7 +204,10 @@
     "setup_window_until": "bis",
     "smart_ready": "Startbereit",
     "smart_start": "Startbefehl",
-    "smart_remote": "Fernsteuerung"
+    "smart_remote": "Fernsteuerung",
+    "smart_no_meter": "Kein Messstecker",
+    "smart_running": "Läuft",
+    "smart_timeLeft": "Restzeit"
   },
   "load_forecast_accuracy": "Mittl. Fehler __mae__ W (__pct__%), Bias __bias__ W, __days__ Tage",
   "load_forecast_accuracy_collecting": "Daten werden gesammelt",

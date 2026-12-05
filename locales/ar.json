@@ -204,7 +204,10 @@
     "setup_window_until": "حتى",
     "smart_ready": "جاهز للبدء",
     "smart_start": "أمر البدء",
-    "smart_remote": "التحكم عن بُعد"
+    "smart_remote": "التحكم عن بُعد",
+    "smart_no_meter": "لا يوجد قابس قياس",
+    "smart_running": "قيد التشغيل",
+    "smart_timeLeft": "الوقت المتبقي"
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",

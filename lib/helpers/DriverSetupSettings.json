@@ -4299,6 +4299,102 @@
     }
   },
   "appliance": {
+    "appliance_meter": {
+      "id": "appliance_meter",
+      "type": "dropdown",
+      "value": "none",
+      "values": [
+        {
+          "id": "none",
+          "label": {
+            "en": "No meter plug",
+            "nl": "Geen meetplug",
+            "de": "Kein Messstecker",
+            "fr": "Pas de prise de mesure",
+            "it": "Nessuna presa di misura",
+            "sv": "Ingen mätplugg",
+            "no": "Ingen måleplugg",
+            "es": "Sin enchufe medidor",
+            "da": "Intet målestik",
+            "pl": "Brak gniazdka pomiarowego",
+            "ru": "Без розетки-счётчика",
+            "ar": "لا يوجد قابس قياس",
+            "ko": "측정 플러그 없음"
+          }
+        }
+      ],
+      "label": {
+        "en": "Meter plug",
+        "nl": "Meetplug",
+        "de": "Messstecker",
+        "fr": "Prise de mesure",
+        "it": "Presa di misura",
+        "sv": "Mätplugg",
+        "no": "Måleplugg",
+        "es": "Enchufe medidor",
+        "da": "Målestik",
+        "pl": "Gniazdko pomiarowe",
+        "ru": "Розетка-счётчик",
+        "ar": "قابس القياس",
+        "ko": "측정 플러그"
+      },
+      "info": {
+        "en": "Measures the use. Without one, the use is estimated.",
+        "nl": "Meet het verbruik. Zonder meetplug wordt het verbruik geschat.",
+        "de": "Misst den Verbrauch. Ohne wird er geschätzt.",
+        "fr": "Mesure la consommation. Sans, elle est estimée.",
+        "it": "Misura il consumo. Senza, viene stimato.",
+        "sv": "Mäter förbrukningen. Utan den uppskattas förbrukningen.",
+        "no": "Måler forbruket. Uten blir forbruket anslått.",
+        "es": "Mide el consumo. Sin él, se estima.",
+        "da": "Måler forbruget. Uden bliver forbruget anslået.",
+        "pl": "Mierzy zużycie. Bez niego zużycie jest szacowane.",
+        "ru": "Измеряет потребление. Без неё потребление оценивается.",
+        "ar": "يقيس الاستهلاك. بدونه يُقدَّر الاستهلاك.",
+        "ko": "사용량을 측정합니다. 없으면 사용량을 추정합니다."
+      }
+    },
+    "appliance_kwh": {
+      "id": "appliance_kwh",
+      "type": "number",
+      "value": 1,
+      "min": 0.05,
+      "max": 10,
+      "showIf": {
+        "id": "appliance_meter",
+        "value": "none"
+      },
+      "label": {
+        "en": "kWh per program",
+        "nl": "kWh per programma",
+        "de": "kWh pro Programm",
+        "fr": "kWh par programme",
+        "it": "kWh per programma",
+        "sv": "kWh per program",
+        "no": "kWh per program",
+        "es": "kWh por programa",
+        "da": "kWh pr. program",
+        "pl": "kWh na program",
+        "ru": "кВт·ч на программу",
+        "ar": "كيلوواط ساعة لكل برنامج",
+        "ko": "프로그램당 kWh"
+      },
+      "info": {
+        "en": "Typical use of one program.",
+        "nl": "Gebruikelijk verbruik van één programma.",
+        "de": "Üblicher Verbrauch eines Programms.",
+        "fr": "Consommation habituelle d'un programme.",
+        "it": "Consumo abituale di un programma.",
+        "sv": "Vanlig förbrukning för ett program.",
+        "no": "Vanlig forbruk for ett program.",
+        "es": "Consumo habitual de un programa.",
+        "da": "Normalt forbrug for ét program.",
+        "pl": "Typowe zużycie jednego programu.",
+        "ru": "Обычное потребление одной программы.",
+        "ar": "الاستهلاك المعتاد لبرنامج واحد.",
+        "ko": "프로그램 1회의 일반적인 사용량."
+      }
+    },
     "appliance_windows": {
       "id": "appliance_windows",
       "type": "windows",

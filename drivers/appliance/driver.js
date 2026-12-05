@@ -21,14 +21,15 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 
 const crypto = require('crypto');
 const PowerDriver = require('../power/driver');
+const GenericDriver = require('../../lib/genericDeviceDrivers/generic_sum_driver');
 const ApplianceCaps = require('../../lib/helpers/ApplianceCaps');
 const PairSetup = require('../../lib/helpers/PairSetup');
 
-const PLUGS_PER_APPLIANCE = 3;
+const NO_METER = 'none';
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'appliance', ids: ['appliance_windows', 'smart_start'] },
+  { id: 'appliance', ids: ['appliance_meter', 'appliance_kwh', 'appliance_windows', 'smart_start'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', 'markup_month', 'markup_day', 'markup_hour'], repairOnlyIds: ['markup_month', 'markup_day', 'markup_hour'] },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
 ];
@@ -40,7 +41,6 @@ const driverSpecifics = {
     ...PowerDriver.driverSpecifics.setup,
     settings: STEPS.flatMap((st) => st.ids),
     steps: STEPS,
-    skipFoundRoles: false,
   },
 };
 
@@ -51,11 +51,15 @@ class ApplianceDriver extends PowerDriver {
   }
 
   static applianceMode(settings = {}) {
-    return settings.source_device_type === 'Homey device' ? 'plan' : 'off';
+    return settings.appliance_device_id ? 'plan' : 'off';
   }
 
   static setupMode() {
     return 'plan';
+  }
+
+  static estimated(settings = {}) {
+    return settings.source_device_type === GenericDriver.SOURCE_ESTIMATE;
   }
 
   setupSettings() {
@@ -67,30 +71,85 @@ class ApplianceDriver extends PowerDriver {
   }
 
   sourceKey(settings) {
-    return settings.appliance_device_id ? `${settings.appliance_device_id}|${settings.homey_device_id || 'none'}` : null;
+    return settings.appliance_device_id || null;
   }
 
   sourceName(dev) {
     return dev.settings.appliance_device_name || dev.settings.homey_device_name;
   }
 
+  async allDevices() {
+    let api;
+    try {
+      api = this.homey.app.api;
+    } catch {
+    }
+    if (!api) throw new Error(this.homey.__('error_homey_api_not_ready'));
+    return Object.values(await api.devices.getDevices({ $timeout: 15000 }).catch((err) => this.error(err)) || {})
+      .filter((d) => !(d.driverId || '').includes('com.gruijter.powerhour'));
+  }
+
+  async plugsFor(applianceId) {
+    const all = await this.allDevices();
+    const appliance = all.find((d) => d.id === applianceId) || { name: '' };
+    return all.filter((d) => d.id !== applianceId && !ApplianceCaps.isSmartAppliance(d) && !PowerDriver.noAppliance(d)
+      && this.checkDeviceCompatibility(d).found)
+      .map((plug) => ({ plug, score: ApplianceCaps.plugScore(appliance, plug) }))
+      .sort((a, b) => b.score - a.score || a.plug.name.localeCompare(b.plug.name));
+  }
+
+  async setupOptions(setting, dev) {
+    if (setting.id !== 'appliance_meter') return null;
+    const plugs = await this.plugsFor(dev.settings.appliance_device_id).catch(() => []);
+    this.plugCache = Object.fromEntries(plugs.map(({ plug }) => [plug.id, {
+      name: plug.name, useMeasureSource: !!this.checkDeviceCompatibility(plug).useMeasureSource,
+    }]));
+    return [{ id: NO_METER, label: this.homey.__('repair.smart_no_meter') },
+      ...plugs.map(({ plug }) => ({ id: plug.id, label: plug.name }))];
+  }
+
+  setupValue(id, value, dev, current) {
+    if (id !== 'appliance_meter') return super.setupValue(id, value, dev, current);
+    const s = current.settings || {};
+    return s.source_device_type === 'Homey device' && s.homey_device_id ? s.homey_device_id : value;
+  }
+
   async setupProposals(dev) {
-    const proposal = await super.setupProposals(dev);
-    return proposal.appliance_windows ? { appliance_windows: proposal.appliance_windows } : {};
+    const best = (await this.plugsFor(dev.settings.appliance_device_id).catch(() => []))[0];
+    if (!best || best.score < 2) return {};
+    const withPlug = { ...dev, settings: { ...dev.settings, homey_device_id: best.plug.id, source_device_type: 'Homey device' } };
+    const proposal = await super.setupProposals(withPlug).catch(() => ({}));
+    return { appliance_meter: best.plug.id, ...(proposal.appliance_windows ? { appliance_windows: proposal.appliance_windows } : {}) };
+  }
+
+  setupParsed(settings, repairing) {
+    super.setupParsed(settings, repairing);
+    if (settings.appliance_meter === undefined) return;
+    if (settings.appliance_meter === NO_METER) {
+      Object.assign(settings, {
+        source_device_type: GenericDriver.SOURCE_ESTIMATE, homey_device_id: NO_METER, homey_device_name: '-', use_measure_source: false,
+      });
+      return;
+    }
+    const plug = (this.plugCache || {})[settings.appliance_meter] || {};
+    Object.assign(settings, { source_device_type: 'Homey device', homey_device_id: settings.appliance_meter });
+    if (plug.name) settings.homey_device_name = plug.name;
+    if (plug.useMeasureSource) settings.use_measure_source = true;
   }
 
   async setupRoles(dev, stored) {
-    const roles = await super.setupRoles(dev, stored);
+    const meter = await super.setupRoles(dev, stored);
     const appliance = await PairSetup.apiDevice(this, dev.settings.appliance_device_id);
-    if (!roles || !appliance) return roles;
+    if (!appliance) return meter;
     const chosen = (stored && stored.appliance && stored.appliance.deviceId === appliance.id && stored.appliance.caps) || {};
     const smartRows = ApplianceCaps.applianceCapRows(appliance, chosen, (key) => this.homey.__(`repair.${key}`))
       .filter((item) => item.auto || item.selected !== 'auto' || item.options.length);
     return {
-      ...roles,
-      text: `${appliance.name}, ${roles.text}`,
-      items: [...roles.items, ...smartRows],
-      pairHidden: false,
+      deviceId: meter ? meter.deviceId : appliance.id,
+      title: this.homey.__('repair.setup_caps_title'),
+      text: `${appliance.name}. ${this.homey.__('repair.setup_caps_text')}`,
+      items: [...(meter ? meter.items : []), ...smartRows],
+      pairHidden: (!meter || meter.pairHidden) && !!ApplianceCaps.resolveApplianceCaps(appliance).ready,
     };
   }
 
@@ -109,45 +168,25 @@ class ApplianceDriver extends PowerDriver {
   }
 
   async discoverDevices() {
-    let api;
-    try {
-      api = this.homey.app.api;
-    } catch {
-    }
-    if (!api) throw new Error(this.homey.__('error_homey_api_not_ready'));
-    const all = Object.values(await api.devices.getDevices({ $timeout: 15000 }).catch((err) => this.error(err)) || {})
-      .filter((d) => !(d.driverId || '').includes('com.gruijter.powerhour'));
-    const appliances = all.filter((d) => ApplianceCaps.isSmartAppliance(d));
-    const plugs = all.filter((d) => !appliances.includes(d) && !PowerDriver.noAppliance(d) && this.checkDeviceCompatibility(d).found);
     const randomId = crypto.randomBytes(3).toString('hex');
-    const list = [];
-    appliances.forEach((appliance) => {
-      plugs.map((plug) => ({ plug, score: ApplianceCaps.plugScore(appliance, plug) }))
-        .filter((x) => x.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, PLUGS_PER_APPLIANCE)
-        .forEach(({ plug, score }) => {
-          const compat = this.checkDeviceCompatibility(plug);
-          const settings = {
-            ...this.getDeviceSettings(plug),
-            appliance_device_id: appliance.id,
-            appliance_device_name: appliance.name,
-            appliance_mode: 'plan',
-            use_measure_source: !!compat.useMeasureSource,
-          };
-          list.push({
-            device: {
-              name: `${appliance.name} (${plug.name})`,
-              data: { id: `PH_${this.ds.driverId}_${appliance.id}_${plug.id}_${randomId}` },
-              settings,
-              store: { applianceCaps: { deviceId: appliance.id, caps: {} } },
-              capabilities: this.capabilitiesFor(settings),
-            },
-            score,
-          });
-        });
+    return (await this.allDevices()).filter((d) => ApplianceCaps.isSmartAppliance(d)).map((appliance) => {
+      const settings = {
+        ...this.getDeviceSettings(appliance),
+        homey_device_id: NO_METER,
+        homey_device_name: '-',
+        source_device_type: GenericDriver.SOURCE_ESTIMATE,
+        appliance_device_id: appliance.id,
+        appliance_device_name: appliance.name,
+        appliance_mode: 'plan',
+      };
+      return {
+        name: appliance.name,
+        data: { id: `PH_${this.ds.driverId}_${appliance.id}_${randomId}` },
+        settings,
+        store: { applianceCaps: { deviceId: appliance.id, caps: {} } },
+        capabilities: this.capabilitiesFor(settings),
+      };
     });
-    return PairSetup.sortByScore(list);
   }
 
 }

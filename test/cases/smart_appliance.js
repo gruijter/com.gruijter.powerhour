@@ -2,8 +2,9 @@
 
 'use strict';
 
-// Smart Appliance driver: capability roles of known appliance apps, the pairing list (appliance +
-// plug), planning when the appliance reports ready, and the optional start command.
+// Smart Appliance driver: capability roles of known appliance apps, pairing (appliance, then the
+// meter plug or none), planning when the appliance reports ready, the optional start command and
+// the estimate without a meter plug.
 // Run: node test/cases/smart_appliance.js
 
 const assert = require('assert');
@@ -127,7 +128,6 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
               ...smart,
               makeCapabilityInstance: (id, fn) => {
                 dev.listeners = { ...dev.listeners, [id]: fn };
-                if (!dev.readyListener) dev.readyListener = fn;
                 return { destroy: () => {} };
               },
               setCapabilityValue: async (arg) => sent.push(arg),
@@ -156,9 +156,15 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
 
 (async () => {
   await test('roles: Home Connect ready, AEG ready and start command', () => {
-    assert.deepStrictEqual(ApplianceCaps.resolveApplianceCaps(homeConnect), { ready: 'remote_control_start_allowed' });
+    assert.deepStrictEqual(ApplianceCaps.resolveApplianceCaps(homeConnect), {
+      ready: 'remote_control_start_allowed', running: 'bshc_string.progress', timeLeft: 'bshc_string.remaining_time',
+    });
     assert.deepStrictEqual(ApplianceCaps.resolveApplianceCaps(electrolux), {
-      ready: 'measure_applianceState', remote: 'measure_remoteControl', start: 'laundry_execute_command',
+      ready: 'measure_applianceState',
+      remote: 'measure_remoteControl',
+      running: 'measure_applianceState',
+      timeLeft: 'measure_timeToEnd',
+      start: 'laundry_execute_command',
     });
     assert.strictEqual(ApplianceCaps.startValue(electrolux.capabilitiesObj.laundry_execute_command), 'START');
     assert.strictEqual(ApplianceCaps.isReadyValue('Ready to start'), true);
@@ -167,7 +173,7 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.strictEqual(ApplianceCaps.isSmartAppliance(plug('p', 'Plug', 'x')), false);
   });
 
-  await test('pairing list: appliance with the plug of the same name first', async () => {
+  await test('pairing: appliances only; meter plug choice with none first, then the likely plug', async () => {
     const driver = Object.create(ApplianceDriver.prototype);
     driver.ds = driver.driverSpecifics();
     driver.homey = {
@@ -189,27 +195,53 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     };
     driver.error = () => {};
     const list = await driver.discoverDevices();
-    const names = list.map((d) => d.name);
-    assert.deepStrictEqual(names, ['zz_Vaatwasser (Vaatwasser)', 'zz_Droger (Wasdroger)', 'zz_Vaatwasser (Koelkast)']);
-    const first = list[0];
-    assert.strictEqual(first.settings.homey_device_id, 'p1');
-    assert.strictEqual(first.settings.appliance_device_id, 'hc');
-    assert.ok(first.capabilities.includes('appliance_next_run'));
-    assert.ok(!first.capabilities.includes('appliance_today'));
+    assert.deepStrictEqual(list.map((d) => d.name), ['zz_Vaatwasser', 'zz_Droger']);
+    const dev = list[0];
+    assert.strictEqual(dev.settings.source_device_type, 'appliance estimate');
+    assert.ok(dev.capabilities.includes('appliance_next_run'));
+    assert.ok(!dev.capabilities.includes('appliance_today'));
+    const options = await driver.setupOptions({ id: 'appliance_meter' }, dev);
+    assert.deepStrictEqual(options.map((o) => o.id), ['none', 'p1', 'p3', 'p2']);
+    const withPlug = { appliance_meter: 'p1' };
+    driver.setupParsed(withPlug);
+    assert.strictEqual(withPlug.source_device_type, 'Homey device');
+    assert.strictEqual(withPlug.homey_device_id, 'p1');
+    assert.strictEqual(withPlug.homey_device_name, 'Vaatwasser');
+    const none = { appliance_meter: 'none' };
+    driver.setupParsed(none);
+    assert.strictEqual(none.source_device_type, 'appliance estimate');
+    assert.strictEqual(driver.setupValue('appliance_meter', 'none', dev, { settings: { source_device_type: 'Homey device', homey_device_id: 'p2' } }), 'p2');
+  });
+
+  await test('no meter plug: estimated power while running, duration from time left', async () => {
+    const { dev } = device({ smart: electrolux, settings: { source_device_type: 'appliance estimate', appliance_kwh: 0.5 } });
+    dev.driver = { constructor: ApplianceDriver };
+    dev.applianceModel = ApplianceModel.initModel();
+    await dev.linkSmartAppliance();
+    assert.strictEqual(dev.isApplianceReady(), true);
+    assert.strictEqual(dev.estimatedPowerW(), 0);
+    await dev.listeners.measure_timeToEnd(86);
+    await dev.listeners.measure_applianceState('Running');
+    await dev.listeners.measure_timeToEnd(86);
+    assert.strictEqual(dev.getStoreValue('smartDurationMin'), 86);
+    assert.strictEqual(dev.getApplianceProfile().durationMin, 86);
+    assert.strictEqual(dev.estimatedPowerW(), Math.round((0.5 * 60000) / 86));
+    await dev.listeners.measure_applianceState('Ready To Start');
+    assert.strictEqual(dev.estimatedPowerW(), 0);
   });
 
   await test('ready: cheapest start planned in the next window, cancelled when not ready', async () => {
     const { dev } = device({ smart: homeConnect });
     await dev.linkSmartAppliance();
     assert.strictEqual(dev.smartReady, false);
-    await dev.readyListener(true);
+    await dev.listeners.remote_control_start_allowed(true);
     const plan = dev.appliancePlan;
     assert.ok(plan && plan.byReady);
     const w = dev.readyWindow(plan.createdMs);
     assert.strictEqual(plan.deadline, w.toMs);
     assert.ok(plan.startMs >= Math.max(plan.createdMs, w.fromMs) - 15 * MIN && plan.startMs <= w.toMs);
     assert.deepStrictEqual(dev.windowPlans(Date.now()), []);
-    await dev.readyListener(false);
+    await dev.listeners.remote_control_start_allowed(false);
     assert.strictEqual(dev.appliancePlan, null);
   });
 

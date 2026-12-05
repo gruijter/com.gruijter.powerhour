@@ -204,7 +204,10 @@
     "setup_window_until": "à",
     "smart_ready": "Prêt à démarrer",
     "smart_start": "Commande de démarrage",
-    "smart_remote": "Commande à distance"
+    "smart_remote": "Commande à distance",
+    "smart_no_meter": "Pas de prise de mesure",
+    "smart_running": "En marche",
+    "smart_timeLeft": "Temps restant"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",

@@ -204,7 +204,10 @@
     "setup_window_until": "до",
     "smart_ready": "Готов к запуску",
     "smart_start": "Команда запуска",
-    "smart_remote": "Дистанционное управление"
+    "smart_remote": "Дистанционное управление",
+    "smart_no_meter": "Без розетки-счётчика",
+    "smart_running": "Работает",
+    "smart_timeLeft": "Оставшееся время"
   },
   "load_forecast_accuracy": "Ср. ошибка __mae__ Вт (__pct__%), смещение __bias__ Вт, __days__ дн.",
   "load_forecast_accuracy_collecting": "Сбор данных",

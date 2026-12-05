@@ -204,7 +204,10 @@
     "setup_window_until": "till",
     "smart_ready": "Redo att starta",
     "smart_start": "Startkommando",
-    "smart_remote": "Fjärrstyrning"
+    "smart_remote": "Fjärrstyrning",
+    "smart_no_meter": "Ingen mätplugg",
+    "smart_running": "Körs",
+    "smart_timeLeft": "Återstående tid"
   },
   "load_forecast_accuracy": "Medelfel __mae__ W (__pct__%), bias __bias__ W, __days__ dagar",
   "load_forecast_accuracy_collecting": "Samlar in data",

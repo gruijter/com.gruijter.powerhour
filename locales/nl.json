@@ -204,7 +204,10 @@
     "setup_window_until": "tot",
     "smart_ready": "Klaar om te starten",
     "smart_start": "Startcommando",
-    "smart_remote": "Bediening op afstand"
+    "smart_remote": "Bediening op afstand",
+    "smart_no_meter": "Geen meetplug",
+    "smart_running": "Draait",
+    "smart_timeLeft": "Resterende tijd"
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",

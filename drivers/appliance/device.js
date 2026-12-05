@@ -22,15 +22,74 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 const PowerDevice = require('../power/device');
 const ApplianceCaps = require('../../lib/helpers/ApplianceCaps');
 const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
+const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 
 const NO_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_DURATION_MIN = 120;
+const SLOT_MIN = 15;
 const WINDOW_SEARCH_MS = 8 * 24 * 60 * 60 * 1000;
 
 class ApplianceDevice extends PowerDevice {
 
+  get estimated() {
+    return this.driver.constructor.estimated(this.getSettings());
+  }
+
   async initAppliance() {
     await super.initAppliance();
-    if (!this.isDestroyed) await this.linkSmartAppliance().catch(this.error);
+    if (this.isDestroyed) return;
+    await this.linkSmartAppliance().catch(this.error);
+  }
+
+  async bootstrapAppliance() {
+    if (!this.estimated) return super.bootstrapAppliance();
+    if (this.applianceModel) this.applianceModel.bootstrapped = ApplianceModel.BOOTSTRAP_VERSION;
+    return this.saveAppliance();
+  }
+
+  isApplianceReady() {
+    return !!this.getApplianceProfile();
+  }
+
+  estimatedProfile() {
+    const kwh = Number(this.getSettings().appliance_kwh) || 1;
+    const durationMin = Math.round(this.getStoreValue('smartDurationMin') || DEFAULT_DURATION_MIN);
+    const slots = Math.max(1, Math.ceil(durationMin / SLOT_MIN));
+    const curveKwh = new Array(slots).fill(kwh / slots);
+    return {
+      coarse: false,
+      runs: 0,
+      basis: [],
+      kwh,
+      durationMin,
+      fullMin: durationMin,
+      shortestMin: durationMin,
+      peakW: Math.round((kwh * 60000) / durationMin),
+      curveKwh,
+      curveW: curveKwh.map((v) => Math.round(v * 4000)),
+      endHoldMin: null,
+    };
+  }
+
+  getApplianceProfile() {
+    const learned = super.getApplianceProfile();
+    if (learned || !this.estimated) return learned;
+    return this.estimatedProfile();
+  }
+
+  estimatedPowerW() {
+    if (!ApplianceCaps.isRunningValue((this.smartValues || {}).running)) return 0;
+    const profile = this.getApplianceProfile();
+    return profile ? Math.round((profile.kwh * 60000) / profile.durationMin) : 0;
+  }
+
+  async sampleAppliance() {
+    if (this.estimated && this.applianceModel && !this.isDestroyed && this.initReady) {
+      const watt = this.estimatedPowerW();
+      await this.setCapability(this.ds.cmap.measure_source, watt).catch(this.error);
+      await this.updateMeterFromMeasure(watt).catch(this.error);
+    }
+    return super.sampleAppliance();
   }
 
   async linkSmartAppliance() {
@@ -52,15 +111,16 @@ class ApplianceDevice extends PowerDevice {
     const chosen = this.getStoreValue('applianceCaps');
     this.smartCaps = ApplianceCaps.resolveApplianceCaps(smart, chosen && chosen.deviceId === smart.id ? chosen.caps : {});
     this.log(`Smart appliance linked: ${smart.name}, used:`, this.smartCaps);
-    if (!this.smartCaps.ready) return;
     const capsObj = smart.capabilitiesObj || {};
-    const roles = ['ready', 'remote'].filter((role) => this.smartCaps[role]);
+    const roles = ['ready', 'remote', 'running', 'timeLeft'].filter((role) => this.smartCaps[role]);
     this.smartValues = Object.fromEntries(roles.map((role) => [role, (capsObj[this.smartCaps[role]] || {}).value]));
     this.smartReady = ApplianceCaps.readyOf(this.smartValues, this.smartCaps);
     if (!this.capabilityInstances) this.capabilityInstances = {};
-    roles.forEach((role) => {
-      this.capabilityInstances[`smart_${role}`] = smart.makeCapabilityInstance(this.smartCaps[role], (value) => this.onSmartValue(role, value).catch(this.error));
+    [...new Set(roles.map((role) => this.smartCaps[role]))].forEach((capId) => {
+      const mine = roles.filter((role) => this.smartCaps[role] === capId);
+      this.capabilityInstances[`smart_${capId}`] = smart.makeCapabilityInstance(capId, (value) => this.onSmartValues(mine, value).catch(this.error));
     });
+    if (!this.smartCaps.ready) return;
     const since = Math.max(0, ...roles.map((role) => {
       const at = (capsObj[this.smartCaps[role]] || {}).lastUpdated;
       return at ? new Date(at).getTime() : 0;
@@ -69,8 +129,14 @@ class ApplianceDevice extends PowerDevice {
     if (this.smartReady && !this.appliancePlan && !(last && last.end >= since)) await this.planWhenReady();
   }
 
-  async onSmartValue(role, value) {
-    this.smartValues = { ...this.smartValues, [role]: value };
+  async onSmartValues(roles, value) {
+    const wasRunning = ApplianceCaps.isRunningValue((this.smartValues || {}).running);
+    this.smartValues = { ...this.smartValues, ...Object.fromEntries(roles.map((role) => [role, value])) };
+    if (roles.some((role) => ['running', 'timeLeft'].includes(role))) await this.onSmartRunning(wasRunning);
+    if (roles.some((role) => ['ready', 'remote'].includes(role))) await this.onSmartReady();
+  }
+
+  async onSmartReady() {
     const ready = ApplianceCaps.readyOf(this.smartValues, this.smartCaps);
     if (ready === null || ready === this.smartReady) return;
     this.smartReady = ready;
@@ -81,6 +147,17 @@ class ApplianceDevice extends PowerDevice {
     }
     const plan = this.appliancePlan;
     if (plan && plan.byReady && !plan.notified && !(this.applianceModel && this.applianceModel.run)) await this.setAppliancePlan(null);
+  }
+
+  async onSmartRunning(wasRunning) {
+    const running = ApplianceCaps.isRunningValue(this.smartValues.running);
+    if (running && !wasRunning) this.smartRunStart = Date.now();
+    const minutes = ApplianceCaps.minutesOf(this.smartValues.timeLeft);
+    if (running && minutes && this.smartRunStart && Date.now() - this.smartRunStart < 10 * 60000) {
+      const total = Math.round(minutes + (Date.now() - this.smartRunStart) / 60000);
+      if (total !== this.getStoreValue('smartDurationMin')) await this.setStoreValue('smartDurationMin', total).catch(this.error);
+    }
+    if (running !== wasRunning) this.log(`Smart appliance ${running ? 'running' : 'stopped'}:`, this.smartValues);
   }
 
   readyWindow(now = Date.now()) {

@@ -204,7 +204,10 @@
     "setup_window_until": "hasta",
     "smart_ready": "Listo para iniciar",
     "smart_start": "Orden de inicio",
-    "smart_remote": "Control remoto"
+    "smart_remote": "Control remoto",
+    "smart_no_meter": "Sin enchufe medidor",
+    "smart_running": "En marcha",
+    "smart_timeLeft": "Tiempo restante"
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",
