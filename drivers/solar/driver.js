@@ -66,6 +66,7 @@ const driverSpecifics = {
         key: 'watt', kind: 'w', label: 'power', watt: true,
       }],
     match: { classes: ['solarpanel'], energy: (energy) => !!energy.meterPowerExportedCapability },
+    skipFoundRoles: true,
     requirePrice: true,
   },
   chartImages: [
@@ -89,13 +90,6 @@ class SolarDriver extends GenericDriver {
   async onInit() {
     this.ds = driverSpecifics;
     await super.onInit().catch(this.error);
-  }
-
-  async setupRoles(dev, stored) {
-    const roles = await super.setupRoles(dev, stored);
-    if (!roles) return roles;
-    const needed = roles.items.find((item) => item.key === (dev.settings.use_measure_source ? 'watt' : 'p1'));
-    return { ...roles, pairHidden: !!(needed && needed.auto) };
   }
 
   scheduleHistory(retry = false) {

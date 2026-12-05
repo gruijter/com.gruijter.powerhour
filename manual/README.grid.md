@@ -20,11 +20,11 @@
 
 1. **Add Device** → **Power by the Hour** → **Grid Monitor**.
 2. Pick your P1 meter or main meter.
-3. Check price, grid connection and peak settings. Done.
+3. Pick the price (in Belgium, Norway and Sweden also the capacity tariff). Done.
 
 - Source: a cumulative main meter in Homey Energy. Only a signed power? Tick **Use Watt as source**.
 - Totals and the load forecast are restored from Homey Insights at pairing.
-- **Repair:** new meter (totals stay correct), budget, settings, fix totals. The device settings only show the values.
+- **Repair:** new meter (totals stay correct), device values, fixed costs, contract start, grid connection, peak settings, budget, fix totals. The device settings only show the values.
 - **Tariff change from a date:** in Repair choose **From a date**; the new price starts at midnight on that date.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**.
 

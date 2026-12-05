@@ -30,10 +30,14 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'], plan: true },
-  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW'] },
-  { id: 'peak', ids: PEAK_IDS, plan: true },
-  { id: 'year', ids: [], optional: 'pair' },
+  {
+    id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
+  },
+  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW'], repairOnly: true },
+  {
+    id: 'peak', ids: PEAK_IDS, repairOnlyIds: PEAK_IDS.filter((id) => id !== 'peakPreset'), repairOnly: (driver) => !driver.peakCountry(), plan: true,
+  },
+  { id: 'year', ids: [], repairOnly: true },
   {
     id: 'advanced', ids: ['tariff_type', 'directionalNettingScheme', 'directionalBlockMinutes', 'decimals_meter'], repairOnly: true, plan: true,
   },
@@ -92,6 +96,7 @@ const driverSpecifics = {
         key: 'watt', kind: 'w', label: 'power', watt: true,
       }],
     match: { energy: (energy) => energy.cumulative === true },
+    skipFoundRoles: true,
     requirePrice: true,
   },
   chartImages: [
@@ -160,14 +165,16 @@ class GridDriver extends GenericDriver {
     return group.p1 || group.n1 ? group : null;
   }
 
+  peakCountry() {
+    const lat = this.homey.geolocation.getLatitude();
+    const lon = this.homey.geolocation.getLongitude();
+    const { country } = PriceZones.propose(this.homey.clock.getTimezone(), Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null);
+    return ['BE', 'NO', 'SE'].includes(country) ? country : null;
+  }
+
   setupValue(id, value, dev, current) {
     if (id !== 'peakPreset') return value;
-    if (!current.device) {
-      const lat = this.homey.geolocation.getLatitude();
-      const lon = this.homey.geolocation.getLongitude();
-      const { country } = PriceZones.propose(this.homey.clock.getTimezone(), Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null);
-      return country === 'NO' ? 'norway' : value;
-    }
+    if (!current.device) return this.peakCountry() === 'NO' ? 'norway' : value;
     if (value === 'custom' && !PeakTariff.isActive(PeakTariff.configFromSettings(current.settings))) return 'none';
     return value;
   }

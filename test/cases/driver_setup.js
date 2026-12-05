@@ -26,6 +26,7 @@ const BatteryDevice = require('../../drivers/battery/device');
 const EvDriver = require('../../drivers/evCharger/driver');
 const SolarDriver = require('../../drivers/solar/driver');
 const GasDriver = require('../../drivers/gas/driver');
+const GridDriver = require('../../drivers/grid/driver');
 const PriceDriver = require('../../drivers/price/driver');
 const PriceSetup = require('../../lib/helpers/PriceSetup');
 const manifest = require('../../app.json');
@@ -330,6 +331,16 @@ const manifestIds = (driverId) => {
     assert.ok(device.capabilities.includes('meter_m3_this_contract'));
     const plain = await handlers.setup_set(values(view, { show_year: false }));
     assert.ok(!plain.device.capabilities.some((cap) => cap.includes('_contract')));
+  });
+
+  await test('grid: pairing in the Netherlands asks only the price', async () => {
+    const { view, handlers } = await pairView(await fakeDriver(GridDriver), { source_device_type: 'Homey device' });
+    assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['price']);
+    ['markup_month', 'start_date', 'connectionAmps', 'peakPreset'].forEach((id) => {
+      assert.ok(view.steps.find((s) => s.id === byId(view, id).step).hidden, id);
+    });
+    const { device } = await handlers.setup_set(values(view));
+    assert.strictEqual(device.settings.peakPreset, 'none');
   });
 
   await test('solar: location in the advanced step', async () => {
