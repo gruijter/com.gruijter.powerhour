@@ -178,7 +178,7 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     driver.ds = driver.driverSpecifics();
     driver.homey = {
       app: {
-        manifest: { version: '9.0.7' },
+        manifest: require('../../app.json'),
         api: {
           devices: {
             getDevices: async () => ({
@@ -188,6 +188,7 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
               p2: plug('p2', 'Wasdroger', 'utility'),
               p3: plug('p3', 'Koelkast', 'kitchen'),
             }),
+            getDevice: async ({ id }) => ({ hc: homeConnect, p1: plug('p1', 'Vaatwasser', 'utility') }[id] || null),
           },
         },
       },
@@ -202,6 +203,13 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.ok(!dev.capabilities.includes('appliance_today'));
     const options = await driver.setupOptions({ id: 'appliance_meter' }, dev);
     assert.deepStrictEqual(options.map((o) => o.id), ['none', 'p1', 'p3', 'p2']);
+    const PairSetup = require('../../lib/helpers/PairSetup');
+    const saved = await PairSetup.parseSetup(driver, dev, dev.settings, { settings: { appliance_meter: 'p1', appliance_kwh: 1 } }, true, { budget: false });
+    assert.strictEqual(saved.homey_device_id, 'p1', 'a plug id survives saving');
+    const bogus = { appliance_meter: 'gone' };
+    driver.setupParsed(bogus);
+    assert.strictEqual(bogus.homey_device_id, undefined);
+    assert.strictEqual(driver.viewValue('appliance_meter', { source_device_type: 'Homey device', homey_device_name: 'Wasdroger' }, 'none'), 'Wasdroger');
     const withPlug = { appliance_meter: 'p1' };
     driver.setupParsed(withPlug);
     assert.strictEqual(withPlug.source_device_type, 'Homey device');

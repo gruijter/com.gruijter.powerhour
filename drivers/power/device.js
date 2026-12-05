@@ -101,6 +101,14 @@ class PowerDevice extends GenericDevice {
       await this.saveAppliance();
       await this.setStoreValue('appliancePlan', this.appliancePlan).catch(this.error);
     }
+    const source = this.getSettings().homey_device_id;
+    if (!this.applianceModel.source) this.applianceModel.source = source;
+    if (this.applianceModel.source !== source) {
+      this.log(`Appliance source changed (${this.applianceModel.source} → ${source}): learning again`);
+      this.applianceModel = { ...ApplianceModel.initModel(), source };
+      this.appliancePlan = null;
+      await this.setStoreValue('appliancePlan', null).catch(this.error);
+    }
     if (this.applianceModel.bootstrapped !== ApplianceModel.BOOTSTRAP_VERSION) await this.bootstrapAppliance().catch(this.error);
     this.recentMeter = [];
     this.applianceSaveTm = Date.now();
@@ -151,6 +159,7 @@ class PowerDevice extends GenericDevice {
       planned: ((this.applianceModel && this.applianceModel.runs) || []).filter((r) => r.deadline),
     });
     model.bootstrapped = ApplianceModel.BOOTSTRAP_VERSION;
+    model.source = this.getSettings().homey_device_id;
     model.runs = ApplianceModel.mergeRuns(model.runs, this.applianceModel && this.applianceModel.runs);
     this.applianceModel = model;
     await this.saveAppliance();

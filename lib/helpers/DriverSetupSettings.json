@@ -4302,6 +4302,7 @@
     "appliance_meter": {
       "id": "appliance_meter",
       "type": "dropdown",
+      "dynamic": true,
       "value": "none",
       "values": [
         {

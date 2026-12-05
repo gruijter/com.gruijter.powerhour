@@ -108,6 +108,11 @@ class ApplianceDriver extends PowerDriver {
       ...plugs.map(({ plug }) => ({ id: plug.id, label: plug.name }))];
   }
 
+  viewValue(id, settings, value) {
+    if (id !== 'appliance_meter') return super.viewValue(id, settings, value);
+    return settings.source_device_type === 'Homey device' ? settings.homey_device_name || settings.homey_device_id : NO_METER;
+  }
+
   setupValue(id, value, dev, current) {
     if (id !== 'appliance_meter') return super.setupValue(id, value, dev, current);
     const s = current.settings || {};
@@ -131,7 +136,11 @@ class ApplianceDriver extends PowerDriver {
       });
       return;
     }
-    const plug = (this.plugCache || {})[settings.appliance_meter] || {};
+    const plug = (this.plugCache || {})[settings.appliance_meter];
+    if (!plug) {
+      delete settings.appliance_meter;
+      return;
+    }
     Object.assign(settings, { source_device_type: 'Homey device', homey_device_id: settings.appliance_meter });
     if (plug.name) settings.homey_device_name = plug.name;
     if (plug.useMeasureSource) settings.use_measure_source = true;
