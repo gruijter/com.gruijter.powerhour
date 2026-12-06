@@ -17,6 +17,8 @@
 
 ## Setup
 
+🎬 [Power Monitor and Smart Appliance: cheapest start (video)](https://www.youtube.com/watch?v=zUnIGhVj0so)
+
 1. **Add Device** → **Power by the Hour** → **Power Monitor**.
 2. Pick the device. Likely ones first.
 3. **What does this appliance do?** Proposed from the last 14 days. Pick the price. Done.

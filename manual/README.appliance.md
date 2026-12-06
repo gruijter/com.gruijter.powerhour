@@ -19,6 +19,8 @@
 
 ## Setup
 
+🎬 [Power Monitor and Smart Appliance: cheapest start (video)](https://www.youtube.com/watch?v=zUnIGhVj0so)
+
 1. **Add Device** → **Power by the Hour** → **Smart Appliance**.
 2. Pick the appliance.
 3. **Meter plug:** the likely plug is proposed. Or **No meter plug**.
