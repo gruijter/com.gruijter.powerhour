@@ -12,6 +12,7 @@ v9 turns the app into your own **Energy Management System**: it measures, predic
 - **🚗 [Smart EV Charger](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.evCharger.md):** charges cheap or on solar, ready on time.
 - **🔌 [Grid](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.grid.md):** peak shaving, fuse guard, home load forecast.
 - **☀️ [Solar](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.solar.md)** and **⚡ [appliance](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.power.md)** forecasts that learn by themselves.
+- **🧺 [Smart Appliance](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.appliance.md):** washer, dryer or dishwasher starts at the cheapest time once remote start is on.
 - **📊 [Widgets](https://github.com/gruijter/com.gruijter.powerhour/blob/beta-v9/manual/README.widgets.md)** for your dashboard.
 - **📱 Setup from your phone**, changes later via **Repair**. Far fewer flow cards.
 
