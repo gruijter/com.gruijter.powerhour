@@ -383,6 +383,46 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.strictEqual(on.fired.length, 3);
   });
 
+  await test('running signal: run starts at once, low first minutes held, aborted run dropped', async () => {
+    const { dev } = device({ smart: homeConnect });
+    let meter = 10;
+    Object.assign(dev, {
+      initReady: true,
+      ds: { cmap: { meter_source: 'meter_power' } },
+      getCapabilityValue: () => meter,
+      saveAppliance: async () => {},
+    });
+    await dev.linkSmartAppliance();
+    const plan = { startMs: Date.now() + 60 * MIN, deadline: Date.now() + 120 * MIN };
+    dev.appliancePlan = plan;
+    await dev.listeners['bshc_string.progress']('1%');
+    const { run } = dev.applianceModel;
+    assert.ok(run && Math.abs(run.start - Date.now()) < 1000, 'run started by the signal');
+    assert.strictEqual(dev.nextRun().source, 'run');
+    let m = dev.applianceModel;
+    for (let i = 1; i <= 8; i += 1) {
+      ({ model: m } = ApplianceModel.processSample(m, {
+        t: run.start + i * MIN, powerW: 5, meterKwh: meter, timezone: TZ, endHoldMin: 5, smartRunning: true,
+      }));
+    }
+    assert.ok(m.run, 'low pump phase does not end the run');
+    await dev.listeners['bshc_string.progress']('0%');
+    assert.strictEqual(dev.applianceModel.run, null, 'abort drops the run');
+    assert.strictEqual(dev.appliancePlan, plan, 'plan kept');
+    const blocked = ApplianceModel.processSample(dev.applianceModel, {
+      t: Date.now() + MIN, powerW: 500, meterKwh: meter, timezone: TZ, blockStart: dev.smartBlocksStart(Date.now() + MIN),
+    });
+    const again = ApplianceModel.processSample(blocked.model, {
+      t: Date.now() + 2 * MIN, powerW: 500, meterKwh: meter, timezone: TZ, blockStart: dev.smartBlocksStart(Date.now() + 2 * MIN),
+    });
+    assert.strictEqual(again.model.run, null, 'drain pump after abort starts no run');
+    await dev.listeners['bshc_string.progress']('2%');
+    meter += 0.06;
+    dev.applianceModel.run.slots = [0.06];
+    await dev.listeners['bshc_string.progress']('100%');
+    assert.ok(dev.applianceModel.run, 'a run that used energy ends by power, not by the signal');
+  });
+
   if (failed) process.exitCode = 1;
   console.log(failed ? `${failed} failed` : 'all passed');
 })().catch((err) => {

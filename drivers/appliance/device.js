@@ -35,6 +35,7 @@ const BASE_MS = 45 * 60000;
 const MIN_COVER = 0.8;
 const LOAD_SAMPLE_MS = 5 * 60000;
 const LOAD_KEEP_MS = 6 * 60 * 60000;
+const STOP_BLOCK_MS = 10 * 60000;
 
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -262,9 +263,45 @@ class ApplianceDevice extends PowerDevice {
     if (plan && plan.byReady && !plan.notified && !(this.applianceModel && this.applianceModel.run)) await this.setAppliancePlan(null);
   }
 
+  smartRunningNow() {
+    return ApplianceCaps.isRunningValue((this.smartValues || {}).running);
+  }
+
+  async startSmartRun(t) {
+    if (!this.applianceModel || this.isDestroyed || !this.initReady || this.applianceModel.run) return;
+    const meterKwh = this.getCapabilityValue(this.ds.cmap.meter_source);
+    const { model, event } = ApplianceModel.startRun(this.applianceModel, { t, meterKwh, deadlineFor: this.applianceDeadlineFor() });
+    if (!event) return;
+    this.applianceModel = model;
+    await this.onApplianceStarted(t);
+    await this.saveAppliance();
+    this.notifyGrid();
+    await this.updateAppliancePlanDisplay();
+  }
+
+  async cancelSmartRun(t) {
+    if (!this.applianceModel || this.isDestroyed || !this.initReady) return;
+    this.smartStopTm = t;
+    const { model, cancelled } = ApplianceModel.cancelRun(this.applianceModel);
+    if (!cancelled) return;
+    this.applianceModel = model;
+    this.log('Appliance program cancelled');
+    await this.saveAppliance();
+    this.notifyGrid();
+    await this.updateAppliancePlanDisplay();
+  }
+
+  smartBlocksStart(t = Date.now()) {
+    return !!this.smartStopTm && t - this.smartStopTm < STOP_BLOCK_MS;
+  }
+
   async onSmartRunning(wasRunning) {
     const running = ApplianceCaps.isRunningValue(this.smartValues.running);
-    if (running && !wasRunning) this.smartRunStart = Date.now();
+    if (running && !wasRunning) {
+      this.smartRunStart = Date.now();
+      await this.startSmartRun(this.smartRunStart).catch(this.error);
+    }
+    if (!running && wasRunning) await this.cancelSmartRun(Date.now()).catch(this.error);
     const minutes = ApplianceCaps.minutesOf(this.smartValues.timeLeft);
     if (running && minutes && this.smartRunStart && Date.now() - this.smartRunStart < 10 * 60000) {
       const total = Math.round(minutes + (Date.now() - this.smartRunStart) / 60000);

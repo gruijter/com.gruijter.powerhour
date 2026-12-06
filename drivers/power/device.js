@@ -205,6 +205,23 @@ class PowerDevice extends GenericDevice {
     return !entry || entry.t !== slot;
   }
 
+  applianceDeadlineFor() {
+    const plan = this.appliancePlan;
+    const fired = this.appliancePlanning ? this.windowStart : null;
+    return (start) => {
+      if (plan && plan.startMs && Math.abs(start - plan.startMs) <= PLANNED_START_MS) return plan.deadline;
+      return fired && Math.abs(start - fired.startMs) <= PLANNED_START_MS ? fired.deadline : null;
+    };
+  }
+
+  smartRunningNow() {
+    return false;
+  }
+
+  smartBlocksStart() {
+    return false;
+  }
+
   async sampleAppliance() {
     if (!this.applianceModel || this.isDestroyed || !this.initReady) return;
     const t = Date.now();
@@ -215,13 +232,7 @@ class PowerDevice extends GenericDevice {
     while (this.recentMeter.length && this.recentMeter[0].t < t - RECENT_MS) this.recentMeter.shift();
     const newSlot = this.recordApplianceSlot(t, meterKwh);
 
-    const plan = this.appliancePlan;
     const profile = this.getApplianceProfile();
-    const fired = this.appliancePlanning ? this.windowStart : null;
-    const deadlineFor = (start) => {
-      if (plan && plan.startMs && Math.abs(start - plan.startMs) <= PLANNED_START_MS) return plan.deadline;
-      return fired && Math.abs(start - fired.startMs) <= PLANNED_START_MS ? fired.deadline : null;
-    };
     const skipToday = this.appliancePlanning
       ? this.windowsActive() : this.applianceOffDates().includes(ApplianceModel.localDay(t, this.timeZone).date);
     const {
@@ -231,11 +242,13 @@ class PowerDevice extends GenericDevice {
       powerW,
       meterKwh,
       timezone: this.timeZone,
-      deadlineFor,
+      deadlineFor: this.applianceDeadlineFor(),
       fullMin: profile ? profile.fullMin : null,
       endHoldMin: profile ? profile.endHoldMin : null,
       shortestMin: profile ? profile.shortestMin : null,
       skipToday,
+      smartRunning: this.smartRunningNow(),
+      blockStart: this.smartBlocksStart(t),
     });
     const before = this.applianceModel.run;
     this.applianceModel = model;
