@@ -1,4 +1,7 @@
 {
+  "9.1.0": {
+    "en": "New Smart Appliance device: starts appliances at the cheapest time. Simpler pairing."
+  },
   "9.0.7": {
     "en": "Plan a tariff change from a date. Solar export bonus. Simpler price setup with more contract options. Energy widgets split import and export."
   },

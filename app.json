@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.gruijter.powerhour",
-  "version": "9.0.7",
+  "version": "9.1.0",
   "compatibility": ">=12.9.0",
   "brandColor": "#df5020",
   "sdk": 3,
@@ -32545,19 +32545,19 @@
               },
               "value": "-",
               "hint": {
-                "en": "Must it be done by a set time? A Flow then tells you the cheapest moment to start.",
-                "nl": "Moet het op een vaste tijd klaar zijn? Een Flow meldt dan het goedkoopste startmoment.",
-                "de": "Muss es zu einer festen Zeit fertig sein? Ein Flow meldet dann den günstigsten Startzeitpunkt.",
-                "fr": "Doit-il être prêt à une heure fixe ? Un Flow indique alors le moment de démarrage le moins cher.",
-                "it": "Deve essere pronto a un'ora fissa? Un Flow indica allora il momento di avvio più economico.",
-                "sv": "Ska den vara klar vid en viss tid? Ett Flow meddelar då den billigaste starttiden.",
-                "no": "Skal det være ferdig til et fast tidspunkt? En Flow melder da det billigste starttidspunktet.",
-                "es": "¿Debe estar listo a una hora fija? Un Flow te indica entonces el momento de inicio más barato.",
-                "da": "Skal det være færdigt til et fast tidspunkt? Et Flow melder så det billigste starttidspunkt.",
-                "pl": "Ma być gotowe na określoną godzinę? Flow poda wtedy najtańszy moment startu.",
-                "ru": "Должен быть готов к определённому времени? Flow сообщит самый дешёвый момент запуска.",
-                "ar": "هل يجب أن ينتهي في وقت محدد؟ يُخبرك Flow حينها بأرخص وقت للبدء.",
-                "ko": "정해진 시각까지 끝나야 하나요? Flow가 가장 저렴한 시작 시점을 알려 줍니다."
+                "en": "With a time set, a Flow tells you the cheapest moment to start.",
+                "nl": "Met een tijd meldt een Flow het goedkoopste startmoment.",
+                "de": "Mit einer Zeit meldet ein Flow den günstigsten Startzeitpunkt.",
+                "fr": "Avec une heure, un Flow indique le moment de démarrage le moins cher.",
+                "it": "Con un orario, un Flow indica il momento di avvio più economico.",
+                "sv": "Med en tid meddelar ett Flow den billigaste starttiden.",
+                "no": "Med et tidspunkt melder en Flow det billigste starttidspunktet.",
+                "es": "Con una hora, un Flow te indica el momento de inicio más barato.",
+                "da": "Med et tidspunkt melder et Flow det billigste starttidspunkt.",
+                "pl": "Z ustawioną godziną Flow poda najtańszy moment startu.",
+                "ru": "С заданным временем Flow сообщит самый дешёвый момент запуска.",
+                "ar": "مع وقت محدد، يُخبرك Flow بأرخص وقت للبدء.",
+                "ko": "시각을 정하면 Flow가 가장 저렴한 시작 시점을 알려 줍니다."
               }
             },
             {

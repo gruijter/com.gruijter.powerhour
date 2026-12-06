@@ -1,6 +1,6 @@
 # 🧺 Smart Appliance
 
-**A smart dishwasher or dryer starts at the cheapest time once remote start is on.**
+**A smart washer, dryer or dishwasher starts at the cheapest time once remote start is on.**
 [← Overview](../README.md)
 
 ---
@@ -12,6 +12,8 @@
 - **Time to start** fires at that moment. Homey can also send the start command itself.
 - The forecast shows only planned starts.
 - Use and costs from a meter plug. Without one: learned from the grid meter after each program; until then estimated from **kWh per program**.
+- Without a meter plug, Homey only sees a program when the appliance reports that it runs. If it doesn't, the device shows a warning.
+- A program ends as soon as the appliance reports it is done.
 
 ---
 
@@ -25,6 +27,7 @@
 - **Start the appliance:** Homey sends the start command. Off: your flow starts it on **Time to start**.
 - No times: ready within **Plan within (hours)** after remote start is on (default 12, change via Repair).
 - Remote start off before the start: the plan is cancelled.
+- **Repair:** choose another appliance or meter plug. Homey then learns the program again.
 
 ---
 
