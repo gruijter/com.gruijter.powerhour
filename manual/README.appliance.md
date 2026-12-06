@@ -9,7 +9,7 @@
 
 - Sees when remote start is on (e.g. **Remote start allowed**).
 - Plans the cheapest start so the program is ready in time.
-- **Time to start** fires at that moment. PbtH can also send the start command itself.
+- **Time to start** fires at that moment. Homey can also send the start command itself.
 - The forecast shows only planned starts.
 - Use and costs from a meter plug. Without one: learned from the grid meter after each program; until then estimated from **kWh per program**.
 
@@ -22,7 +22,7 @@
 3. **Meter plug:** the likely plug is proposed. Or **No meter plug**.
 4. **Ready by**: times, e.g. `09:45, 15:45`. The program is ready before the first time that is still possible.
 
-- **PbtH starts it:** PbtH sends the start command. Off: your flow starts it on **Time to start**.
+- **Start the appliance:** Homey sends the start command. Off: your flow starts it on **Time to start**.
 - No times: ready within **Ready within (hours)**, default 12.
 - Remote start off before the start: the plan is cancelled.
 

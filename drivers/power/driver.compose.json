@@ -491,19 +491,19 @@
           },
           "value": "-",
           "hint": {
-            "en": "Each day \"Time to start\" fires once per time, at the cheapest start that is ready before it.",
-            "nl": "Elke dag gaat \"Tijd om te starten\" per tijd één keer af, op de goedkoopste start die op tijd klaar is.",
-            "de": "Jeden Tag löst \"Zeit zum Starten\" pro Zeit einmal aus, beim günstigsten Start, der rechtzeitig fertig ist.",
-            "fr": "Chaque jour, « Heure de démarrer » se déclenche une fois par heure, au démarrage le moins cher qui finit à temps.",
-            "it": "Ogni giorno \"Ora di avviare\" scatta una volta per orario, all'avvio più economico che finisce in tempo.",
-            "sv": "Varje dag utlöses \"Dags att starta\" en gång per tid, vid den billigaste starten som är klar i tid.",
-            "no": "Hver dag utløses \"Tid for å starte\" én gang per tid, ved den billigste starten som er ferdig i tide.",
-            "es": "Cada día \"Hora de iniciar\" se activa una vez por hora, en el inicio más barato que termina a tiempo.",
-            "da": "Hver dag udløses \"Tid til at starte\" én gang pr. tidspunkt, ved den billigste start, der er færdig i tide.",
-            "pl": "Codziennie „Czas na start” wyzwala się raz na każdą godzinę, przy najtańszym starcie, który kończy się na czas.",
-            "ru": "Каждый день «Время запуска» срабатывает один раз на каждое время, в самый дешёвый запуск, который успевает к нему.",
-            "ar": "كل يوم يعمل \"وقت البدء\" مرة واحدة لكل وقت، عند أرخص بدء ينتهي في الموعد.",
-            "ko": "매일 시각마다 '시작할 시간'이 제때 끝나는 가장 저렴한 시작에 한 번 실행됩니다."
+            "en": "Must it be done by a set time? A Flow then tells you the cheapest moment to start.",
+            "nl": "Moet het op een vaste tijd klaar zijn? Een Flow meldt dan het goedkoopste startmoment.",
+            "de": "Muss es zu einer festen Zeit fertig sein? Ein Flow meldet dann den günstigsten Startzeitpunkt.",
+            "fr": "Doit-il être prêt à une heure fixe ? Un Flow indique alors le moment de démarrage le moins cher.",
+            "it": "Deve essere pronto a un'ora fissa? Un Flow indica allora il momento di avvio più economico.",
+            "sv": "Ska den vara klar vid en viss tid? Ett Flow meddelar då den billigaste starttiden.",
+            "no": "Skal det være ferdig til et fast tidspunkt? En Flow melder da det billigste starttidspunktet.",
+            "es": "¿Debe estar listo a una hora fija? Un Flow te indica entonces el momento de inicio más barato.",
+            "da": "Skal det være færdigt til et fast tidspunkt? Et Flow melder så det billigste starttidspunkt.",
+            "pl": "Ma być gotowe na określoną godzinę? Flow poda wtedy najtańszy moment startu.",
+            "ru": "Должен быть готов к определённому времени? Flow сообщит самый дешёвый момент запуска.",
+            "ar": "هل يجب أن ينتهي في وقت محدد؟ يُخبرك Flow حينها بأرخص وقت للبدء.",
+            "ko": "정해진 시각까지 끝나야 하나요? Flow가 가장 저렴한 시작 시점을 알려 줍니다."
           }
         },
         {
