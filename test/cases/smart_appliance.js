@@ -439,6 +439,25 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     const runStart = dev.smartRunStart;
     await dev.listeners['bshc_string.progress']('50%');
     assert.strictEqual(dev.smartRunStart, runStart, 'resume after a pause keeps the run start');
+    await dev.listeners['bshc_string.progress']('100%');
+    assert.strictEqual(dev.smartEndedNow(), true, 'program end reported');
+    const live = dev.applianceModel;
+    const t0 = live.run.lastTm + MIN;
+    const pump = ApplianceModel.processSample(live, {
+      t: t0, powerW: 200, meterKwh: meter, timezone: TZ, smartEnded: true,
+    });
+    assert.ok(pump.model.run, 'drain pump still running: run goes on');
+    const done = ApplianceModel.processSample(pump.model, {
+      t: t0 + MIN, powerW: 2, meterKwh: meter + 0.01, timezone: TZ, smartEnded: true,
+    });
+    assert.strictEqual(done.event, 'finished', 'low power after the end signal ends the run at once');
+    const held = ApplianceModel.processSample(pump.model, {
+      t: t0 + MIN, powerW: 2, meterKwh: meter + 0.01, timezone: TZ,
+    });
+    assert.ok(held.model.run, 'without the end signal the run waits for the hold');
+    assert.strictEqual(ApplianceCaps.isEndValue('Paused'), false, 'a pause is no end');
+    assert.strictEqual(ApplianceCaps.isEndValue('End of cycle'), true);
+    assert.strictEqual(ApplianceCaps.isEndValue(null), false, 'unknown is no end');
   });
 
   if (failed) process.exitCode = 1;

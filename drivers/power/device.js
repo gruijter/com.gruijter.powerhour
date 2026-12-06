@@ -225,6 +225,10 @@ class PowerDevice extends GenericDevice {
     return false;
   }
 
+  smartEndedNow() {
+    return false;
+  }
+
   smartBlocksStart() {
     return false;
   }
@@ -255,6 +259,7 @@ class PowerDevice extends GenericDevice {
       skipToday,
       smartRunning: this.smartRunningNow(),
       blockStart: this.smartBlocksStart(t),
+      smartEnded: this.smartEndedNow(),
     });
     const before = this.applianceModel.run;
     this.applianceModel = model;

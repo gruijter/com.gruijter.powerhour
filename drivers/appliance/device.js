@@ -186,7 +186,13 @@ class ApplianceDevice extends PowerDevice {
     return kwh;
   }
 
+  async onApplianceStarted(t) {
+    this.smartEnded = false;
+    return super.onApplianceStarted(t);
+  }
+
   async onApplianceFinished(run) {
+    this.smartEnded = false;
     if (this.estimated && run) {
       const kwh = this.gridRunKwh(run);
       if (kwh) {
@@ -305,6 +311,10 @@ class ApplianceDevice extends PowerDevice {
     if (plan && plan.byReady && !plan.notified && !(this.applianceModel && this.applianceModel.run)) await this.setAppliancePlan(null);
   }
 
+  smartEndedNow() {
+    return !!this.smartEnded && !this.smartRunningNow();
+  }
+
   smartRunningNow() {
     return ApplianceCaps.isRunningValue((this.smartValues || {}).running);
   }
@@ -339,12 +349,17 @@ class ApplianceDevice extends PowerDevice {
 
   async onSmartRunning(wasRunning) {
     const running = ApplianceCaps.isRunningValue(this.smartValues.running);
+    if (running) this.smartEnded = false;
     if (running && !wasRunning) {
       const live = this.applianceModel && this.applianceModel.run;
       this.smartRunStart = live ? live.start : Date.now();
       await this.startSmartRun(this.smartRunStart).catch(this.error);
     }
-    if (!running && wasRunning) await this.cancelSmartRun(Date.now()).catch(this.error);
+    if (!running && wasRunning) {
+      await this.cancelSmartRun(Date.now()).catch(this.error);
+      this.smartEnded = !!(this.applianceModel && this.applianceModel.run) && ApplianceCaps.isEndValue(this.smartValues.running);
+      if (this.smartEnded) this.log('Smart appliance reports the program ended: run ends once power is low');
+    }
     const minutes = ApplianceCaps.minutesOf(this.smartValues.timeLeft);
     if (running && minutes && this.smartRunStart && Date.now() - this.smartRunStart < 10 * 60000) {
       const total = Math.round(minutes + (Date.now() - this.smartRunStart) / 60000);
