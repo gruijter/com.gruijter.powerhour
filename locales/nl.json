@@ -207,8 +207,7 @@
     "smart_running": "Draait",
     "smart_timeLeft": "Resterende tijd",
     "step_smart_text": "Staat op afstand starten aan, dan plant PbtH de goedkoopste start en geeft \"Tijd om te starten\". Je flow start dan het apparaat, of PbtH doet het zelf. Kan het apparaat niet op afstand worden gestart? Voeg het dan toe als Stroommonitor.",
-    "setup_time_add": "+ Tijd toevoegen",
-    "step_appliance_text": "Programma's leert PbtH zelf. Met \"Klaar vóór\" geeft \"Tijd om te starten\" de goedkoopste start als advies."
+    "setup_time_add": "+ Tijd toevoegen"
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",

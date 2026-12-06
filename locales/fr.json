@@ -207,8 +207,7 @@
     "smart_running": "En marche",
     "smart_timeLeft": "Temps restant",
     "step_smart_text": "Quand le démarrage à distance est activé, PbtH planifie le départ le moins cher et signale \"Heure de démarrer\". Ton flow démarre alors l'appareil, ou PbtH le fait. L'appareil ne peut pas être démarré à distance ? Ajoute-le alors comme Moniteur électrique.",
-    "setup_time_add": "+ Ajouter une heure",
-    "step_appliance_text": "PbtH apprend lui-même les programmes. Avec « Prêt avant », « Heure de démarrer » conseille le départ le moins cher."
+    "setup_time_add": "+ Ajouter une heure"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",

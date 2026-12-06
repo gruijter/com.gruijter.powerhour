@@ -207,8 +207,7 @@
     "smart_running": "In funzione",
     "smart_timeLeft": "Tempo residuo",
     "step_smart_text": "Quando l'avvio remoto è attivo, PbtH pianifica l'avvio più economico e segnala \"Ora di avviare\". Il tuo flow avvia allora l'apparecchio, oppure lo fa PbtH. L'apparecchio non si può avviare da remoto? Allora aggiungilo come Monitor elettrico.",
-    "setup_time_add": "+ Aggiungi orario",
-    "step_appliance_text": "PbtH impara da solo i programmi. Con \"Pronto entro\", \"Ora di avviare\" consiglia l'avvio più economico."
+    "setup_time_add": "+ Aggiungi orario"
   },
   "load_forecast_accuracy": "Errore medio __mae__ W (__pct__%), bias __bias__ W, __days__ giorni",
   "load_forecast_accuracy_collecting": "Raccolta dati",

@@ -207,8 +207,7 @@
     "smart_running": "En marcha",
     "smart_timeLeft": "Tiempo restante",
     "step_smart_text": "Cuando el inicio remoto está activado, PbtH planifica el inicio más barato y avisa \"Hora de iniciar\". Tu flow inicia entonces el aparato, o lo hace PbtH. ¿No se puede iniciar el aparato a distancia? Entonces añádelo como Monitor eléctrico.",
-    "setup_time_add": "+ Añadir hora",
-    "step_appliance_text": "PbtH aprende los programas solo. Con \"Listo antes de\", \"Hora de iniciar\" aconseja el inicio más barato."
+    "setup_time_add": "+ Añadir hora"
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",

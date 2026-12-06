@@ -207,8 +207,7 @@
     "smart_running": "Running",
     "smart_timeLeft": "Time left",
     "step_smart_text": "When remote start is on, PbtH plans the cheapest start and gives \"Time to start\". Your flow starts the appliance then, or PbtH does it. Can the appliance not be started remotely? Then add it as Power Monitor.",
-    "setup_time_add": "+ Add time",
-    "step_appliance_text": "Programs: PbtH learns them. With \"Ready by\", \"Time to start\" gives the cheapest start as advice."
+    "setup_time_add": "+ Add time"
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",

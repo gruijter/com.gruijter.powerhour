@@ -207,8 +207,7 @@
     "smart_running": "Pracuje",
     "smart_timeLeft": "Pozostały czas",
     "step_smart_text": "Gdy zdalny start jest włączony, PbtH planuje najtańszy start i zgłasza \"Czas na start\". Wtedy twój flow uruchamia urządzenie albo robi to PbtH. Urządzenia nie można uruchomić zdalnie? Dodaj je wtedy jako Monitor energii.",
-    "setup_time_add": "+ Dodaj godzinę",
-    "step_appliance_text": "PbtH sam uczy się programów. Z „Gotowe przed” „Czas na start” doradza najtańszy start."
+    "setup_time_add": "+ Dodaj godzinę"
   },
   "load_forecast_accuracy": "Śr. błąd __mae__ W (__pct__%), odchylenie __bias__ W, __days__ dni",
   "load_forecast_accuracy_collecting": "Zbieranie danych",

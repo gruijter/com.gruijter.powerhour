@@ -207,8 +207,7 @@
     "smart_running": "Kjører",
     "smart_timeLeft": "Gjenstående tid",
     "step_smart_text": "Når fjernstart er på, planlegger PbtH den billigste starten og gir \"Tid for å starte\". Flowen din starter da apparatet, eller PbtH gjør det. Kan apparatet ikke startes eksternt? Legg det da til som Strømmonitor.",
-    "setup_time_add": "+ Legg til tid",
-    "step_appliance_text": "Programmer lærer PbtH selv. Med \"Ferdig før\" gir \"Tid for å starte\" den billigste starten som råd."
+    "setup_time_add": "+ Legg til tid"
   },
   "load_forecast_accuracy": "Gj.sn. avvik __mae__ W (__pct__%), bias __bias__ W, __days__ dager",
   "load_forecast_accuracy_collecting": "Samler inn data",

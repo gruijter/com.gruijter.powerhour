@@ -4170,19 +4170,19 @@
             "ko": "프로그램, 직접 시작 (세탁기, 건조기)"
           },
           "info": {
-            "en": "Can the appliance be started remotely? Then add it as Smart Appliance.",
-            "nl": "Kan het apparaat op afstand worden gestart? Voeg het dan toe als Slim apparaat.",
-            "de": "Kann das Gerät per Fernstart gestartet werden? Dann füge es als Smartes Gerät hinzu.",
-            "fr": "L'appareil peut-il être démarré à distance ? Ajoute-le alors comme Appareil connecté.",
-            "it": "L'apparecchio si può avviare da remoto? Allora aggiungilo come Elettrodomestico smart.",
-            "sv": "Kan apparaten startas på distans? Lägg då till den som Smart apparat.",
-            "no": "Kan apparatet startes eksternt? Legg det da til som Smart apparat.",
-            "es": "¿Se puede iniciar el aparato a distancia? Entonces añádelo como Electrodoméstico inteligente.",
-            "da": "Kan apparatet startes via fjernstart? Tilføj det så som Smart apparat.",
-            "pl": "Czy urządzenie można uruchomić zdalnie? Dodaj je wtedy jako Inteligentne urządzenie.",
-            "ru": "Можно ли запускать прибор удалённо? Тогда добавьте его как «Умный прибор».",
-            "ar": "هل يمكن تشغيل الجهاز عن بُعد؟ أضِفه إذن كـ«جهاز ذكي».",
-            "ko": "원격으로 시작할 수 있는 기기인가요? 그러면 스마트 가전으로 추가하세요."
+            "en": "PbtH learns your programs. Can the appliance be started remotely? Then add it as Smart Appliance.",
+            "nl": "PbtH leert je programma's. Kan het apparaat op afstand worden gestart? Voeg het dan toe als Slim apparaat.",
+            "de": "PbtH lernt Ihre Programme. Kann das Gerät per Fernstart gestartet werden? Dann füge es als Smartes Gerät hinzu.",
+            "fr": "PbtH apprend vos programmes. L'appareil peut-il être démarré à distance ? Ajoute-le alors comme Appareil connecté.",
+            "it": "PbtH impara i tuoi programmi. L'apparecchio si può avviare da remoto? Allora aggiungilo come Elettrodomestico smart.",
+            "sv": "PbtH lär sig dina program. Kan apparaten startas på distans? Lägg då till den som Smart apparat.",
+            "no": "PbtH lærer programmene dine. Kan apparatet startes eksternt? Legg det da til som Smart apparat.",
+            "es": "PbtH aprende tus programas. ¿Se puede iniciar el aparato a distancia? Entonces añádelo como Electrodoméstico inteligente.",
+            "da": "PbtH lærer dine programmer. Kan apparatet startes via fjernstart? Tilføj det så som Smart apparat.",
+            "pl": "PbtH uczy się twoich programów. Czy urządzenie można uruchomić zdalnie? Dodaj je wtedy jako Inteligentne urządzenie.",
+            "ru": "PbtH изучает ваши программы. Можно ли запускать прибор удалённо? Тогда добавьте его как «Умный прибор».",
+            "ar": "يتعلّم PbtH برامجك. هل يمكن تشغيل الجهاز عن بُعد؟ أضِفه إذن كـ«جهاز ذكي».",
+            "ko": "PbtH가 프로그램을 학습합니다. 원격으로 시작할 수 있는 기기인가요? 그러면 스마트 가전으로 추가하세요."
           }
         },
         {
