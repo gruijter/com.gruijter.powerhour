@@ -120,6 +120,8 @@ const runDay = async (dev, day) => {
     const dst = ApplianceWindows.readyOccurrences([4], 3, 0, Date.parse('2026-03-29T00:00:00Z') - 60 * MIN, Date.parse('2026-03-29T12:00:00Z'), TZ);
     assert.strictEqual(dst.length, 1);
     assert.strictEqual(dst[0].toMs - dst[0].fromMs, 3 * 60 * MIN);
+    const short = ApplianceWindows.readyOccurrences([7], 2, 3 * 60 * MIN, at('2026-11-20T12:00:00'), at('2026-11-21T12:00:00'), TZ);
+    assert.deepStrictEqual(short.map((w) => [w.fromMs, w.toMs]), [[at('2026-11-21T03:45:00'), at('2026-11-21T04:00:00')]], 'plan hours shorter than the program');
   });
 
   await test('start windows become ready-by times once', async () => {

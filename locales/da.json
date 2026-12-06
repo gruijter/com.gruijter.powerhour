@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start mislykkedes: __error__",
   "appliance_plan_moved": "__device__ lærer nu kun. Tilføj det som Smart apparat for at starte det via et flow.",
   "appliance_not_ready": "Fjernstart slået fra",
-  "error_ready_by": "Ugyldige tidspunkter: {{text}}. F.eks. 09:45, 15:45.",
+  "appliance_no_running": "Uden målestik kan appen ikke se, hvornår apparatet kører. Vælg et målestik via Reparer.",
+  "error_ready_by": "Ugyldige tidspunkter: __text__. F.eks. 09:45, 15:45.",
   "appliance_none_found": "Intet apparat med fjernstart fundet. Tilføj det som Strømmonitor."
 }

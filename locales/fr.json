@@ -478,6 +478,7 @@
   "appliance_start_failed": "Échec du démarrage : __error__",
   "appliance_plan_moved": "__device__ ne fait plus qu'apprendre. Pour le démarrer via un flow, ajoutez-le comme Appareil connecté.",
   "appliance_not_ready": "Démarrage à distance désactivé",
-  "error_ready_by": "Heures invalides : {{text}}. Ex. 09:45, 15:45.",
+  "appliance_no_running": "Sans prise de mesure, l'app ne voit pas quand l'appareil tourne. Choisissez une prise de mesure via Réparer.",
+  "error_ready_by": "Heures invalides : __text__. Ex. 09:45, 15:45.",
   "appliance_none_found": "Aucun appareil démarrable à distance trouvé. Ajoute-le comme Moniteur électrique."
 }

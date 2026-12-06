@@ -36,6 +36,8 @@ const MIN_COVER = 0.8;
 const LOAD_SAMPLE_MS = 5 * 60000;
 const LOAD_KEEP_MS = 6 * 60 * 60000;
 const STOP_BLOCK_MS = 10 * 60000;
+const LINK_RETRY_MS = 60000;
+const LINK_RETRY_MAX_MS = 10 * 60000;
 
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -59,6 +61,10 @@ class ApplianceDevice extends PowerDevice {
     if (!this.estimated) return super.bootstrapAppliance();
     if (this.applianceModel) this.applianceModel.bootstrapped = ApplianceModel.BOOTSTRAP_VERSION;
     return this.saveAppliance();
+  }
+
+  async onApplianceSourceChanged() {
+    await this.unsetStoreValue('smartDurationMin').catch(this.error);
   }
 
   isApplianceReady() {
@@ -134,6 +140,7 @@ class ApplianceDevice extends PowerDevice {
     }
     if (!api || !api.energy) return;
     this.loadSampling = true;
+    this.loadSampleTm = now;
     try {
       const skip = ownDeviceIds(this.homey);
       skip.add(this.getSettings().appliance_device_id);
@@ -141,7 +148,6 @@ class ApplianceDevice extends PowerDevice {
       const pbth = this.otherPbthDevices()
         .filter((dev) => !ids.has(dev.getSettings().homey_device_id))
         .reduce((sum, dev) => sum + (dev.getAvgPower(now - LOAD_SAMPLE_MS, now) || 0), 0);
-      this.loadSampleTm = now;
       this.loadSamples = [...(this.loadSamples || []).filter((e) => e.t >= now - LOAD_KEEP_MS), { t: now, w: Math.round(w + pbth) }];
     } finally {
       this.loadSampling = false;
@@ -203,21 +209,56 @@ class ApplianceDevice extends PowerDevice {
     return super.sampleAppliance();
   }
 
+  stopAppliance() {
+    super.stopAppliance();
+    if (this.linkRetryTimer) this.homey.clearTimeout(this.linkRetryTimer);
+    this.linkRetryTimer = null;
+  }
+
+  retryLink() {
+    if (this.isDestroyed || this.linkRetryTimer) return;
+    this.linkRetries = (this.linkRetries || 0) + 1;
+    this.linkRetryTimer = this.homey.setTimeout(() => {
+      this.linkRetryTimer = null;
+      if (this.isDestroyed || !this.applianceModel) return;
+      this.linkSmartAppliance().then(() => this.updateAppliancePlanDisplay()).catch(this.error);
+    }, Math.min(LINK_RETRY_MAX_MS, this.linkRetries * LINK_RETRY_MS));
+  }
+
+  async setLinkWarning(text) {
+    if ((this.smartLinkError || null) === text) return;
+    this.smartLinkError = text;
+    await this.updateWarning().catch(this.error);
+  }
+
   async linkSmartAppliance() {
     this.smartCaps = {};
     this.smartReady = null;
+    this.smartDevice = null;
+    this.smartStartError = null;
     const id = this.getSettings().appliance_device_id;
+    if (!id) return;
     let api;
     try {
       api = this.homey.app.api;
     } catch {
     }
-    if (!api || !id) return;
-    const smart = await api.devices.getDevice({ id, $cache: false }).catch(() => null);
-    if (!smart) {
-      this.log('Smart appliance not found:', id);
+    if (!api) {
+      this.retryLink();
       return;
     }
+    let smart;
+    try {
+      smart = await api.devices.getDevice({ id, $cache: false });
+    } catch (err) {
+      this.log('Smart appliance not reachable:', id, err.message);
+    }
+    if (!smart) {
+      this.retryLink();
+      await this.setLinkWarning(`${this.homey.__('error_device_not_found')}: ${this.getSettings().appliance_device_name || id}`);
+      return;
+    }
+    this.linkRetries = 0;
     this.smartDevice = smart;
     const chosen = this.getStoreValue('applianceCaps');
     this.smartCaps = ApplianceCaps.resolveApplianceCaps(smart, chosen && chosen.deviceId === smart.id ? chosen.caps : {});
@@ -226,6 +267,7 @@ class ApplianceDevice extends PowerDevice {
     const roles = ['ready', 'remote', 'running', 'timeLeft'].filter((role) => this.smartCaps[role]);
     this.smartValues = Object.fromEntries(roles.map((role) => [role, (capsObj[this.smartCaps[role]] || {}).value]));
     this.smartReady = ApplianceCaps.readyOf(this.smartValues, this.smartCaps);
+    await this.setLinkWarning(this.estimated && !this.smartCaps.running ? this.homey.__('appliance_no_running') : null);
     if (!this.capabilityInstances) this.capabilityInstances = {};
     [...new Set(roles.map((role) => this.smartCaps[role]))].forEach((capId) => {
       const mine = roles.filter((role) => this.smartCaps[role] === capId);
@@ -298,7 +340,8 @@ class ApplianceDevice extends PowerDevice {
   async onSmartRunning(wasRunning) {
     const running = ApplianceCaps.isRunningValue(this.smartValues.running);
     if (running && !wasRunning) {
-      this.smartRunStart = Date.now();
+      const live = this.applianceModel && this.applianceModel.run;
+      this.smartRunStart = live ? live.start : Date.now();
       await this.startSmartRun(this.smartRunStart).catch(this.error);
     }
     if (!running && wasRunning) await this.cancelSmartRun(Date.now()).catch(this.error);
@@ -327,11 +370,7 @@ class ApplianceDevice extends PowerDevice {
     const now = Date.now();
     const w = this.readyWindow(now);
     if (!w) return;
-    await this.planStartBy(w.toMs, Math.max(now, w.fromMs));
-    if (this.appliancePlan) {
-      this.appliancePlan.byReady = true;
-      await this.setStoreValue('appliancePlan', this.appliancePlan).catch(this.error);
-    }
+    await this.planStartBy(w.toMs, Math.max(now, w.fromMs), { byReady: true });
   }
 
   noNextRunText() {
@@ -370,7 +409,7 @@ class ApplianceDevice extends PowerDevice {
   }
 
   deviceWarning() {
-    return this.smartStartError || super.deviceWarning();
+    return this.smartStartError || this.smartLinkError || super.deviceWarning();
   }
 
 }

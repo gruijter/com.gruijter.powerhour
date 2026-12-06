@@ -119,6 +119,7 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     appliancePlanning: true,
     timeZone: TZ,
     capabilityInstances: {},
+    driver: Object.create(ApplianceDriver.prototype),
     homey: {
       app: {
         trigger_appliance_planned_start: async (d, tokens) => fired.push(tokens),
@@ -191,6 +192,9 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
       ['com.home-connect:oven', 'other', ['remote_control_start_allowed', 'bshc_string.progress'], null, null],
       ['com.home-connect:washer-dryer', 'other', ['remote_control_start_allowed'], 'washer_and_dryer', 'remote_control_start_allowed'],
       ['com.lge.thinq.appliance:washtower_dryer', 'dryer', [], 'dryer', null],
+      ['x:combi_steam_oven', 'other', ['remote_control_start_allowed'], null, null],
+      ['x:coffee_combo', 'other', ['remote_control_start_allowed'], null, null],
+      ['x:heat_pump_dryer', 'dryer', ['remote_control_start_allowed'], 'dryer', 'remote_control_start_allowed'],
     ];
     cases.forEach(([id, cls, caps, type, ready]) => {
       const d = dev(id, cls, caps);
@@ -228,6 +232,12 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     assert.deepStrictEqual((await driver.discoverDevices()).map((d) => d.name), ['zz_Vaatwasser'], 'already paired not listed');
     driver.getDevices = () => [{ getSettings: () => ({ appliance_device_id: 'aeg' }) }, { getSettings: () => ({ appliance_device_id: 'hc' }) }];
     await assert.rejects(driver.pairList(), /appliance_none_found/, 'all paired: tell to use Power Monitor');
+    driver.getDevices = () => [];
+    const own = { getSettings: () => ({ appliance_device_id: 'aeg', homey_device_id: 'p2', source_device_type: 'Homey device' }) };
+    driver.getDevices = () => [own, { getSettings: () => ({ appliance_device_id: 'hc' }) }];
+    const repairList = await driver.discoverDevices(own);
+    assert.deepStrictEqual(repairList.map((d) => [d.name, d.settings.homey_device_id]), [['zz_Droger', 'p2']], 'repair: own appliance with its plug');
+    assert.ok(driver.sourceSettingIds().includes('appliance_device_id'), 'repair saves the chosen appliance');
     driver.getDevices = () => [];
     const list = await driver.pairList();
     assert.deepStrictEqual(list.map((d) => d.name), ['zz_Vaatwasser', 'zz_Droger']);
@@ -310,6 +320,11 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     };
     for (now = start - 60 * MIN; now < start + 90 * MIN; now += 5 * MIN) await dev.sampleLoads(now);
     assert.strictEqual(dev.knownLoadAt(start + 20 * MIN), 500);
+    const { getLiveReport } = dev.homey.app.api.energy;
+    dev.homey.app.api.energy.getLiveReport = async ({ zone } = {}) => (zone ? null : getLiveReport({}));
+    await assert.rejects(dev.sampleLoads(start + 200 * MIN), 'failed zone report');
+    assert.strictEqual(dev.knownLoadAt(start + 200 * MIN), null, 'no 0 W sample stored');
+    dev.homey.app.api.energy.getLiveReport = getLiveReport;
     const run = { start, end: start + 60 * MIN, kwh: [0.125, 0.125, 0.125, 0.125] };
     dev.applianceModel.runs = [run];
     dev.updateApplianceDisplay = async () => {};
@@ -421,6 +436,9 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     dev.applianceModel.run.slots = [0.06];
     await dev.listeners['bshc_string.progress']('100%');
     assert.ok(dev.applianceModel.run, 'a run that used energy ends by power, not by the signal');
+    const runStart = dev.smartRunStart;
+    await dev.listeners['bshc_string.progress']('50%');
+    assert.strictEqual(dev.smartRunStart, runStart, 'resume after a pause keeps the run start');
   });
 
   if (failed) process.exitCode = 1;

@@ -28,9 +28,16 @@ const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
 
 const NO_METER = 'none';
 
+const pick = (obj, keys) => Object.fromEntries(keys.filter((key) => obj[key] !== undefined).map((key) => [key, obj[key]]));
+
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'appliance', text: 'smart', ids: ['appliance_meter', 'appliance_kwh', 'smart_ready_by', 'smart_max_hours', 'smart_start'], repairOnlyIds: ['smart_max_hours'] },
+  {
+    id: 'appliance',
+    text: 'smart',
+    ids: ['appliance_meter', 'appliance_kwh', 'smart_ready_by', 'smart_max_hours', 'smart_start'],
+    repairOnlyIds: ['smart_max_hours'],
+  },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', 'markup_month', 'markup_day', 'markup_hour'], repairOnlyIds: ['markup_month', 'markup_day', 'markup_hour'] },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
 ];
@@ -72,10 +79,6 @@ class ApplianceDriver extends PowerDriver {
 
   sourceSettingIds() {
     return [...super.sourceSettingIds(), 'appliance_device_id', 'appliance_device_name'];
-  }
-
-  sourceKey(settings) {
-    return settings.appliance_device_id || null;
   }
 
   sourceName(dev) {
@@ -128,8 +131,8 @@ class ApplianceDriver extends PowerDriver {
     return best && best.score >= 2 ? { appliance_meter: best.plug.id } : {};
   }
 
-  setupParsed(settings, repairing) {
-    super.setupParsed(settings, repairing);
+  setupParsed(settings, repairing, base) {
+    super.setupParsed(settings, repairing, base);
     if (settings.smart_ready_by !== undefined) {
       const times = ApplianceWindows.parseTimes(settings.smart_ready_by);
       if (!times) throw Error(this.homey.__('error_ready_by', { text: settings.smart_ready_by }));
@@ -192,16 +195,18 @@ class ApplianceDriver extends PowerDriver {
     return list;
   }
 
-  async discoverDevices() {
+  async discoverDevices(own = null) {
     const randomId = crypto.randomBytes(3).toString('hex');
-    const paired = new Set(this.getDevices().map((dev) => dev.getSettings().appliance_device_id));
+    const paired = new Set(this.getDevices().filter((dev) => dev !== own).map((dev) => dev.getSettings().appliance_device_id));
+    const ownSettings = own ? own.getSettings() : {};
     this.canStart = {};
     return (await this.allDevices()).filter((d) => ApplianceCaps.isSmartAppliance(d) && !paired.has(d.id)).map((appliance) => {
+      const meter = appliance.id === ownSettings.appliance_device_id
+        ? pick(ownSettings, ['homey_device_id', 'homey_device_name', 'source_device_type', 'use_measure_source'])
+        : { homey_device_id: NO_METER, homey_device_name: '-', source_device_type: GenericDriver.SOURCE_ESTIMATE };
       const settings = {
         ...this.getDeviceSettings(appliance),
-        homey_device_id: NO_METER,
-        homey_device_name: '-',
-        source_device_type: GenericDriver.SOURCE_ESTIMATE,
+        ...meter,
         appliance_device_id: appliance.id,
         appliance_device_name: appliance.name,
         appliance_mode: 'plan',

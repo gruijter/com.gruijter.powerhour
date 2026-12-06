@@ -478,6 +478,7 @@
   "appliance_start_failed": "Starten mislukt: __error__",
   "appliance_plan_moved": "__device__ leert nu alleen. Wil je het via een flow starten, voeg het dan toe als Slim apparaat.",
   "appliance_not_ready": "Op afstand starten uit",
-  "error_ready_by": "Ongeldige tijden: {{text}}. Gebruik bijv. 09:45, 15:45.",
+  "appliance_no_running": "Zonder meetplug ziet de app niet wanneer het apparaat draait. Kies een meetplug via Repareren.",
+  "error_ready_by": "Ongeldige tijden: __text__. Gebruik bijv. 09:45, 15:45.",
   "appliance_none_found": "Geen apparaat gevonden dat op afstand kan worden gestart. Voeg het toe als Stroommonitor."
 }

@@ -478,6 +478,7 @@
   "appliance_start_failed": "Error al iniciar: __error__",
   "appliance_plan_moved": "__device__ ahora solo aprende. Para iniciarlo con un flow, añádelo como Electrodoméstico inteligente.",
   "appliance_not_ready": "Inicio remoto desactivado",
-  "error_ready_by": "Horas no válidas: {{text}}. Ej. 09:45, 15:45.",
+  "appliance_no_running": "Sin enchufe medidor, la app no ve cuándo funciona el aparato. Elige un enchufe medidor en Reparar.",
+  "error_ready_by": "Horas no válidas: __text__. Ej. 09:45, 15:45.",
   "appliance_none_found": "No se encontró ningún aparato que se pueda iniciar a distancia. Añádelo como Monitor eléctrico."
 }

@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start mislyktes: __error__",
   "appliance_plan_moved": "__device__ lærer nå bare. Legg den til som Smart apparat for å starte den via en flow.",
   "appliance_not_ready": "Fjernstart av",
-  "error_ready_by": "Ugyldige tider: {{text}}. F.eks. 09:45, 15:45.",
+  "appliance_no_running": "Uten måleplugg ser ikke appen når apparatet går. Velg en måleplugg via Reparer.",
+  "error_ready_by": "Ugyldige tider: __text__. F.eks. 09:45, 15:45.",
   "appliance_none_found": "Fant ingen apparater som kan startes eksternt. Legg det til som Strømmonitor."
 }

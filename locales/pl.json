@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start nie powiódł się: __error__",
   "appliance_plan_moved": "__device__ teraz tylko się uczy. Aby uruchamiać je przez flow, dodaj je jako Inteligentne urządzenie.",
   "appliance_not_ready": "Zdalny start wyłączony",
-  "error_ready_by": "Nieprawidłowe godziny: {{text}}. Np. 09:45, 15:45.",
+  "appliance_no_running": "Bez gniazdka pomiarowego aplikacja nie widzi, kiedy urządzenie pracuje. Wybierz gniazdko pomiarowe przez Napraw.",
+  "error_ready_by": "Nieprawidłowe godziny: __text__. Np. 09:45, 15:45.",
   "appliance_none_found": "Nie znaleziono urządzenia z możliwością zdalnego startu. Dodaj je jako Monitor energii."
 }

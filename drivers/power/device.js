@@ -106,12 +106,15 @@ class PowerDevice extends GenericDevice {
       await this.setStoreValue('appliancePlan', this.appliancePlan).catch(this.error);
     }
     const source = this.getSettings().homey_device_id;
+    const target = this.getSettings().appliance_device_id || null;
     if (!this.applianceModel.source) this.applianceModel.source = source;
-    if (this.applianceModel.source !== source) {
-      this.log(`Appliance source changed (${this.applianceModel.source} → ${source}): learning again`);
-      this.applianceModel = { ...ApplianceModel.initModel(), source };
+    if (this.applianceModel.target === undefined) this.applianceModel.target = target;
+    if (this.applianceModel.source !== source || this.applianceModel.target !== target) {
+      this.log(`Appliance source changed (${this.applianceModel.source}/${this.applianceModel.target} → ${source}/${target}): learning again`);
+      this.applianceModel = { ...ApplianceModel.initModel(), source, target };
       this.appliancePlan = null;
       await this.setStoreValue('appliancePlan', null).catch(this.error);
+      await this.onApplianceSourceChanged();
     }
     if (this.applianceModel.bootstrapped !== ApplianceModel.BOOTSTRAP_VERSION) await this.bootstrapAppliance().catch(this.error);
     this.recentMeter = [];
@@ -205,9 +208,13 @@ class PowerDevice extends GenericDevice {
     return !entry || entry.t !== slot;
   }
 
+  onApplianceSourceChanged() {
+    return Promise.resolve();
+  }
+
   applianceDeadlineFor() {
     const plan = this.appliancePlan;
-    const fired = this.appliancePlanning ? this.windowStart : null;
+    const fired = this.windowStart;
     return (start) => {
       if (plan && plan.startMs && Math.abs(start - plan.startMs) <= PLANNED_START_MS) return plan.deadline;
       return fired && Math.abs(start - fired.startMs) <= PLANNED_START_MS ? fired.deadline : null;
@@ -233,8 +240,7 @@ class PowerDevice extends GenericDevice {
     const newSlot = this.recordApplianceSlot(t, meterKwh);
 
     const profile = this.getApplianceProfile();
-    const skipToday = this.appliancePlanning
-      ? this.windowsActive() : this.applianceOffDates().includes(ApplianceModel.localDay(t, this.timeZone).date);
+    const skipToday = this.applianceOffDates().includes(ApplianceModel.localDay(t, this.timeZone).date);
     const {
       model, event, run, restarted,
     } = ApplianceModel.processSample(this.applianceModel, {
@@ -461,10 +467,10 @@ class PowerDevice extends GenericDevice {
     return TimeHelpers.nextLocalTime(hhmm, this.timeZone);
   }
 
-  async planStartBy(deadline, earliest = null) {
+  async planStartBy(deadline, earliest = null, extra = {}) {
     if (!this.getApplianceProfile()) throw Error(this.homey.__('error_appliance_not_learned', { runs: ApplianceModel.MIN_RUNS }));
     return this.setAppliancePlan({
-      earliest, deadline, notified: false, createdMs: Date.now(),
+      ...extra, earliest, deadline, notified: false, createdMs: Date.now(),
     });
   }
 

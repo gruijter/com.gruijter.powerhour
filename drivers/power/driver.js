@@ -167,8 +167,11 @@ class PowerDriver extends GenericDriver {
     return id === 'appliance_mode' && current.device ? this.constructor.setupMode(current.settings) : value;
   }
 
-  setupParsed(settings) {
-    if (settings.appliance_mode !== undefined) settings.climate = settings.appliance_mode === 'climate';
+  setupParsed(settings, repairing, base = {}) {
+    if (settings.appliance_mode !== undefined) {
+      settings.climate = settings.appliance_mode === 'climate'
+        || (base.climate === true && settings.appliance_mode === this.constructor.setupMode(base));
+    }
     if (settings.appliance_ready_by !== undefined) {
       const times = ApplianceWindows.parseTimes(settings.appliance_ready_by);
       if (times === null) throw Error(this.homey.__('error_ready_by', { text: settings.appliance_ready_by }));

@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start fehlgeschlagen: __error__",
   "appliance_plan_moved": "__device__ lernt jetzt nur. Zum Starten per Flow füge es als Smartes Gerät hinzu.",
   "appliance_not_ready": "Fernstart aus",
-  "error_ready_by": "Ungültige Zeiten: {{text}}. Z. B. 09:45, 15:45.",
+  "appliance_no_running": "Ohne Messstecker sieht die App nicht, wann das Gerät läuft. Wähle einen Messstecker über Reparieren.",
+  "error_ready_by": "Ungültige Zeiten: __text__. Z. B. 09:45, 15:45.",
   "appliance_none_found": "Kein Gerät mit Fernstart gefunden. Füge es als Strommonitor hinzu."
 }

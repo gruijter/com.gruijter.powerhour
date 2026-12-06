@@ -478,6 +478,7 @@
   "appliance_start_failed": "Avvio non riuscito: __error__",
   "appliance_plan_moved": "__device__ ora impara soltanto. Per avviarlo con un flow, aggiungilo come Elettrodomestico smart.",
   "appliance_not_ready": "Avvio remoto spento",
-  "error_ready_by": "Orari non validi: {{text}}. Es. 09:45, 15:45.",
+  "appliance_no_running": "Senza presa di misura, l'app non vede quando l'elettrodomestico è in funzione. Scegli una presa di misura tramite Ripara.",
+  "error_ready_by": "Orari non validi: __text__. Es. 09:45, 15:45.",
   "appliance_none_found": "Nessun apparecchio avviabile da remoto trovato. Aggiungilo come Monitor elettrico."
 }

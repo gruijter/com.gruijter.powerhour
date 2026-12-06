@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start misslyckades: __error__",
   "appliance_plan_moved": "__device__ lär sig nu bara. Lägg till den som Smart apparat för att starta den via ett flöde.",
   "appliance_not_ready": "Fjärrstart av",
-  "error_ready_by": "Ogiltiga tider: {{text}}. T.ex. 09:45, 15:45.",
+  "appliance_no_running": "Utan mätplugg ser appen inte när apparaten är igång. Välj en mätplugg via Reparera.",
+  "error_ready_by": "Ogiltiga tider: __text__. T.ex. 09:45, 15:45.",
   "appliance_none_found": "Ingen apparat som kan startas på distans hittades. Lägg till den som Elmonitor."
 }

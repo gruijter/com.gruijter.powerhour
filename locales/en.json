@@ -478,6 +478,7 @@
   "appliance_start_failed": "Start failed: __error__",
   "appliance_plan_moved": "__device__ now only learns. To let a flow start it, add it as a Smart Appliance.",
   "appliance_not_ready": "Remote start off",
-  "error_ready_by": "Invalid times: {{text}}. Use e.g. 09:45, 15:45.",
+  "appliance_no_running": "Without a meter plug, the app can't see when the appliance runs. Choose a meter plug via Repair.",
+  "error_ready_by": "Invalid times: __text__. Use e.g. 09:45, 15:45.",
   "appliance_none_found": "No appliance found that can be started remotely. Add it as Power Monitor."
 }

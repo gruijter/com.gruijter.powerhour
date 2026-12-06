@@ -21,7 +21,6 @@
 	</div>
 </form>
 <style>
-	/* Previous and Next fixed at the bottom, like Homey's own views (no Homey class for it). */
 	.pbth-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: var(--homey-su-2); background: var(--homey-color-white); }
 	.pbth-prev { padding-left: 0; color: var(--homey-color-mono-60); }
 	.pbth-next { width: 50%; }
@@ -29,9 +28,6 @@
 </style>
 
 <script>
-	// The same file in pair/ and repair/ of each driver with a year budget: the 12 months of a Custom
-	// budget (lib/helpers/PairSetup.js). Own scope and parts in its own form: the views of a session
-	// share one document.
 	(() => {
 		const forms = document.querySelectorAll('form[data-view="custom_budget"]');
 		const root = forms[forms.length - 1];
@@ -39,7 +35,6 @@
 		Homey.setTitle(Homey.__('budget.custom_title'));
 		part('backText').textContent = Homey.__('repair.nav_previous');
 		part('nextText').textContent = Homey.__('repair.nav_next');
-		// Back to the view that opened this one (setup.html sets it; the views share one document).
 		part('back').addEventListener('click', () => Homey.showView(window.pbthCustomFrom || 'setup'));
 		const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 		let unit = '';
@@ -51,7 +46,6 @@
 			part('sum').textContent = `${Homey.__('budget.custom_sum')}: ${round(sum)} ${unit}`;
 		};
 		let shares = {};
-		// The year total over the months as chosen; 'own' keeps the months as they are.
 		const spread = () => {
 			const total = Number(String(part('total').value).replace(',', '.'));
 			const chosen = shares[part('spread').value];
@@ -72,11 +66,9 @@
 				shares = data.shares || {};
 				const select = part('spread');
 				['even', 'local', 'own'].filter((id) => id === 'own' || shares[id]).forEach((id) => {
-					// 'even' is the distribution "Evenly" (id linear): the same term.
 					select.appendChild(el('option', { value: id, textContent: Homey.__(id === 'even' ? 'budget.linear' : `budget.custom_spread_${id}`) }));
 				});
 				inputs = (data.months || []).map((name, m) => {
-					// Compact rows: two months each, the name next to its field.
 					const label = el('label', {
 						className: 'homey-form-label', htmlFor: `customMonth${m}`, textContent: name, style: 'margin: 0;',
 					});
@@ -93,7 +85,6 @@
 				});
 				select.addEventListener('change', spread);
 				part('total').addEventListener('input', spread);
-				// Present months, else the year total spread evenly.
 				if (Array.isArray(data.values)) {
 					select.value = 'own';
 					inputs.forEach((input, m) => {

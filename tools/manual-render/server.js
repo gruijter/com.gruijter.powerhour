@@ -23,7 +23,7 @@ const mock = (w, extra) => `<script>
 (function () {
   var EN = ${JSON.stringify(EN)};
   var S = ${JSON.stringify({ ...defaults(w), ...extra })};
-  try { if (S.unit) localStorage.setItem('pbth-${w}-manual-${w}-unit', S.unit); } catch (e) { /* no storage */ }
+  try { if (S.unit) localStorage.setItem('pbth-${w}-manual-${w}-unit', S.unit); } catch (e) { }
   window.Homey = {
     __: function (k) { var v = k.split('.').reduce(function (o, p) { return o && o[p]; }, EN); return typeof v === 'string' ? v : k; },
     api: function (m, p) { return fetch('/api/${w}' + p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); },
