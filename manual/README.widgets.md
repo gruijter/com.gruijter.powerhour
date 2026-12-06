@@ -89,7 +89,8 @@
 
 ## Good to know
 
-- **kWh or money:** Energy flows has a switch at the top.
+- **kWh or money:** Energy and Energy flows have a switch at the top.
+- **Money:** minus = yield (saved or earned), e.g. solar and battery.
 - **Energy:** import and export apart.
 - **Energy flows detail:** flows under 2% are hidden. Tap the right half for more detail (down to 0.5%), the left half for less (up to 10%). Kept per tab.
 - **Climate:** Power Monitors set to **Heating or cooling**, plus gas.
