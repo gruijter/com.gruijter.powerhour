@@ -21223,19 +21223,19 @@
               },
               "value": "-",
               "hint": {
-                "en": "Measures the use. Without one, the use is estimated.",
-                "nl": "Meet het verbruik. Zonder meetplug wordt het verbruik geschat.",
-                "de": "Misst den Verbrauch. Ohne wird er geschätzt.",
-                "fr": "Mesure la consommation. Sans, elle est estimée.",
-                "it": "Misura il consumo. Senza, viene stimato.",
-                "sv": "Mäter förbrukningen. Utan den uppskattas förbrukningen.",
-                "no": "Måler forbruket. Uten blir forbruket anslått.",
-                "es": "Mide el consumo. Sin él, se estima.",
-                "da": "Måler forbruget. Uden bliver forbruget anslået.",
-                "pl": "Mierzy zużycie. Bez niego zużycie jest szacowane.",
-                "ru": "Измеряет потребление. Без неё потребление оценивается.",
-                "ar": "يقيس الاستهلاك. بدونه يُقدَّر الاستهلاك.",
-                "ko": "사용량을 측정합니다. 없으면 사용량을 추정합니다."
+                "en": "Measures the use and sees when the appliance runs.",
+                "nl": "Meet het verbruik en ziet wanneer het apparaat draait.",
+                "de": "Misst den Verbrauch und erkennt, wann das Gerät läuft.",
+                "fr": "Mesure la consommation et voit quand l'appareil tourne.",
+                "it": "Misura il consumo e vede quando l'apparecchio è in funzione.",
+                "sv": "Mäter förbrukningen och ser när apparaten går.",
+                "no": "Måler forbruket og ser når apparatet går.",
+                "es": "Mide el consumo y ve cuándo funciona el aparato.",
+                "da": "Måler forbruget og ser, hvornår apparatet kører.",
+                "pl": "Mierzy zużycie i widzi, kiedy urządzenie pracuje.",
+                "ru": "Измеряет потребление и видит, когда прибор работает.",
+                "ar": "يقيس الاستهلاك ويرى متى يعمل الجهاز.",
+                "ko": "사용량을 측정하고 기기가 작동하는 때를 알아냅니다."
               }
             },
             {

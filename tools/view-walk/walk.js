@@ -91,7 +91,7 @@ const CHECK = `(() => {
     return r.result && r.result.result ? r.result.result.value : undefined;
   };
   await send('Emulation.setDeviceMetricsOverride', {
-    width: 390, height: script.height || 700, deviceScaleFactor: 1, mobile: true,
+    width: 390, height: script.height || 700, screenWidth: 390, screenHeight: (script.height || 700) + 140, deviceScaleFactor: 1, mobile: true,
   });
   const name = path.basename(process.argv[2], '.json');
   const q = new URLSearchParams({

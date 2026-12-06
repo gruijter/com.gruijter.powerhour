@@ -209,7 +209,8 @@
 		let viewHeight = null;
 		const maxHeight = () => {
 			if (!viewHeight) viewHeight = window.innerHeight;
-			return Math.min(viewHeight, window.screen && window.screen.availHeight ? window.screen.availHeight - 200 : Infinity);
+			const avail = window.screen && window.screen.availHeight;
+			return !avail || viewHeight <= avail - 100 ? viewHeight : avail - 200;
 		};
 		const fits = () => root.getBoundingClientRect().bottom + window.scrollY + 16 <= maxHeight();
 		const paginate = () => {
