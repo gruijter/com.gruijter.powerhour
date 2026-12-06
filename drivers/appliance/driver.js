@@ -30,7 +30,7 @@ const NO_METER = 'none';
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source'], roles: true },
-  { id: 'appliance', text: 'smart', ids: ['appliance_meter', 'appliance_kwh', 'smart_ready_by', 'smart_max_hours', 'smart_start'] },
+  { id: 'appliance', text: 'smart', ids: ['appliance_meter', 'appliance_kwh', 'smart_ready_by', 'smart_max_hours', 'smart_start'], repairOnlyIds: ['smart_max_hours'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', 'markup_month', 'markup_day', 'markup_hour'], repairOnlyIds: ['markup_month', 'markup_day', 'markup_hour'] },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
 ];
