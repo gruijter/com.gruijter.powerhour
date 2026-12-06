@@ -93,7 +93,7 @@
 				};
 				const render = () => {
 					list.innerHTML = '';
-					group.classList.toggle('setup-times-empty', !rows.length);
+					group.classList.toggle('setup-times-empty', !!s.infoWithTimes && !rows.length);
 					const from = s.emptyFrom && input(s.emptyFrom);
 					const empty = s.empty && s.empty.split('__n__').join(from ? from.value : s.emptyValue);
 					if (!rows.length && empty) list.appendChild(el('div', { textContent: empty, style: 'font-size:16px;line-height:24px;padding:4px 0 8px' }));

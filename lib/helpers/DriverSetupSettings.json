@@ -2041,19 +2041,19 @@
         "ko": "사용자 수식"
       },
       "info": {
-        "en": "Optional. Empty: made from the fields above. Names: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "nl": "Optioneel. Leeg: gemaakt uit de velden hierboven. Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "de": "Optional. Leer: aus den Feldern oben gebildet. Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "fr": "Facultatif. Vide : construite à partir des champs ci-dessus. Noms : market, tod, weekend, tier, markup, tax, vat, percent, abspercent ; min(), max(), abs(), if(), < > ==.",
-        "it": "Facoltativo. Vuoto: creata dai campi sopra. Nomi: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "sv": "Valfritt. Tomt: skapas från fälten ovan. Namn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "no": "Valgfritt. Tomt: lages fra feltene over. Navn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "es": "Opcional. Vacío: se crea con los campos de arriba. Nombres: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "da": "Valgfrit. Tomt: dannes ud fra felterne ovenfor. Navne: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "pl": "Opcjonalne. Puste: tworzona z pól powyżej. Nazwy: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "ru": "Необязательно. Пусто: строится из полей выше. Имена: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
-        "ar": "اختياري. فارغ: تُبنى من الحقول أعلاه. الأسماء: market, tod, weekend, tier, markup, tax, vat, percent, abspercent؛ min()، max()، abs()، if()، < > ==.",
-        "ko": "선택 사항. 비우면 위 필드로 만들어집니다. 이름: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==."
+        "en": "Empty: built from your other price settings; names: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "nl": "Leeg: gemaakt uit je andere prijsinstellingen; namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "de": "Leer: aus deinen anderen Preiseinstellungen gebildet; Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "fr": "Vide : construite à partir de vos autres réglages de prix ; noms : market, tod, weekend, tier, markup, tax, vat, percent, abspercent ; min(), max(), abs(), if(), < > ==.",
+        "it": "Vuoto: creata dalle altre impostazioni di prezzo; nomi: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "sv": "Tomt: skapas från dina andra prisinställningar; namn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "no": "Tomt: lages fra de andre prisinnstillingene dine; navn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "es": "Vacío: se crea con tus otros ajustes de precio; nombres: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "da": "Tomt: dannes ud fra dine andre prisindstillinger; navne: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "pl": "Puste: tworzona z pozostałych ustawień ceny; nazwy: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "ru": "Пусто: строится из других настроек цены; имена: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==.",
+        "ar": "فارغ: تُبنى من إعدادات السعر الأخرى؛ الأسماء: market, tod, weekend, tier, markup, tax, vat, percent, abspercent؛ min()، max()، abs()، if()، < > ==.",
+        "ko": "비우면 다른 가격 설정으로 만들어집니다. 이름: market, tod, weekend, tier, markup, tax, vat, percent, abspercent; min(), max(), abs(), if(), < > ==."
       }
     },
     "export_vat": {
@@ -3046,19 +3046,19 @@
         "ko": "사용자 수식"
       },
       "info": {
-        "en": "Optional. Empty: made from the fields above. Names: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "nl": "Optioneel. Leeg: gemaakt uit de velden hierboven. Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "de": "Optional. Leer: aus den Feldern oben gebildet. Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "fr": "Facultatif. Vide : construite à partir des champs ci-dessus. Noms : market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply ; min(), max(), abs(), if(), < > ==.",
-        "it": "Facoltativo. Vuoto: creata dai campi sopra. Nomi: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "sv": "Valfritt. Tomt: skapas från fälten ovan. Namn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "no": "Valgfritt. Tomt: lages fra feltene over. Navn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "es": "Opcional. Vacío: se crea con los campos de arriba. Nombres: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "da": "Valgfrit. Tomt: dannes ud fra felterne ovenfor. Navne: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "pl": "Opcjonalne. Puste: tworzona z pól powyżej. Nazwy: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "ru": "Необязательно. Пусто: строится из полей выше. Имена: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
-        "ar": "اختياري. فارغ: تُبنى من الحقول أعلاه. الأسماء: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply؛ min()، max()، abs()، if()، < > ==.",
-        "ko": "선택 사항. 비우면 위 필드로 만들어집니다. 이름: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==."
+        "en": "Empty: built from your other price settings; names: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "nl": "Leeg: gemaakt uit je andere prijsinstellingen; namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "de": "Leer: aus deinen anderen Preiseinstellungen gebildet; Namen: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "fr": "Vide : construite à partir de vos autres réglages de prix ; noms : market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply ; min(), max(), abs(), if(), < > ==.",
+        "it": "Vuoto: creata dalle altre impostazioni di prezzo; nomi: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "sv": "Tomt: skapas från dina andra prisinställningar; namn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "no": "Tomt: lages fra de andre prisinnstillingene dine; navn: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "es": "Vacío: se crea con tus otros ajustes de precio; nombres: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "da": "Tomt: dannes ud fra dine andre prisindstillinger; navne: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "pl": "Puste: tworzona z pozostałych ustawień ceny; nazwy: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "ru": "Пусто: строится из других настроек цены; имена: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==.",
+        "ar": "فارغ: تُبنى من إعدادات السعر الأخرى؛ الأسماء: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply؛ min()، max()، abs()، if()، < > ==.",
+        "ko": "비우면 다른 가격 설정으로 만들어집니다. 이름: market, tod, weekend, tier, markup, tax, vat, percent, abspercent, import, supply; min(), max(), abs(), if(), < > ==."
       }
     },
     "export_show_chart_line": {
@@ -4240,19 +4240,19 @@
         "ko": "완료 시각"
       },
       "info": {
-        "en": "Must it be done by a set time? A Flow then tells you the cheapest moment to start.",
-        "nl": "Moet het op een vaste tijd klaar zijn? Een Flow meldt dan het goedkoopste startmoment.",
-        "de": "Muss es zu einer festen Zeit fertig sein? Ein Flow meldet dann den günstigsten Startzeitpunkt.",
-        "fr": "Doit-il être prêt à une heure fixe ? Un Flow indique alors le moment de démarrage le moins cher.",
-        "it": "Deve essere pronto a un'ora fissa? Un Flow indica allora il momento di avvio più economico.",
-        "sv": "Ska den vara klar vid en viss tid? Ett Flow meddelar då den billigaste starttiden.",
-        "no": "Skal det være ferdig til et fast tidspunkt? En Flow melder da det billigste starttidspunktet.",
-        "es": "¿Debe estar listo a una hora fija? Un Flow te indica entonces el momento de inicio más barato.",
-        "da": "Skal det være færdigt til et fast tidspunkt? Et Flow melder så det billigste starttidspunkt.",
-        "pl": "Ma być gotowe na określoną godzinę? Flow poda wtedy najtańszy moment startu.",
-        "ru": "Должен быть готов к определённому времени? Flow сообщит самый дешёвый момент запуска.",
-        "ar": "هل يجب أن ينتهي في وقت محدد؟ يُخبرك Flow حينها بأرخص وقت للبدء.",
-        "ko": "정해진 시각까지 끝나야 하나요? Flow가 가장 저렴한 시작 시점을 알려 줍니다."
+        "en": "With a time set, a Flow tells you the cheapest moment to start.",
+        "nl": "Met een tijd meldt een Flow het goedkoopste startmoment.",
+        "de": "Mit einer Zeit meldet ein Flow den günstigsten Startzeitpunkt.",
+        "fr": "Avec une heure, un Flow indique le moment de démarrage le moins cher.",
+        "it": "Con un orario, un Flow indica il momento di avvio più economico.",
+        "sv": "Med en tid meddelar ett Flow den billigaste starttiden.",
+        "no": "Med et tidspunkt melder en Flow det billigste starttidspunktet.",
+        "es": "Con una hora, un Flow te indica el momento de inicio más barato.",
+        "da": "Med et tidspunkt melder et Flow det billigste starttidspunkt.",
+        "pl": "Z ustawioną godziną Flow poda najtańszy moment startu.",
+        "ru": "С заданным временем Flow сообщит самый дешёвый момент запуска.",
+        "ar": "مع وقت محدد، يُخبرك Flow بأرخص وقت للبدء.",
+        "ko": "시각을 정하면 Flow가 가장 저렴한 시작 시점을 알려 줍니다."
       },
       "showIf": {
         "id": "appliance_mode",
@@ -4472,6 +4472,7 @@
       },
       "value": "",
       "emptyFrom": "smart_max_hours",
+      "infoWithTimes": true,
       "info": {
         "en": "The program finishes before the first of these times that is still possible.",
         "nl": "Het programma is klaar vóór de eerstvolgende tijd die nog haalbaar is.",
