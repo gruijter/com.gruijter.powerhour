@@ -175,7 +175,7 @@
     "step_peak": "Effekttarif",
     "step_peak_text": "Hvis netselskabet tager betaling for dine højeste spidser: hvordan de tælles.",
     "step_appliance": "Apparat",
-    "step_appliance_info": "Hvad er tilsluttet?",
+    "step_appliance_info": "Hvad gør apparatet?",
     "step_panels": "Solpaneler",
     "step_device_meters": "Energimålere",
     "step_device_meters_text": "Hvilke målere der tæller den opladede og afladede energi. Normalt er 'Automatisk' rigtigt.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "Intet målestik",
     "smart_running": "Kører",
     "smart_timeLeft": "Resterende tid",
-    "step_smart_text": "Når fjernstart er slået til, planlægger PbtH den billigste start og giver \"Tid til at starte\". Dit flow starter så apparatet, eller PbtH gør det.",
-    "setup_time_add": "+ Tilføj tidspunkt"
+    "step_smart_text": "Når fjernstart er slået til, planlægger PbtH den billigste start og giver \"Tid til at starte\". Dit flow starter så apparatet, eller PbtH gør det. Kan apparatet ikke startes via fjernstart? Tilføj det så som Strømmonitor.",
+    "setup_time_add": "+ Tilføj tidspunkt",
+    "step_appliance_text": "Programmer lærer PbtH selv. Med \"Færdig før\" giver \"Tid til at starte\" den billigste start som råd."
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",
   "load_forecast_accuracy_collecting": "Indsamler data",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "Start mislykkedes: __error__",
   "appliance_plan_moved": "__device__ lærer nu kun. Tilføj det som Smart apparat for at starte det via et flow.",
   "appliance_not_ready": "Fjernstart slået fra",
-  "error_ready_by": "Ugyldige tidspunkter: {{text}}. F.eks. 09:45, 15:45."
+  "error_ready_by": "Ugyldige tidspunkter: {{text}}. F.eks. 09:45, 15:45.",
+  "appliance_none_found": "Intet apparat med fjernstart fundet. Tilføj det som Strømmonitor."
 }

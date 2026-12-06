@@ -175,7 +175,7 @@
     "step_peak": "Capaciteitstarief",
     "step_peak_text": "Als je netbeheerder rekent voor je hoogste pieken: hoe die worden geteld.",
     "step_appliance": "Apparaat",
-    "step_appliance_info": "Wat hangt hieraan?",
+    "step_appliance_info": "Wat doet dit apparaat?",
     "step_panels": "Zonnepanelen",
     "step_device_meters": "Energiemeters",
     "step_device_meters_text": "Welke meters de geladen en ontladen energie tellen. Meestal is 'Automatisch' goed.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "Geen meetplug",
     "smart_running": "Draait",
     "smart_timeLeft": "Resterende tijd",
-    "step_smart_text": "Staat op afstand starten aan, dan plant PbtH de goedkoopste start en geeft \"Tijd om te starten\". Je flow start dan het apparaat, of PbtH doet het zelf.",
-    "setup_time_add": "+ Tijd toevoegen"
+    "step_smart_text": "Staat op afstand starten aan, dan plant PbtH de goedkoopste start en geeft \"Tijd om te starten\". Je flow start dan het apparaat, of PbtH doet het zelf. Kan het apparaat niet op afstand worden gestart? Voeg het dan toe als Stroommonitor.",
+    "setup_time_add": "+ Tijd toevoegen",
+    "step_appliance_text": "Programma's leert PbtH zelf. Met \"Klaar vóór\" geeft \"Tijd om te starten\" de goedkoopste start als advies."
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "Starten mislukt: __error__",
   "appliance_plan_moved": "__device__ leert nu alleen. Wil je het via een flow starten, voeg het dan toe als Slim apparaat.",
   "appliance_not_ready": "Op afstand starten uit",
-  "error_ready_by": "Ongeldige tijden: {{text}}. Gebruik bijv. 09:45, 15:45."
+  "error_ready_by": "Ongeldige tijden: {{text}}. Gebruik bijv. 09:45, 15:45.",
+  "appliance_none_found": "Geen apparaat gevonden dat op afstand kan worden gestart. Voeg het toe als Stroommonitor."
 }

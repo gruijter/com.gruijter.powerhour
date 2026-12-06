@@ -175,7 +175,7 @@
     "step_peak": "용량 요금",
     "step_peak_text": "전력망 사업자가 최대 피크에 요금을 부과하는 경우, 피크 계산 방식입니다.",
     "step_appliance": "가전",
-    "step_appliance_info": "무엇이 연결되어 있나요?",
+    "step_appliance_info": "이 기기는 무엇을 하나요?",
     "step_panels": "태양광 패널",
     "step_device_meters": "에너지 미터",
     "step_device_meters_text": "충전 및 방전 에너지를 세는 미터입니다. 보통 '자동'이 맞습니다.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "측정 플러그 없음",
     "smart_running": "작동 중",
     "smart_timeLeft": "남은 시간",
-    "step_smart_text": "원격 시작이 켜져 있으면 PbtH가 가장 저렴한 시작을 계획하고 \"시작할 시간\"을 알립니다. 그때 Flow가 기기를 시작하거나 PbtH가 직접 시작합니다.",
-    "setup_time_add": "+ 시각 추가"
+    "step_smart_text": "원격 시작이 켜져 있으면 PbtH가 가장 저렴한 시작을 계획하고 \"시작할 시간\"을 알립니다. 그때 Flow가 기기를 시작하거나 PbtH가 직접 시작합니다. 원격으로 시작할 수 없는 기기인가요? 그러면 전력 모니터로 추가하세요.",
+    "setup_time_add": "+ 시각 추가",
+    "step_appliance_text": "프로그램은 PbtH가 스스로 학습합니다. '완료 시각'을 정하면 '시작할 시간'이 가장 저렴한 시작을 추천합니다."
   },
   "load_forecast_accuracy": "평균 오차 __mae__ W (__pct__%), 편향 __bias__ W, __days__일",
   "load_forecast_accuracy_collecting": "데이터 수집 중",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "시작 실패: __error__",
   "appliance_plan_moved": "__device__ 은(는) 이제 학습만 합니다. 플로우로 시작하려면 스마트 가전으로 추가하세요.",
   "appliance_not_ready": "원격 시작 꺼짐",
-  "error_ready_by": "잘못된 시각: {{text}}. 예: 09:45, 15:45."
+  "error_ready_by": "잘못된 시각: {{text}}. 예: 09:45, 15:45.",
+  "appliance_none_found": "원격으로 시작할 수 있는 기기가 없습니다. 전력 모니터로 추가하세요."
 }

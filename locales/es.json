@@ -175,7 +175,7 @@
     "step_peak": "Tarifa por potencia",
     "step_peak_text": "Si tu distribuidora cobra por tus picos más altos: cómo se cuentan.",
     "step_appliance": "Electrodoméstico",
-    "step_appliance_info": "¿Qué está conectado?",
+    "step_appliance_info": "¿Qué hace este aparato?",
     "step_panels": "Paneles solares",
     "step_device_meters": "Contadores de energía",
     "step_device_meters_text": "Qué contadores cuentan la energía cargada y descargada. Normalmente 'Automático' es correcto.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "Sin enchufe medidor",
     "smart_running": "En marcha",
     "smart_timeLeft": "Tiempo restante",
-    "step_smart_text": "Cuando el inicio remoto está activado, PbtH planifica el inicio más barato y avisa \"Hora de iniciar\". Tu flow inicia entonces el aparato, o lo hace PbtH.",
-    "setup_time_add": "+ Añadir hora"
+    "step_smart_text": "Cuando el inicio remoto está activado, PbtH planifica el inicio más barato y avisa \"Hora de iniciar\". Tu flow inicia entonces el aparato, o lo hace PbtH. ¿No se puede iniciar el aparato a distancia? Entonces añádelo como Monitor eléctrico.",
+    "setup_time_add": "+ Añadir hora",
+    "step_appliance_text": "PbtH aprende los programas solo. Con \"Listo antes de\", \"Hora de iniciar\" aconseja el inicio más barato."
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "Error al iniciar: __error__",
   "appliance_plan_moved": "__device__ ahora solo aprende. Para iniciarlo con un flow, añádelo como Electrodoméstico inteligente.",
   "appliance_not_ready": "Inicio remoto desactivado",
-  "error_ready_by": "Horas no válidas: {{text}}. Ej. 09:45, 15:45."
+  "error_ready_by": "Horas no válidas: {{text}}. Ej. 09:45, 15:45.",
+  "appliance_none_found": "No se encontró ningún aparato que se pueda iniciar a distancia. Añádelo como Monitor eléctrico."
 }

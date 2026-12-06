@@ -175,7 +175,7 @@
     "step_peak": "Tariffa di potenza",
     "step_peak_text": "Se il gestore di rete fa pagare i tuoi picchi più alti: come vengono contati.",
     "step_appliance": "Elettrodomestico",
-    "step_appliance_info": "Cosa è collegato?",
+    "step_appliance_info": "Cosa fa questo apparecchio?",
     "step_panels": "Pannelli solari",
     "step_device_meters": "Contatori di energia",
     "step_device_meters_text": "Quali contatori contano l'energia caricata e scaricata. Di solito 'Automatico' va bene.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "Nessuna presa di misura",
     "smart_running": "In funzione",
     "smart_timeLeft": "Tempo residuo",
-    "step_smart_text": "Quando l'avvio remoto è attivo, PbtH pianifica l'avvio più economico e segnala \"Ora di avviare\". Il tuo flow avvia allora l'apparecchio, oppure lo fa PbtH.",
-    "setup_time_add": "+ Aggiungi orario"
+    "step_smart_text": "Quando l'avvio remoto è attivo, PbtH pianifica l'avvio più economico e segnala \"Ora di avviare\". Il tuo flow avvia allora l'apparecchio, oppure lo fa PbtH. L'apparecchio non si può avviare da remoto? Allora aggiungilo come Monitor elettrico.",
+    "setup_time_add": "+ Aggiungi orario",
+    "step_appliance_text": "PbtH impara da solo i programmi. Con \"Pronto entro\", \"Ora di avviare\" consiglia l'avvio più economico."
   },
   "load_forecast_accuracy": "Errore medio __mae__ W (__pct__%), bias __bias__ W, __days__ giorni",
   "load_forecast_accuracy_collecting": "Raccolta dati",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "Avvio non riuscito: __error__",
   "appliance_plan_moved": "__device__ ora impara soltanto. Per avviarlo con un flow, aggiungilo come Elettrodomestico smart.",
   "appliance_not_ready": "Avvio remoto spento",
-  "error_ready_by": "Orari non validi: {{text}}. Es. 09:45, 15:45."
+  "error_ready_by": "Orari non validi: {{text}}. Es. 09:45, 15:45.",
+  "appliance_none_found": "Nessun apparecchio avviabile da remoto trovato. Aggiungilo come Monitor elettrico."
 }

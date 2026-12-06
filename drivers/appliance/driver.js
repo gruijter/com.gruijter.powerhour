@@ -182,6 +182,16 @@ class ApplianceDriver extends PowerDriver {
     return stores;
   }
 
+  onPair(session) {
+    PairSetup.registerPair(this, session, () => this.pairList());
+  }
+
+  async pairList() {
+    const list = await this.discoverDevices();
+    if (!list.length) throw Error(this.homey.__('appliance_none_found'));
+    return list;
+  }
+
   async discoverDevices() {
     const randomId = crypto.randomBytes(3).toString('hex');
     const paired = new Set(this.getDevices().map((dev) => dev.getSettings().appliance_device_id));

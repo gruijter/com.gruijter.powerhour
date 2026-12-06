@@ -226,8 +226,10 @@ const device = ({ smart, settings = {}, windows = '06:00-14:00, 14:00-23:00' } =
     driver.error = () => {};
     driver.getDevices = () => [{ getSettings: () => ({ appliance_device_id: 'aeg' }) }];
     assert.deepStrictEqual((await driver.discoverDevices()).map((d) => d.name), ['zz_Vaatwasser'], 'already paired not listed');
+    driver.getDevices = () => [{ getSettings: () => ({ appliance_device_id: 'aeg' }) }, { getSettings: () => ({ appliance_device_id: 'hc' }) }];
+    await assert.rejects(driver.pairList(), /appliance_none_found/, 'all paired: tell to use Power Monitor');
     driver.getDevices = () => [];
-    const list = await driver.discoverDevices();
+    const list = await driver.pairList();
     assert.deepStrictEqual(list.map((d) => d.name), ['zz_Vaatwasser', 'zz_Droger']);
     const dev = list[0];
     assert.strictEqual(dev.settings.source_device_type, 'appliance estimate');

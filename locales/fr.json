@@ -175,7 +175,7 @@
     "step_peak": "Tarif de capacité",
     "step_peak_text": "Si votre gestionnaire de réseau facture vos pics les plus élevés : leur calcul.",
     "step_appliance": "Appareil",
-    "step_appliance_info": "Qu'est-ce qui est branché ?",
+    "step_appliance_info": "Que fait cet appareil ?",
     "step_panels": "Panneaux solaires",
     "step_device_meters": "Compteurs d'énergie",
     "step_device_meters_text": "Quels compteurs comptent l'énergie chargée et déchargée. En général 'Automatique' convient.",
@@ -206,8 +206,9 @@
     "smart_no_meter": "Pas de prise de mesure",
     "smart_running": "En marche",
     "smart_timeLeft": "Temps restant",
-    "step_smart_text": "Quand le démarrage à distance est activé, PbtH planifie le départ le moins cher et signale \"Heure de démarrer\". Ton flow démarre alors l'appareil, ou PbtH le fait.",
-    "setup_time_add": "+ Ajouter une heure"
+    "step_smart_text": "Quand le démarrage à distance est activé, PbtH planifie le départ le moins cher et signale \"Heure de démarrer\". Ton flow démarre alors l'appareil, ou PbtH le fait. L'appareil ne peut pas être démarré à distance ? Ajoute-le alors comme Moniteur électrique.",
+    "setup_time_add": "+ Ajouter une heure",
+    "step_appliance_text": "PbtH apprend lui-même les programmes. Avec « Prêt avant », « Heure de démarrer » conseille le départ le moins cher."
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",
@@ -478,5 +479,6 @@
   "appliance_start_failed": "Échec du démarrage : __error__",
   "appliance_plan_moved": "__device__ ne fait plus qu'apprendre. Pour le démarrer via un flow, ajoutez-le comme Appareil connecté.",
   "appliance_not_ready": "Démarrage à distance désactivé",
-  "error_ready_by": "Heures invalides : {{text}}. Ex. 09:45, 15:45."
+  "error_ready_by": "Heures invalides : {{text}}. Ex. 09:45, 15:45.",
+  "appliance_none_found": "Aucun appareil démarrable à distance trouvé. Ajoute-le comme Moniteur électrique."
 }
