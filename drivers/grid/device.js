@@ -172,6 +172,7 @@ class GridDevice extends GenericDevice {
     await this.updateForecastAccuracyStatus().catch(this.error);
 
     this.retrainLoadListener = this.registerCapabilityListener('button.retrain_load', async () => {
+      LoadSpread.urgent(this);
       await this.retrainLoadModel(true);
       return true;
     });
@@ -231,6 +232,7 @@ class GridDevice extends GenericDevice {
 
   async onSettings({ newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
+    LoadSpread.urgent(this);
     const peakReason = PeakTariff.invalidReason(newSettings);
     if (peakReason) throw Error(this.homey.__(peakReason));
     if (changedKeys.includes('peakPreset')) this.peakSettingsPending = { preset: newSettings.peakPreset };
@@ -1860,8 +1862,9 @@ class GridDevice extends GenericDevice {
     await this.setSettings({ forecast_accuracy: text });
   }
 
-  onChargePlanUpdated() {
+  onChargePlanUpdated(from = null) {
     if (this.isDestroyed) return;
+    LoadSpread.urgentFrom(from, this);
     if (this.planUpdateTimeout) this.homey.clearTimeout(this.planUpdateTimeout);
     this.planUpdateTimeout = this.homey.setTimeout(() => {
       this.planUpdateTimeout = null;

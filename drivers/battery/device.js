@@ -40,6 +40,7 @@ const SettingsView = require('../../lib/helpers/SettingsView');
 const { getEfficiencyChart } = require('../../lib/charts/EfficiencyChart');
 const { setTimeoutPromise } = require('../../lib/helpers/Util');
 const BatteryDayLog = require('../../lib/helpers/BatteryDayLog');
+const LoadSpread = require('../../lib/helpers/LoadSpread');
 
 const OWN_WRITE_ECHO_MS = 60 * 1000;
 const SOC_REPLAN_PCT = 3;
@@ -104,7 +105,10 @@ class BatDevice extends GenericDevice {
       if (!this.getCapabilityValue('battery_mode')) await this.setCapabilityValue('battery_mode', 'smart').catch(this.error);
       if (!this.batteryModeListener) {
         this.batteryModeListener = true;
-        this.registerCapabilityListener('battery_mode', (mode) => this.setBatteryMode(mode, 'set by user'));
+        this.registerCapabilityListener('battery_mode', (mode) => {
+          LoadSpread.urgent(this);
+          return this.setBatteryMode(mode, 'set by user');
+        });
       }
     }
 
@@ -260,7 +264,7 @@ class BatDevice extends GenericDevice {
     }
     const planned = (m) => JSON.stringify(BatteryControl.planOptionsFor(m));
     const replan = planned(mode) !== planned(current) ? this.replan('mode', { quick: true }) : Promise.resolve();
-    replan.catch((err) => this.error(err)).then(() => this.driver.replanEvChargers()).catch((err) => this.error(err));
+    replan.catch((err) => this.error(err)).then(() => this.driver.replanEvChargers(this)).catch((err) => this.error(err));
   }
 
   async endTempModeIfDue(now) {
@@ -496,6 +500,7 @@ class BatDevice extends GenericDevice {
 
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
+    LoadSpread.urgent(this);
     if (changedKeys.includes('xomTarget')) this.driver.setXomTargetFromSetting(newSettings.xomTarget, this);
     if (changedKeys.every((key) => key === 'xomTarget')) return true;
     const result = await super.onSettings({ newSettings, changedKeys });
@@ -755,6 +760,7 @@ class BatDevice extends GenericDevice {
   async replanGroup(reason) {
     const members = this.planGroup() || [this];
     members.forEach((d) => {
+      LoadSpread.urgentFrom(this, d);
       d.lastPlanTm = null;
       d.lastPlanKey = null;
       d.groupPlans = null;

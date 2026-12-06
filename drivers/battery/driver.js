@@ -26,6 +26,7 @@ const SourceCaps = require('../../lib/helpers/SourceCaps');
 const BatteryHistory = require('../../lib/helpers/BatteryHistory');
 const BatteryControl = require('../../lib/strategies/BatteryControl');
 const FuseGuard = require('../../lib/strategies/FuseGuard');
+const LoadSpread = require('../../lib/helpers/LoadSpread');
 
 const XOM_MIRROR_MS = 15 * 60 * 1000;
 const BUILTIN_MIN_LOAD_W = 50;
@@ -189,12 +190,18 @@ class BatteryDriver extends GenericDriver {
     };
   }
 
-  replanEvChargers() {
+  replanEvChargers(from = null) {
     this.homey.clearTimeout(this.evReplanTimer);
+    if (LoadSpread.isUrgent(from)) this.evReplanUrgent = true;
     this.evReplanTimer = this.homey.setTimeout(() => {
+      const urgent = this.evReplanUrgent;
+      this.evReplanUrgent = false;
       try {
         this.homey.drivers.getDriver('evCharger').getDevices()
-          .forEach((d) => d.updatePlan && d.updatePlan().catch((err) => d.error(err)));
+          .forEach((d) => {
+            if (urgent) LoadSpread.urgent(d);
+            if (d.updatePlan) d.updatePlan().catch((err) => d.error(err));
+          });
       } catch {
       }
     }, EV_REPLAN_DELAY_MS);

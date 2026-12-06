@@ -24,6 +24,7 @@ const ApplianceCaps = require('../../lib/helpers/ApplianceCaps');
 const ApplianceWindows = require('../../lib/strategies/ApplianceWindows');
 const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 const EnergyLoads = require('../../lib/helpers/EnergyLoads');
+const LoadSpread = require('../../lib/helpers/LoadSpread');
 const { ownDeviceIds } = require('../../lib/helpers/FlowScan');
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -301,6 +302,7 @@ class ApplianceDevice extends PowerDevice {
     const ready = ApplianceCaps.readyOf(this.smartValues, this.smartCaps);
     if (ready === null || ready === this.smartReady) return;
     this.smartReady = ready;
+    LoadSpread.urgent(this);
     this.log(`Smart appliance ${ready ? 'ready' : 'not ready'}:`, this.smartValues);
     if (!ready) await this.updateAppliancePlanDisplay().catch(this.error);
     if (ready) {
@@ -356,6 +358,7 @@ class ApplianceDevice extends PowerDevice {
       await this.startSmartRun(this.smartRunStart).catch(this.error);
     }
     if (!running && wasRunning) {
+      LoadSpread.urgent(this);
       await this.cancelSmartRun(Date.now()).catch(this.error);
       this.smartEnded = !!(this.applianceModel && this.applianceModel.run) && ApplianceCaps.isEndValue(this.smartValues.running);
       if (this.smartEnded) this.log('Smart appliance reports the program ended: run ends once power is low');

@@ -32,6 +32,7 @@ const PriceDeviceProfile = require('../../lib/helpers/PriceDeviceProfile');
 const PriceProfile = require('../../lib/strategies/PriceProfile');
 const PriceContext = require('../../lib/helpers/PriceContext');
 const PendingSetup = require('../../lib/helpers/PendingSetup');
+const LoadSpread = require('../../lib/helpers/LoadSpread');
 
 const FORMULA_KEYS = ['formula', 'export_formula'];
 const MARKET_KEYS = ['commodity', 'tariffType', 'biddingZone', 'priceInterval'];
@@ -262,6 +263,7 @@ class PriceDevice extends GenericDevice {
 
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
+    LoadSpread.urgent(this);
     if (['commodity', 'tariffType', 'biddingZone'].some((id) => changedKeys.includes(id))) {
       throw Error(this.homey.__('price_setup.error_use_repair'));
     }

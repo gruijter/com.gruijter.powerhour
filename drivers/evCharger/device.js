@@ -30,6 +30,7 @@ const EvHistory = require('../../lib/helpers/EvHistory');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
 const FileStore = require('../../lib/helpers/FileStore');
 const EvDayLog = require('../../lib/helpers/EvDayLog');
+const LoadSpread = require('../../lib/helpers/LoadSpread');
 
 const deviceSpecifics = {
   cmap: {
@@ -141,10 +142,12 @@ class CarChargeDevice extends GenericDevice {
     if (!this.uiListenersRegistered) {
       this.uiListenersRegistered = true;
       this.registerCapabilityListener('ev_charge_mode', async (value) => {
+        LoadSpread.urgent(this);
         await this.setChargeMode(value, 'set by user', { hours: ['fast_charge', 'off'].includes(value) ? this._tempHours() : 0 });
       });
       for (const day of ['today', 'tomorrow']) {
         this.registerCapabilityListener(`ev_${day}`, async (value) => {
+          LoadSpread.urgent(this);
           this.log(`EV plan for ${day} set to ${value}`);
           await this.setDayPlan(day, value).catch((err) => {
             this._updateDayPickers().catch(this.error);
@@ -152,6 +155,7 @@ class CarChargeDevice extends GenericDevice {
           });
         });
         this.registerCapabilityListener(`ev_${day}_time`, async (value) => {
+          LoadSpread.urgent(this);
           this.log(`EV departure ${day} set to ${value}`);
           await this.setDayTime(day, value).catch((err) => {
             this._updateDayPickers().catch(this.error);
@@ -160,6 +164,7 @@ class CarChargeDevice extends GenericDevice {
         });
       }
       this.registerCapabilityListener('button.retrain', async () => {
+        LoadSpread.urgent(this);
         this.log('[EV Slot] Manual retrain triggered via button.retrain');
         await this.learnDeparturePattern({ retrain: true });
         return true;
@@ -501,6 +506,7 @@ class CarChargeDevice extends GenericDevice {
     }
     if (this.hasCapability('ev_car_state')) await this.setCapability('ev_car_state', presence.state);
     if (!prev || (prev.state === presence.state && prev.unplugged === presence.unplugged)) return;
+    LoadSpread.urgent(this);
 
     if (prev.state !== presence.state) {
       let dist = typeof this.signals.carDistanceKm === 'number' ? `, car ${this.signals.carDistanceKm.toFixed(2)} km from home` : '';

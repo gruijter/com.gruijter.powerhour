@@ -123,7 +123,10 @@ class PowerDevice extends GenericDevice {
     const listen = (cap, fn) => {
       if (this.applianceListeners.has(cap)) return;
       this.applianceListeners.add(cap);
-      this.registerCapabilityListener(cap, fn);
+      this.registerCapabilityListener(cap, (value) => {
+        LoadSpread.urgent(this);
+        return fn(value);
+      });
     };
     for (const day of this.appliancePlanning ? [] : ['today', 'tomorrow']) {
       if (this.hasCapability(`appliance_${day}`)) listen(`appliance_${day}`, (value) => this.setApplianceDay(day, value));
@@ -326,6 +329,7 @@ class PowerDevice extends GenericDevice {
   }
 
   async onApplianceStarted(t) {
+    LoadSpread.urgent(this);
     const profile = this.getApplianceProfile();
     const runStart = this.applianceModel.run ? this.applianceModel.run.start : t;
     const planned = this.applianceModel.run && this.applianceModel.run.deadline;
@@ -405,7 +409,7 @@ class PowerDevice extends GenericDevice {
       return;
     }
     grid.forEach((dev) => {
-      if (typeof dev.onChargePlanUpdated === 'function') dev.onChargePlanUpdated();
+      if (typeof dev.onChargePlanUpdated === 'function') dev.onChargePlanUpdated(this);
     });
   }
 
@@ -835,6 +839,7 @@ class PowerDevice extends GenericDevice {
 
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
+    LoadSpread.urgent(this);
     if (changedKeys.includes('appliance_ready_by') || changedKeys.includes('appliance_plan_hours')) {
       if (ApplianceWindows.parseTimes(newSettings.appliance_ready_by) === null) {
         throw Error(this.homey.__('error_ready_by', { text: newSettings.appliance_ready_by }));

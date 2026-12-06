@@ -108,6 +108,7 @@ class SolarDevice extends GenericDevice {
     await this.setAvailable().catch(this.error);
 
     this.retrainListener = this.registerCapabilityListener('button.retrain', async () => {
+      LoadSpread.urgent(this);
       this.peakPowerAllTime = 0;
       await this.setStoreValue('peakPowerAllTime', 0);
       await this.retrainSolarModel(true);

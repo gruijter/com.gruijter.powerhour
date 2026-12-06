@@ -67,6 +67,24 @@ const fire = async (d) => {
     assert.deepStrictEqual(runs, [['new', { x: true, y: true }]]);
   });
 
+  await test('urgent device draws at once in the burst, also a pending one; expires after 2 min', async () => {
+    T = Date.UTC(2026, 9, 19, 10, 0, 20);
+    const d = device();
+    const runs = [];
+    await LoadSpread.run(d, 'k', () => runs.push('deferred'));
+    LoadSpread.urgent(d);
+    await LoadSpread.run(d, 'k', () => runs.push('now'));
+    const g = device();
+    LoadSpread.urgentFrom(d, g);
+    assert.strictEqual(LoadSpread.isUrgent(g), true);
+    assert.strictEqual(LoadSpread.isUrgent(device()), false);
+    await fire(d);
+    assert.deepStrictEqual(runs, ['now']);
+    T = Date.UTC(2026, 9, 19, 10, 15, 30);
+    await LoadSpread.run(d, 'k', () => runs.push('boundary'));
+    assert.deepStrictEqual(runs, ['now']);
+  });
+
   await test('isNewSlot', async () => {
     const at = (h, m) => Date.UTC(2026, 9, 19, h, m);
     assert.strictEqual(PriceShift.isNewSlot(at(10, 5), 15, 'UTC', at(10, 14)), false);
