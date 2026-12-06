@@ -103,7 +103,7 @@ const migrateCaps = (device) => {
     const real = { source_device_type: 'Homey device' };
     const flow = { source_device_type: 'virtual via flow' };
     const watt = { source_device_type: 'Homey device', use_measure_source: true };
-    assert.deepStrictEqual(driver.capabilitiesFor(real), ['meter_tariff', 'meter_power_hidden', 'measure_watt_avg']);
+    assert.deepStrictEqual(driver.capabilitiesFor(real), ['meter_tariff', 'measure_watt_avg', 'meter_power_hidden']);
     assert.deepStrictEqual(driver.capabilitiesFor(flow), [...driver.ds.deviceCapabilities, 'virtual_meter']);
     assert.deepStrictEqual(driver.capabilitiesFor(watt), driver.capabilitiesFor(real));
     assert.deepStrictEqual(driver.renamedCapsFor(real), { meter_power: 'meter_power_hidden' });
