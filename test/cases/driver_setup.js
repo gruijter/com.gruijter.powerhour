@@ -347,10 +347,10 @@ const manifestIds = (driverId) => {
   await test('power: pairing asks appliance, ready-by times and price on two screens', async () => {
     const { view } = await pairView(await fakeDriver(PowerDriver), { source_device_type: 'Homey device' });
     assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['appliance', 'price']);
-    ['appliance_ready_by', 'appliance_plan_hours'].forEach((id) => {
-      assert.strictEqual(byId(view, id).step, 'appliance');
-      assert.deepStrictEqual(byId(view, id).showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
-    });
+    ['appliance_ready_by', 'appliance_plan_hours'].forEach((id) => assert.strictEqual(byId(view, id).step, 'appliance'));
+    assert.deepStrictEqual(byId(view, 'appliance_ready_by').showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
+    assert.deepStrictEqual(byId(view, 'appliance_plan_hours').showIf, { id: 'appliance_ready_by', not: '' }, 'hours only with a time');
+    assert.ok(byId(view, 'appliance_ready_by').empty);
     assert.strictEqual(byId(view, 'appliance_ready_by').value, '');
     assert.strictEqual(byId(view, 'appliance_plan_hours').value, 12);
   });

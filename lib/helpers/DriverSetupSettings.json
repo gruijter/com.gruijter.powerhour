@@ -4260,6 +4260,21 @@
           "forecast",
           "plan"
         ]
+      },
+      "empty": {
+        "en": "None: only learning, no start advice.",
+        "nl": "Geen: alleen leren, geen startadvies.",
+        "de": "Keine: nur lernen, kein Startrat.",
+        "fr": "Aucune : apprentissage seul, pas de conseil de démarrage.",
+        "it": "Nessuno: solo apprendimento, nessun consiglio di avvio.",
+        "sv": "Ingen: bara inlärning, inga startråd.",
+        "no": "Ingen: bare læring, ingen startråd.",
+        "es": "Ninguna: solo aprendizaje, sin consejo de inicio.",
+        "da": "Ingen: kun læring, intet startråd.",
+        "pl": "Brak: tylko nauka, bez porady startu.",
+        "ru": "Нет: только обучение, без совета запуска.",
+        "ar": "لا شيء: تعلّم فقط، بلا نصيحة بدء.",
+        "ko": "없음: 학습만 하고 시작 추천은 없습니다."
       }
     },
     "appliance_plan_hours": {
@@ -4299,11 +4314,8 @@
         "ko": "시작은 그 시각보다 최대 이만큼 앞섭니다."
       },
       "showIf": {
-        "id": "appliance_mode",
-        "values": [
-          "forecast",
-          "plan"
-        ]
+        "id": "appliance_ready_by",
+        "not": ""
       }
     },
     "climate": {
@@ -4473,6 +4485,21 @@
         "ru": "PbtH завершает программу до ближайшего из этих времён, которое ещё достижимо.",
         "ar": "يُنهي PbtH البرنامج قبل أقرب وقت من هذه الأوقات لا يزال ممكنًا.",
         "ko": "PbtH는 아직 가능한 가장 가까운 시각 전에 프로그램을 끝냅니다."
+      },
+      "empty": {
+        "en": "None: ready within the hours below.",
+        "nl": "Geen: klaar binnen het aantal uren hieronder.",
+        "de": "Keine: fertig innerhalb der Stunden unten.",
+        "fr": "Aucune : prêt dans le nombre d'heures ci-dessous.",
+        "it": "Nessuno: pronto entro le ore qui sotto.",
+        "sv": "Ingen: klar inom timmarna nedan.",
+        "no": "Ingen: ferdig innen timene under.",
+        "es": "Ninguna: listo en las horas de abajo.",
+        "da": "Ingen: færdig inden for timerne nedenfor.",
+        "pl": "Brak: gotowe w ciągu godzin poniżej.",
+        "ru": "Нет: готово в течение часов ниже.",
+        "ar": "لا شيء: جاهز خلال الساعات أدناه.",
+        "ko": "없음: 아래 시간 안에 끝납니다."
       }
     },
     "smart_max_hours": {
@@ -4510,6 +4537,10 @@
         "ru": "Без времён: программа готова через столько часов после включения удалённого запуска.",
         "ar": "بدون أوقات: يكون البرنامج جاهزًا بعد هذا العدد من الساعات من تفعيل التشغيل عن بُعد.",
         "ko": "시각이 없으면: 원격 시작을 켠 뒤 이 시간 안에 프로그램이 끝납니다."
+      },
+      "showIf": {
+        "id": "smart_ready_by",
+        "value": ""
       }
     },
     "smart_start": {

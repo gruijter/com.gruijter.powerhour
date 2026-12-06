@@ -46,6 +46,7 @@ module.exports = async (ROOT, {
       drivers: { getDriver: (id) => ({ getDevices: () => others[id] || [] }) },
       app: { manifest, api },
       settings: { get: () => null },
+      on: () => {},
       ...timers,
     },
     log: () => {},
