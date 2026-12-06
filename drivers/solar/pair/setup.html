@@ -130,62 +130,6 @@
 				});
 				render();
 				[list, add, hidden].forEach((n) => group.appendChild(n));
-			} else if (s.type === 'windows') {
-				const hidden = el('input', { type: 'hidden', id: `set_${s.id}`, value: s.value || '' });
-				const pad = (n) => String(n).padStart(2, '0');
-				const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-				const toMin = (t) => {
-					const [h, m = '0'] = String(t).split(':');
-					return Number(h) * 60 + Number(m);
-				};
-				if (!String(hidden.value).trim()) hidden.value = '00:00-24:00';
-				const rows = String(hidden.value).split(/[;,]/).map((p) => p.trim().split('-')).filter((p) => p.length === 2)
-					.map((p) => [toMin(p[0]), toMin(p[1])]).filter((r) => r.every(Number.isFinite));
-				const list = el('div');
-				const write = () => {
-					hidden.value = rows.map((r) => `${hhmm(r[0])}-${hhmm(r[1])}`).join(', ');
-				};
-				const select = (r, k) => {
-					const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;width:auto;box-sizing:border-box' });
-					const times = [];
-					for (let m = k ? 60 : 0; m <= (k ? 1440 : 1380); m += 60) times.push(m);
-					if (!times.includes(r[k])) times.push(r[k]);
-					times.sort((a, b) => a - b).forEach((m) => sel.appendChild(option(m, hhmm(m), r[k])));
-					sel.addEventListener('change', () => {
-						r[k] = Number(sel.value);
-						write();
-					});
-					return sel;
-				};
-				const render = () => {
-					list.innerHTML = '';
-					rows.forEach((r, i) => {
-						const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
-						const remove = el('button', {
-							className: 'homey-button-transparent', textContent: '✕', type: 'button', style: 'flex:0 0 auto;width:auto;min-width:0;padding:0 8px',
-						});
-						remove.addEventListener('click', () => {
-							rows.splice(i, 1);
-							write();
-							render();
-							paginate();
-						});
-						[select(r, 0), el('span', { textContent: Homey.__('repair.setup_window_until') }), select(r, 1), remove].forEach((n) => line.appendChild(n));
-						list.appendChild(line);
-					});
-				};
-				const add = el('button', {
-					className: 'homey-button-transparent', type: 'button', textContent: Homey.__('repair.setup_window_add'), style: 'width:auto;min-width:0;padding-left:0',
-				});
-				add.addEventListener('click', () => {
-					const start = rows.length ? rows[rows.length - 1][1] % 1440 : 420;
-					rows.push([start, Math.min(1440, start + 300)]);
-					write();
-					render();
-					paginate();
-				});
-				render();
-				[list, add, hidden].forEach((n) => group.appendChild(n));
 			} else {
 				const field = el('input', {
 					className: 'homey-form-input', type: s.type === 'number' ? 'number' : 'text', id: `set_${s.id}`, value: s.value,

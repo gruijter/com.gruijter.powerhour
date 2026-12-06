@@ -31,19 +31,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "One extra start, apart from the start windows. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
-    "nl": "Eén extra start, los van de startvensters. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
-    "de": "Ein zusätzlicher Start, unabhängig von den Startfenstern. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
-    "fr": "Un démarrage en plus, indépendant des plages de démarrage. Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
-    "it": "Un avvio in più, indipendente dalle finestre di avvio. Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
-    "sv": "En extra start, fristående från startfönstren. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
-    "no": "Én ekstra start, uavhengig av startvinduene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
-    "es": "Un inicio extra, aparte de las ventanas de inicio. Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
-    "da": "Én ekstra start, uafhængig af startvinduerne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
-    "pl": "Jeden dodatkowy start, niezależny od okien startu. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
-    "ru": "Один дополнительный запуск, независимо от окон запуска. Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
-    "ar": "بدء إضافي واحد، مستقل عن نوافذ البدء. يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
-    "ko": "시작 시간대와 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
+    "en": "One extra start, apart from the \"Ready by\" times. Shows at \"Next start\"; \"Time to start\" fires then. Moves along with prices.",
+    "nl": "Eén extra start, los van de \"Klaar vóór\"-tijden. Staat bij \"Volgende start\"; \"Tijd om te starten\" gaat dan af. Schuift mee met de prijzen.",
+    "de": "Ein zusätzlicher Start, unabhängig von den \"Fertig bis\"-Zeiten. Steht bei \"Nächster Start\"; \"Zeit zum Starten\" löst dann aus. Folgt den Preisen.",
+    "fr": "Un démarrage en plus, indépendant des heures « Prêt avant ». Affiché à « Prochain démarrage » ; « Heure de démarrer » se déclenche alors. Suit les prix.",
+    "it": "Un avvio in più, indipendente dagli orari \"Pronto entro\". Appare in \"Prossimo avvio\"; \"Ora di avviare\" scatta allora. Segue i prezzi.",
+    "sv": "En extra start, fristående från \"Klar före\"-tiderna. Visas vid \"Nästa start\"; \"Dags att starta\" utlöses då. Följer priserna.",
+    "no": "Én ekstra start, uavhengig av \"Ferdig før\"-tidene. Vises ved \"Neste start\"; \"Tid for å starte\" utløses da. Følger prisene.",
+    "es": "Un inicio extra, aparte de las horas \"Listo antes de\". Se muestra en \"Próximo inicio\"; \"Hora de iniciar\" se activa entonces. Sigue los precios.",
+    "da": "Én ekstra start, uafhængig af \"Færdig før\"-tidspunkterne. Vises ved \"Næste start\"; \"Tid til at starte\" udløses da. Følger priserne.",
+    "pl": "Jeden dodatkowy start, niezależny od godzin „Gotowe przed”. Widoczny w „Następny start”; „Czas na start” wyzwala się wtedy. Podąża za cenami.",
+    "ru": "Один дополнительный запуск, независимо от времён «Готово к». Показан в «Следующий запуск»; тогда срабатывает «Время запуска». Следует за ценами.",
+    "ar": "بدء إضافي واحد، مستقل عن أوقات \"جاهز قبل\". يظهر في \"البدء التالي\"؛ ويعمل \"وقت البدء\" حينها. يتبع الأسعار.",
+    "ko": "'완료 시각'과 별개인 추가 시작 1회. '다음 시작'에 표시되고 그때 '시작할 시간'이 실행됩니다. 가격에 따라 움직입니다."
   },
   "args": [
     {

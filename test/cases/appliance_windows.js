@@ -2,8 +2,8 @@
 
 'use strict';
 
-// Start windows of program appliances: parsing, occurrences, the proposal at pairing, and the
-// device's "Time to start" per window. Run: node test/cases/appliance_windows.js
+// "Ready by" times of program appliances: parsing, occurrences, migration from start windows, and the
+// device's "Time to start" per time. Run: node test/cases/appliance_windows.js
 
 const assert = require('assert');
 const Module = require('module');
@@ -59,12 +59,15 @@ const cheapAt = (ms) => {
   return (h >= 10 && h < 12) || (h >= 20 && h < 22) ? 0.10 : 0.30;
 };
 
-const device = ({ windows = '06:00-14:00, 14:00-23:00', planning = true } = {}) => {
+const device = ({ readyBy = '14:00, 23:30', planHours = 8, planning = true } = {}) => {
   const fired = [];
   const dev = Object.create(PowerDevice.prototype);
   Object.assign(dev, {
     applianceModel: dishwasher(),
-    applianceWindows: ApplianceWindows.parse(windows),
+    applianceReadyTimes: ApplianceWindows.parseTimes(readyBy),
+    settings: { appliance_ready_by: readyBy, appliance_plan_hours: planHours },
+    getSettings: () => dev.settings,
+    setSettings: async (set) => Object.assign(dev.settings, set),
     applianceWindowDone: {},
     appliancePlan: null,
     appliancePlanning: planning,
@@ -101,45 +104,55 @@ const runDay = async (dev, day) => {
 
 (async () => {
   await test('parse and format', () => {
-    assert.deepStrictEqual(ApplianceWindows.parse(''), []);
-    assert.strictEqual(ApplianceWindows.format(ApplianceWindows.parse('7-12; 18:30–23')), '07:00-12:00, 18:30-23:00');
-    assert.strictEqual(ApplianceWindows.format(ApplianceWindows.parse('22:00-07:00')), '22:00-07:00');
-    assert.strictEqual(ApplianceWindows.parse('18-'), null);
-    assert.strictEqual(ApplianceWindows.parse('12-12'), null);
-    assert.strictEqual(ApplianceWindows.parse('25-26'), null);
+    assert.deepStrictEqual(ApplianceWindows.parseTimes(''), []);
+    assert.strictEqual(ApplianceWindows.formatTimes(ApplianceWindows.parseTimes('23:30 7')), '07:00, 23:30');
+    assert.strictEqual(ApplianceWindows.parseTimes('25:00'), null);
   });
 
-  await test('occurrences: over midnight and the DST change', () => {
-    const night = ApplianceWindows.occurrences(ApplianceWindows.parse('22:00-07:00'), at('2026-11-20T12:00:00'), at('2026-11-21T12:00:00'), TZ);
-    assert.strictEqual(night.length, 1);
-    assert.strictEqual(night[0].toMs - night[0].fromMs, 9 * 60 * MIN);
-    const dst = ApplianceWindows.occurrences(ApplianceWindows.parse('01:00-04:00'), Date.parse('2026-03-29T00:00:00Z') - 60 * MIN, Date.parse('2026-03-29T12:00:00Z'), TZ);
+  await test('occurrences: start between plan hours before and the program length before the time', () => {
+    const runMs = 90 * MIN;
+    const occ = ApplianceWindows.readyOccurrences([7], 12, runMs, at('2026-11-20T12:00:00'), at('2026-11-21T12:00:00'), TZ);
+    assert.strictEqual(occ.length, 1);
+    assert.strictEqual(occ[0].fromMs, at('2026-11-20T19:00:00'));
+    assert.strictEqual(occ[0].toMs, at('2026-11-21T05:30:00'));
+    const two = ApplianceWindows.readyOccurrences([7, 12], 12, runMs, at('2026-11-21T00:00:00'), at('2026-11-21T12:00:00'), TZ);
+    assert.strictEqual(two[1].fromMs, two[0].toMs, 'no overlap');
+    const dst = ApplianceWindows.readyOccurrences([4], 3, 0, Date.parse('2026-03-29T00:00:00Z') - 60 * MIN, Date.parse('2026-03-29T12:00:00Z'), TZ);
     assert.strictEqual(dst.length, 1);
-    assert.strictEqual(dst[0].toMs - dst[0].fromMs, 2 * 60 * MIN);
+    assert.strictEqual(dst[0].toMs - dst[0].fromMs, 3 * 60 * MIN);
   });
 
-  await test('proposal from learned starts', () => {
-    assert.strictEqual(ApplianceWindows.propose(dishwasher().runs, TZ), '20:00-23:00');
-    const two = [8, 8.5, 9, 19, 20, 20.5].map((h) => ({ start: at('2026-11-02T00:00:00') + h * 60 * MIN }));
-    assert.strictEqual(ApplianceWindows.propose(two, TZ), '08:00-11:00, 19:00-22:00');
-    assert.strictEqual(ApplianceWindows.propose([], TZ), '');
+  await test('start windows become ready-by times once', async () => {
+    const { dev } = device();
+    dev.settings = { appliance_windows: '06:00-12:30, 15:30-22:00' };
+    await dev.migrateApplianceWindows();
+    assert.strictEqual(dev.settings.appliance_ready_by, '14:00, 23:30');
+    assert.strictEqual(dev.settings.appliance_plan_hours, 8);
+    assert.strictEqual(dev.settings.appliance_windows, '');
+    dev.settings.appliance_windows = '01:00-02:00';
+    await dev.migrateApplianceWindows();
+    assert.strictEqual(dev.settings.appliance_ready_by, '14:00, 23:30', 'not twice');
+    dev.settings = { appliance_windows: '00:00-24:00' };
+    await dev.migrateApplianceWindows();
+    assert.strictEqual(dev.settings.appliance_ready_by, '', 'whole day was the empty default');
+    assert.strictEqual(dev.settings.appliance_plan_hours, 12);
   });
 
-  await test('one "Time to start" per window, at the cheapest start', async () => {
+  await test('one "Time to start" per time, at the cheapest start', async () => {
     const { dev, fired } = device();
     await runDay(dev, '2026-11-20');
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['10:00', '20:00']);
     assert.ok(fired.every((f) => f.tokens.cost > 0));
   });
 
-  await test('a program already run in the window: no start', async () => {
+  await test('a program already run before the time: no start', async () => {
     const { dev, fired } = device();
     dev.applianceModel.runs = [...dev.applianceModel.runs, { start: at('2026-11-20T08:00:00'), end: at('2026-11-20T09:30:00'), kwh: [] }];
     await runDay(dev, '2026-11-20');
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['20:00']);
   });
 
-  await test('window and flow plan at the same time: one "Time to start"', async () => {
+  await test('ready-by and flow plan at the same time: one "Time to start"', async () => {
     const { dev, fired } = device();
     dev.appliancePlan = {
       startMs: at('2026-11-20T10:00:00'), deadline: at('2026-11-20T10:00:00'), notified: false, createdMs: at('2026-11-20T04:00:00'),
@@ -158,14 +171,14 @@ const runDay = async (dev, day) => {
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['10:00']);
   });
 
-  await test('a flow plan does not change the windows', async () => {
+  await test('a flow plan does not change the ready-by starts', async () => {
     const { dev, fired } = device();
     dev.appliancePlan = { startMs: at('2026-11-20T21:00:00'), deadline: at('2026-11-20T22:00:00') };
     await runDay(dev, '2026-11-20');
     assert.deepStrictEqual(fired.map((f) => localHhmm(f.t)), ['10:00', '20:00']);
   });
 
-  await test('flow starts it: the windows are the forecast', () => {
+  await test('flow starts it: the ready-by starts are the forecast', () => {
     const { dev } = device();
     const days = dev.forecastDays();
     const tomorrow = TimeHelpers.getLocalMidnightUTC(new Date(Date.now() + 26 * 60 * MIN), TZ).getTime();
@@ -175,14 +188,14 @@ const runDay = async (dev, day) => {
     assert.ok(days.dates.length >= 7);
   });
 
-  await test('self-started: windows are advice, forecast stays habit', () => {
+  await test('self-started: ready-by starts are advice, forecast stays habit', () => {
     const { dev } = device({ planning: false });
     assert.strictEqual(dev.forecastDays(), null);
     assert.strictEqual(dev.nextRun().source, 'window');
   });
 
-  await test('flow starts it, no windows: only the flow plan is forecast', () => {
-    const { dev } = device({ windows: '' });
+  await test('flow starts it, no times: only the flow plan is forecast', () => {
+    const { dev } = device({ readyBy: '' });
     const now = Date.now();
     const profile = dev.getApplianceProfile();
     const series = () => ApplianceModel.getForecastSeries(dev.applianceModel, profile, now, now + 48 * 60 * MIN, now, TZ, dev.appliancePlan, cheapAt, dev.forecastDays());
@@ -195,7 +208,7 @@ const runDay = async (dev, day) => {
   });
 
   await test('self-started, day not used: no habit that day', async () => {
-    const { dev } = device({ windows: '', planning: false });
+    const { dev } = device({ readyBy: '', planning: false });
     const now = Date.now();
     const profile = dev.getApplianceProfile();
     const today = dev.pickerDate('today');

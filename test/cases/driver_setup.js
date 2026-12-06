@@ -344,26 +344,37 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.peakPreset, 'none');
   });
 
-  await test('power: pairing asks appliance, start windows and price on two screens', async () => {
+  await test('power: pairing asks appliance, ready-by times and price on two screens', async () => {
     const { view } = await pairView(await fakeDriver(PowerDriver), { source_device_type: 'Homey device' });
     assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['appliance', 'price']);
-    assert.strictEqual(byId(view, 'appliance_windows').step, 'appliance');
-    assert.deepStrictEqual(byId(view, 'appliance_windows').showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
+    ['appliance_ready_by', 'appliance_plan_hours'].forEach((id) => {
+      assert.strictEqual(byId(view, id).step, 'appliance');
+      assert.deepStrictEqual(byId(view, id).showIf, { id: 'appliance_mode', values: ['forecast', 'plan'] });
+    });
+    assert.strictEqual(byId(view, 'appliance_ready_by').value, '');
+    assert.strictEqual(byId(view, 'appliance_plan_hours').value, 12);
+  });
+
+  await test('power: ready-by times and plan hours are saved at pairing', async () => {
+    const { view, handlers } = await pairView(await fakeDriver(PowerDriver), { source_device_type: 'Homey device' });
+    const { device } = await handlers.setup_set(values(view, { appliance_mode: 'forecast', appliance_ready_by: '19:00 7:00', appliance_plan_hours: '10' }));
+    assert.strictEqual(device.settings.appliance_ready_by, '07:00, 19:00');
+    assert.strictEqual(Number(device.settings.appliance_plan_hours), 10);
     assert.ok(!byId(view, 'climate'));
     assert.deepStrictEqual(byId(view, 'appliance_mode').options.map((o) => o.id), ['off', 'forecast', 'climate']);
     assert.ok(view.steps.find((s) => s.id === byId(view, 'markup_month').step).hidden);
   });
 
-  await test('power: heating or cooling is the climate setting, windows checked', async () => {
+  await test('power: heating or cooling is the climate setting, ready-by times checked', async () => {
     const driver = await fakeDriver(PowerDriver);
-    const parsed = { appliance_mode: 'climate', appliance_windows: '7-12,18:00 - 23:00' };
+    const parsed = { appliance_mode: 'climate', appliance_ready_by: '18:00 7:00' };
     driver.setupParsed(parsed);
     assert.strictEqual(parsed.climate, true);
-    assert.strictEqual(parsed.appliance_windows, '07:00-12:00, 18:00-23:00');
+    assert.strictEqual(parsed.appliance_ready_by, '07:00, 18:00');
     const plan = { appliance_mode: 'plan' };
     driver.setupParsed(plan);
     assert.strictEqual(plan.climate, false);
-    assert.throws(() => driver.setupParsed({ appliance_windows: '18-' }));
+    assert.throws(() => driver.setupParsed({ appliance_ready_by: '25:00' }));
     assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'off', climate: true }), 'climate');
     assert.strictEqual(PowerDriver.setupMode({ source_device_type: 'Homey device', appliance_mode: 'plan', climate: false }), 'forecast');
     assert.strictEqual(PowerDriver.applianceMode({ source_device_type: 'Homey device', appliance_mode: 'climate' }), 'off');

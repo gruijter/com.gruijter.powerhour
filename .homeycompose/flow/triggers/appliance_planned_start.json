@@ -16,19 +16,19 @@
   },
   "highlight": true,
   "hint": {
-    "en": "Once per start window at the cheapest start, and at a start planned by flow. Start the program here, or send a message.",
-    "nl": "Eén keer per startvenster op de goedkoopste start, en op een start gepland via flow. Start hier het programma, of stuur een bericht.",
-    "de": "Einmal pro Startfenster beim günstigsten Start und bei einem per Flow geplanten Start. Starten Sie hier das Programm oder senden Sie eine Nachricht.",
-    "fr": "Une fois par plage de démarrage au démarrage le moins cher, et à un démarrage planifié par flow. Lancez ici le programme, ou envoyez un message.",
-    "it": "Una volta per finestra di avvio all'avvio più economico, e a un avvio pianificato tramite flow. Avvia qui il programma o invia un messaggio.",
-    "sv": "En gång per startfönster vid den billigaste starten, och vid en start planerad via Flow. Starta programmet här, eller skicka ett meddelande.",
-    "no": "Én gang per startvindu ved den billigste starten, og ved en start planlagt via Flow. Start programmet her, eller send en melding.",
-    "es": "Una vez por ventana de inicio en el inicio más barato, y en un inicio planificado por Flow. Inicie aquí el programa o envíe un mensaje.",
-    "da": "Én gang pr. startvindue ved den billigste start, og ved en start planlagt via flow. Start programmet her, eller send en besked.",
-    "pl": "Raz na okno startu przy najtańszym starcie oraz przy starcie zaplanowanym przez flow. Uruchom tu program lub wyślij wiadomość.",
-    "ru": "Один раз за окно запуска в самый дешёвый момент, а также при запуске, запланированном через Flow. Запустите здесь программу или отправьте сообщение.",
-    "ar": "مرة لكل نافذة بدء عند أرخص بدء، وعند بدء مخطط عبر Flow. ابدأ البرنامج هنا، أو أرسل رسالة.",
-    "ko": "시작 시간대마다 가장 저렴한 시작에 한 번, 그리고 Flow로 계획한 시작에 실행됩니다. 여기서 프로그램을 시작하거나 메시지를 보내세요."
+    "en": "Once per \"Ready by\" time, at the cheapest start, and at a start planned by flow. Start the program here, or send a message.",
+    "nl": "Eén keer per \"Klaar vóór\"-tijd, op de goedkoopste start, en op een start gepland via flow. Start hier het programma, of stuur een bericht.",
+    "de": "Einmal pro \"Fertig bis\"-Zeit beim günstigsten Start und bei einem per Flow geplanten Start. Starten Sie hier das Programm oder senden Sie eine Nachricht.",
+    "fr": "Une fois par heure « Prêt avant », au démarrage le moins cher, et à un démarrage planifié par flow. Lancez ici le programme, ou envoyez un message.",
+    "it": "Una volta per orario \"Pronto entro\", all'avvio più economico, e a un avvio pianificato tramite flow. Avvia qui il programma o invia un messaggio.",
+    "sv": "En gång per \"Klar före\"-tid, vid den billigaste starten, och vid en start planerad via Flow. Starta programmet här, eller skicka ett meddelande.",
+    "no": "Én gang per \"Ferdig før\"-tid, ved den billigste starten, og ved en start planlagt via Flow. Start programmet her, eller send en melding.",
+    "es": "Una vez por hora \"Listo antes de\", en el inicio más barato, y en un inicio planificado por Flow. Inicie aquí el programa o envíe un mensaje.",
+    "da": "Én gang pr. \"Færdig før\"-tidspunkt, ved den billigste start, og ved en start planlagt via flow. Start programmet her, eller send en besked.",
+    "pl": "Raz na godzinę „Gotowe przed”, przy najtańszym starcie oraz przy starcie zaplanowanym przez flow. Uruchom tu program lub wyślij wiadomość.",
+    "ru": "Один раз на каждое время «Готово к», в самый дешёвый момент, а также при запуске, запланированном через Flow. Запустите здесь программу или отправьте сообщение.",
+    "ar": "مرة لكل وقت \"جاهز قبل\"، عند أرخص بدء، وعند بدء مخطط عبر Flow. ابدأ البرنامج هنا، أو أرسل رسالة.",
+    "ko": "'완료 시각'마다 가장 저렴한 시작에 한 번, 그리고 Flow로 계획한 시작에 실행됩니다. 여기서 프로그램을 시작하거나 메시지를 보내세요."
   },
   "args": [
     {

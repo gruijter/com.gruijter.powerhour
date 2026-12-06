@@ -36,7 +36,7 @@ const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
-  { id: 'appliance', ids: ['appliance_mode', 'appliance_windows'] },
+  { id: 'appliance', ids: ['appliance_mode', 'appliance_ready_by', 'appliance_plan_hours'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS], repairOnlyIds: MARKUP_IDS },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'decimals_meter'], repairOnly: true },
@@ -169,10 +169,10 @@ class PowerDriver extends GenericDriver {
 
   setupParsed(settings) {
     if (settings.appliance_mode !== undefined) settings.climate = settings.appliance_mode === 'climate';
-    if (settings.appliance_windows !== undefined) {
-      const windows = ApplianceWindows.parse(settings.appliance_windows);
-      if (windows === null) throw Error(this.homey.__('error_appliance_windows', { text: settings.appliance_windows }));
-      settings.appliance_windows = ApplianceWindows.format(windows);
+    if (settings.appliance_ready_by !== undefined) {
+      const times = ApplianceWindows.parseTimes(settings.appliance_ready_by);
+      if (times === null) throw Error(this.homey.__('error_ready_by', { text: settings.appliance_ready_by }));
+      settings.appliance_ready_by = ApplianceWindows.formatTimes(times);
     }
   }
 
@@ -204,7 +204,7 @@ class PowerDriver extends GenericDriver {
     const timezone = this.homey.clock.getTimezone();
     const model = ApplianceModel.learnHistory(ApplianceModel.initModel(), entries, { timezone });
     if (!ApplianceModel.isProgramAppliance(model)) return {};
-    const proposal = { appliance_mode: 'forecast', appliance_windows: ApplianceWindows.propose(model.runs, timezone) };
+    const proposal = { appliance_mode: 'forecast' };
     this.log('setup proposal from history:', source.name, proposal, `${model.runs.length} runs`);
     return proposal;
   }

@@ -58,6 +58,9 @@ const { SLOT_MS } = ApplianceModel;
 const PLANNED_START_MS = 30 * 60 * 1000;
 const PLAN_LEAD_MS = 2 * 60 * 60 * 1000;
 const WINDOW_HORIZON_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_PLAN_H = 12;
+const MAX_PLAN_H = 24;
+const DEFAULT_RUN_MIN = 120;
 
 class PowerDevice extends GenericDevice {
 
@@ -91,7 +94,8 @@ class PowerDevice extends GenericDevice {
     }
     this.applianceModel = (await this.getStoreValue('applianceModel')) || ApplianceModel.initModel();
     this.appliancePlan = (await this.getStoreValue('appliancePlan')) || null;
-    this.applianceWindows = ApplianceWindows.parse(this.getSettings().appliance_windows) || [];
+    await this.migrateApplianceWindows();
+    this.applianceReadyTimes = ApplianceWindows.parseTimes(this.getSettings().appliance_ready_by) || [];
     this.applianceWindowDone = (await this.getStoreValue('applianceWindowDone')) || {};
     for (const key of ['applianceReadyBy', 'applianceAdvice', 'applianceDays']) {
       if (this.getStoreKeys().includes(key)) await this.unsetStoreValue(key).catch(this.error);
@@ -563,7 +567,22 @@ class PowerDevice extends GenericDevice {
   }
 
   windowsActive() {
-    return !!(this.applianceWindows && this.applianceWindows.length);
+    return !!(this.applianceReadyTimes && this.applianceReadyTimes.length);
+  }
+
+  async migrateApplianceWindows() {
+    const settings = this.getSettings();
+    const parsed = ApplianceWindows.parse(settings.appliance_windows);
+    if (!parsed || !parsed.length || settings.appliance_ready_by !== undefined) return;
+    const length = (w) => ((w.toH - w.fromH + 24) % 24) || 24;
+    const windows = parsed.filter((w) => length(w) < 24);
+    const profile = this.getApplianceProfile();
+    const runH = (profile ? profile.durationMin : DEFAULT_RUN_MIN) / 60;
+    const quarter = (h) => (Math.ceil(h * 4) / 4) % 24;
+    const times = ApplianceWindows.parseTimes(windows.map((w) => TimeHelpers.formatClock(quarter(w.toH + runH))).join(', ')) || [];
+    const planH = windows.length ? Math.min(MAX_PLAN_H, Math.max(1, Math.ceil(Math.max(...windows.map(length)) + runH))) : DEFAULT_PLAN_H;
+    await this.setSettings({ appliance_ready_by: ApplianceWindows.formatTimes(times), appliance_plan_hours: planH, appliance_windows: '' })
+      .catch(this.error);
   }
 
   ranIn(w) {
@@ -577,7 +596,9 @@ class PowerDevice extends GenericDevice {
     const priceAt = (ms) => this.priceAt(ms);
     const slot = Math.floor(now / SLOT_MS) * SLOT_MS;
     const done = this.applianceWindowDone || {};
-    return ApplianceWindows.occurrences(this.applianceWindows, now, endMs, this.timeZone)
+    const planH = Number(this.getSettings().appliance_plan_hours) || DEFAULT_PLAN_H;
+    const runMs = (profile ? profile.durationMin : DEFAULT_RUN_MIN) * 60000;
+    return ApplianceWindows.readyOccurrences(this.applianceReadyTimes, planH, runMs, now, endMs, this.timeZone)
       .filter((w) => w.toMs > now && !done[w.key] && !this.ranIn(w))
       .map((w) => {
         const fromMs = Math.max(w.fromMs, slot);
@@ -790,9 +811,9 @@ class PowerDevice extends GenericDevice {
 
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     if (EnergyExclude.onlyHomeyEnergy(changedKeys)) return undefined;
-    if (changedKeys.includes('appliance_windows')) {
-      if (ApplianceWindows.parse(newSettings.appliance_windows) === null) {
-        throw Error(this.homey.__('error_appliance_windows', { text: newSettings.appliance_windows }));
+    if (changedKeys.includes('appliance_ready_by') || changedKeys.includes('appliance_plan_hours')) {
+      if (ApplianceWindows.parseTimes(newSettings.appliance_ready_by) === null) {
+        throw Error(this.homey.__('error_ready_by', { text: newSettings.appliance_ready_by }));
       }
       this.migrated = false;
     }

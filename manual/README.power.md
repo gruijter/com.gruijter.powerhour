@@ -10,7 +10,7 @@
 - kWh and money per hour, day, calendar month and year.
 - Any meter: smart plug, energy monitor, heat pump, sub-meter.
 - Shows always-on (standby) power.
-- Learns appliance programs and finds the cheapest start per start window.
+- Learns appliance programs and finds the cheapest start to be ready on time.
 - Compares use with a year budget.
 
 ---
@@ -43,7 +43,7 @@
 - A smart appliance that PbtH or a flow starts (dishwasher, dryer via its app): add it as [Smart Appliance](./README.appliance.md).
 - **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**.
 
-**Start windows**, e.g. `07:00-12:00, 18:00-23:00`: **Time to start** fires once per window, at the cheapest start. Not if the program already ran in that window.
+**Ready by**, e.g. `07:00, 18:00`: **Time to start** fires once per time each day, at the cheapest start that finishes before it. **Plan within (hours)** (default 12): the start is at most that long before the time. Not if the program already ran.
 - **Next start** shows the coming start.
 - **Learned program** (settings): runs, energy, duration, starts per week.
 
