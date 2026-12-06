@@ -206,7 +206,7 @@
     "smart_no_meter": "Pas de prise de mesure",
     "smart_running": "En marche",
     "smart_timeLeft": "Temps restant",
-    "step_smart_text": "Quand le démarrage à distance est activé, Homey planifie le départ le moins cher et signale \"Heure de démarrer\". Ton flow démarre alors l'appareil, ou Homey le fait. L'appareil ne peut pas être démarré à distance ? Ajoute-le alors comme Moniteur électrique.",
+    "step_smart_text": "Quand le démarrage à distance est activé, Homey planifie le départ le moins cher.",
     "setup_time_add": "+ Ajouter une heure"
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",

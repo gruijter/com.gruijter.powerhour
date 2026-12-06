@@ -206,7 +206,7 @@
     "smart_no_meter": "Intet målestik",
     "smart_running": "Kører",
     "smart_timeLeft": "Resterende tid",
-    "step_smart_text": "Når fjernstart er slået til, planlægger Homey den billigste start og giver \"Tid til at starte\". Dit flow starter så apparatet, eller Homey gør det. Kan apparatet ikke startes via fjernstart? Tilføj det så som Strømmonitor.",
+    "step_smart_text": "Når fjernstart er slået til, planlægger Homey den billigste start.",
     "setup_time_add": "+ Tilføj tidspunkt"
   },
   "load_forecast_accuracy": "Gns. afvigelse __mae__ W (__pct__%), bias __bias__ W, __days__ dage",

@@ -60,7 +60,9 @@ module.exports = {
       'meter_power.charged': cap(1234.5, 'kWh', 'Charged'),
       'meter_power.discharged': cap(1100.2, 'kWh', 'Discharged'),
       target_power: cap(0, 'W', 'Setpoint', { setable: true }),
-      target_power_mode: { type: 'enum', value: 'auto', title: 'Mode', setable: true },
+      target_power_mode: {
+        type: 'enum', value: 'auto', title: 'Mode', setable: true,
+      },
     },
   },
   charger: {
@@ -72,7 +74,9 @@ module.exports = {
     capabilitiesObj: {
       measure_power: cap(0, 'W', 'Power'),
       meter_power: cap(3456.7, 'kWh', 'Energy'),
-      evcharger_charging: { type: 'boolean', value: false, title: 'Charging', setable: true },
+      evcharger_charging: {
+        type: 'boolean', value: false, title: 'Charging', setable: true,
+      },
       evcharger_charging_state: { type: 'enum', value: 'plugged_in', title: 'State' },
       target_charger_current: cap(16, 'A', 'Current', { setable: true }),
     },
@@ -87,6 +91,33 @@ module.exports = {
       meter_distance: cap(23456, 'km', 'Odometer'),
       measure_ev_range: cap(260, 'km', 'Range'),
     },
+  },
+  dishwasher: {
+    id: 'dev-dishwasher',
+    name: 'Dishwasher',
+    class: 'dishwasher',
+    driverId: 'homey:app:com.home-connect:dishwasher',
+    capabilitiesObj: {
+      onoff: {
+        type: 'boolean', value: false, title: 'On', setable: true,
+      },
+      'bshc_string.remaining_time': {
+        type: 'string', value: null, title: 'Remaining time', setable: true,
+      },
+      'bshc_string.progress': {
+        type: 'string', value: null, title: 'Progress', setable: true,
+      },
+      remote_control_active: { type: 'boolean', value: true, title: 'Remote control' },
+      remote_control_start_allowed: { type: 'boolean', value: false, title: 'Remote start' },
+    },
+  },
+  dishplug: {
+    id: 'dev-dishplug',
+    name: 'Dishwasher plug',
+    class: 'socket',
+    driverId: 'homey:app:com.fibaro:wall-plug',
+    energyObj: {},
+    capabilitiesObj: { onoff: { type: 'boolean', value: true, title: 'On' }, measure_power: cap(2, 'W', 'Power'), meter_power: cap(123.4, 'kWh', 'Energy') },
   },
 };
 

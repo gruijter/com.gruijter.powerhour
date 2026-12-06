@@ -5,7 +5,7 @@
 const DEVICES = require('./devices');
 
 const SOURCE = {
-  grid: 'P1 meter', power: 'Washing machine plug', gas: 'Gas meter', water: 'Water meter', solar: 'Inverter', battery: 'Home battery', evCharger: 'Wallbox (Kia)',
+  grid: 'P1 meter', power: 'Washing machine plug', gas: 'Gas meter', water: 'Water meter', solar: 'Inverter', battery: 'Home battery', evCharger: 'Wallbox (Kia)', appliance: 'Dishwasher',
 };
 
 const priceDevice = (commodity, group, name) => ({
@@ -32,12 +32,16 @@ module.exports = async (ROOT, {
     },
     insights: { getLogs: async () => [], getLogEntries: async () => ({ values: [] }) },
   };
-  const timers = { setTimeout, clearTimeout, setInterval, clearInterval };
+  const timers = {
+    setTimeout, clearTimeout, setInterval, clearInterval,
+  };
   Object.assign(driver, {
     homey: {
       __: (key, vars) => {
         let t = tr(locale, key);
-        Object.entries(vars || {}).forEach(([k, v]) => { t = t.split(`__${k}__`).join(v); });
+        Object.entries(vars || {}).forEach(([k, v]) => {
+          t = t.split(`__${k}__`).join(v);
+        });
         return t;
       },
       i18n: { getLanguage: () => lang },
@@ -87,7 +91,9 @@ module.exports = async (ROOT, {
       },
       onSettings: async () => {},
       getStoreValue: (k) => store[k],
-      setStoreValue: async (k, v) => { store[k] = v; },
+      setStoreValue: async (k, v) => {
+        store[k] = v;
+      },
       restartDevice: async () => {},
       onRepairAction: async () => {},
       getCurrencyUnit: () => 'kWh',

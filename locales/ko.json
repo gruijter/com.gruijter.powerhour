@@ -206,7 +206,7 @@
     "smart_no_meter": "측정 플러그 없음",
     "smart_running": "작동 중",
     "smart_timeLeft": "남은 시간",
-    "step_smart_text": "원격 시작이 켜져 있으면 Homey가 가장 저렴한 시작을 계획하고 \"시작할 시간\"을 알립니다. 그때 Flow가 기기를 시작하거나 Homey가 직접 시작합니다. 원격으로 시작할 수 없는 기기인가요? 그러면 전력 모니터로 추가하세요.",
+    "step_smart_text": "원격 시작이 켜져 있으면 Homey가 가장 저렴한 시작을 계획합니다.",
     "setup_time_add": "+ 시각 추가"
   },
   "load_forecast_accuracy": "평균 오차 __mae__ W (__pct__%), 편향 __bias__ W, __days__일",

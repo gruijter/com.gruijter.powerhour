@@ -9,6 +9,8 @@
 <style>
 	label.homey-form-radio + .homey-subtitle, label.homey-form-checkbox + .homey-subtitle { margin: -10px 0 16px 26px; }
 	.setup-page-off { display: none !important; }
+	.setup-times-empty > .homey-subtitle { display: none; }
+	.setup-times-head > .homey-form-label { margin-top: 0; }
 	.pbth-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: var(--homey-su-2); background: var(--homey-color-white); }
 	.pbth-prev { padding-left: 0; color: var(--homey-color-mono-60); }
 	.pbth-next { width: 50%; }
@@ -91,7 +93,10 @@
 				};
 				const render = () => {
 					list.innerHTML = '';
-					if (!rows.length && s.empty) list.appendChild(el('div', { textContent: s.empty, style: 'font-size:16px;line-height:24px;padding:4px 0 8px' }));
+					group.classList.toggle('setup-times-empty', !rows.length);
+					const from = s.emptyFrom && input(s.emptyFrom);
+					const empty = s.empty && s.empty.split('__n__').join(from ? from.value : s.emptyValue);
+					if (!rows.length && empty) list.appendChild(el('div', { textContent: empty, style: 'font-size:16px;line-height:24px;padding:4px 0 8px' }));
 					rows.forEach((v, i) => {
 						const line = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' });
 						const sel = el('select', { className: 'homey-form-select', style: 'flex:1 1 auto;min-width:0;width:auto;box-sizing:border-box' });
@@ -121,9 +126,10 @@
 					rows.push(rows.length ? (rows[rows.length - 1] + 360) % 1440 : 585);
 					changed();
 				});
-				const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' });
+				const head = el('div', { className: 'setup-times-head', style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' });
 				[group.lastChild, add].forEach((n) => head.appendChild(n));
 				render();
+				if (s.emptyFrom) box.addEventListener('input', (e) => { if (e.target.id === `set_${s.emptyFrom}`) render(); });
 				[head, list, hidden].forEach((n) => group.appendChild(n));
 			} else {
 				const field = el('input', {

@@ -1,0 +1,1 @@
+{"driver":"appliance","lang":"nl","height":850,"mode":"repair","preset":{"settings":{"smart_max_hours":8,"homey_device_id":"dev-dishplug","homey_device_name":"Dishwasher plug","source_device_type":"Homey device"}},"steps":[{"walk":true}]}
