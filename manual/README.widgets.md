@@ -79,7 +79,7 @@
 
 - **Energy:** Show gas, Show water, Gas kWh per m³ (shows gas in kWh).
 - **Energy flows:** Show gas, Gas kWh per m³, Split home into zones (your Power Monitors per Homey zone), Add Homey Energy to zones (also devices without a Power Monitor). Pick devices to show only those.
-- **Price:** Show 4-week average. No prices yet? Tap **Turn on forecast** for AI prices.
+- **Price:** pick the price device. Show 4-week average. No prices yet? Tap **Turn on forecast** for AI prices.
 - **Solar:** pick one or more Solar Monitors; they are added up.
 - **Battery / EV charger:** pick the device.
 
@@ -90,7 +90,7 @@
 - **kWh or money:** Energy flows has a switch at the top.
 - **Energy:** import and export apart.
 - **Energy flows detail:** flows under 2% are hidden. Tap the right half for more detail (down to 0.5%), the left half for less (up to 10%). Kept per tab.
-- **Climate:** Power Monitors with **Heating or cooling** ticked, plus gas.
+- **Climate:** Power Monitors set to **Heating or cooling**, plus gas.
 - **Home other:** home use minus climate.
 - **Pale bars:** expected values. **Estimated:** a gap in the history is filled in.
 - Graphs and widgets use the same colours. **Red:** charging, import, use. **Blue:** discharging, export. **Green / purple:** lowest / highest prices.

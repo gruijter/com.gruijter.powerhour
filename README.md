@@ -21,7 +21,7 @@ Lowest energy costs, most self-consumption. Set up from your phone.
 - **🔋 Smart battery:** plans charge and discharge on prices, solar and home load. Cheapest total, including losses and wear. [How](./manual/README.battery.md#how-smart-works)
 - **🚗 Smart EV charging:** learns when you leave, charges at the cheapest hours or on solar, ready on time. [How](./manual/README.evCharger.md#how-smart-works)
 - **☀️ Self-learning solar forecast:** no orientation or panel data needed. Learns shade by itself. [How](./manual/README.solar.md#how-the-forecast-works)
-- **⚡ Appliances:** learns programs, plans the cheapest start for the washing machine or dishwasher. [How](./manual/README.power.md#appliance-forecast--planner)
+- **⚡ Appliances:** learns programs, plans the cheapest start for the washing machine or dishwasher. [How](./manual/README.power.md#what-does-this-appliance-do)
 
 **No battery? No problem.** Prices, meters, forecasts, EV charging and appliances all work without one.
 

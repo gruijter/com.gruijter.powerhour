@@ -60,7 +60,7 @@
 - **No flapping:** short pauses are bridged, short sessions extended to the **Min. charging time**.
 - **No SoC known:** plans on the usual energy per session.
 
-**Learns your driving:** departure times and trip use per weekday. Short trips (< **Min. trip use**) and away periods are not learned.
+**Learns your driving:** departure times and trip use per weekday. Short trips (< **Min. trip use**) and away periods are not learned. Off: untick **Learn driving pattern**. **Retrain departure learning** (maintenance): start again.
 
 ---
 

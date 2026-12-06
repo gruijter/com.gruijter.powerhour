@@ -72,7 +72,7 @@
 - Appliances with a forecast add their expected runs.
 - **Extra load** (flow): a known load, e.g. legionella run, without learning it.
 - **Forecast accuracy** in the settings.
-- **Retrain home load forecast** (button): start again.
+- **Retrain home load forecast** (maintenance): start again.
 
 ---
 

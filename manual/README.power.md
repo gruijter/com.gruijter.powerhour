@@ -19,13 +19,13 @@
 
 1. **Add Device** → **Power by the Hour** → **Power Monitor**.
 2. Pick the device. Likely ones first.
-3. **What is connected?** Proposed from the last 14 days. Pick the price. Done.
+3. **What does this appliance do?** Proposed from the last 14 days. Pick the price. Done.
 
 - **Use Watt as source:** only without a kWh meter.
 - **Has daily reset:** the meter resets at midnight.
 - **Homey Energy totals:** pair `HOMEY_ENERGY_SMARTMETERS`, `_SOLARPANELS` or `_DEVICES`.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**. Only a virtual meter shows up in Homey Energy; others would count twice.
-- **Repair:** other source, device values, mode, fixed costs, budget, fix totals. The device settings only show the values.
+- **Repair:** other source, device values, appliance choice, fixed costs, budget, fix totals. The device settings only show the values.
 
 ---
 
@@ -36,16 +36,17 @@
 
 ---
 
-## What is connected?
+## What does this appliance do?
 
-- **Just measure use:** TV, fridge, desk.
-- **Appliance with programs, I start it myself:** washing machine, dryer. Forecast from your habits. **Time to start** gives advice, e.g. to WhatsApp or a speaker. Not using it today or tomorrow? Set **Start today** / **Start tomorrow** to Not used.
+- **Just measure:** TV, fridge, desk.
+- **Programs, I start them:** washing machine, dryer. Forecast from your habits. **Time to start** gives advice, e.g. to WhatsApp or a speaker. Not using it today or tomorrow? Set **Start today** / **Start tomorrow** to Not used.
 - A smart appliance that Homey or a flow starts (dishwasher, dryer via its app): add it as [Smart Appliance](./README.appliance.md).
 - **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**.
 
 **Ready by**, e.g. `07:00, 18:00`: **Time to start** fires once per time each day, at the cheapest start that finishes before it. **Plan within (hours)** (default 12): the start is at most that long before the time. Not if the program already ran.
 - **Next start** shows the coming start.
 - **Learned program** (settings): runs, energy, duration, starts per week.
+- **Retrain appliance forecast** (maintenance): start learning again.
 
 ---
 

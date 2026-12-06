@@ -23,7 +23,7 @@
 4. **Ready by**: times, e.g. `09:45, 15:45`. The program is ready before the first time that is still possible.
 
 - **Start the appliance:** Homey sends the start command. Off: your flow starts it on **Time to start**.
-- No times: ready within **Ready within (hours)**, default 12.
+- No times: ready within **Plan within (hours)** after remote start is on (default 12, change via Repair).
 - Remote start off before the start: the plan is cancelled.
 
 ---
@@ -31,3 +31,6 @@
 ## Flow cards
 
 Same as the [Power Monitor](./README.power.md#flow-cards) appliance cards: **Time to start**, program started/finished, plan or cancel a start.
+Also: set fixed cost per hour, day or month; set fixed tariff or fixed export tariff.
+
+**Retrain appliance forecast** (maintenance): start learning again.
