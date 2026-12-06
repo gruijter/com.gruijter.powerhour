@@ -18,6 +18,8 @@
 
 ## Setup
 
+🎬 [Get started in 3 steps (video)](https://www.youtube.com/watch?v=n6_grpBxgxU&t=36s)
+
 1. **Add Device** → **Power by the Hour** → **Grid Monitor**.
 2. Pick your P1 meter or main meter.
 3. Pick the price (in Belgium, Norway and Sweden also the capacity tariff). Done.

@@ -3,6 +3,8 @@
 **Your own Energy Management System (EMS) on Homey.**
 Lowest energy costs, most self-consumption. Set up from your phone.
 
+🎬 [What it does (video)](https://www.youtube.com/watch?v=5P4lvf8NeCU) · [All videos](https://www.youtube.com/playlist?list=PLSjD4fdicsQs)
+
 <img src="./assets/images/large.jpg" alt="Power by the Hour" width="500"/>
 
 ---
@@ -72,6 +74,8 @@ Add them to a Homey dashboard. [Guide](./manual/README.widgets.md)
 ---
 
 ## 🚀 Quick Start
+
+🎬 [Get started in 3 steps (video)](https://www.youtube.com/watch?v=n6_grpBxgxU) · [From v8 to v9 in 5 steps (video)](https://www.youtube.com/watch?v=ro2t0mFj1F0)
 
 1. Add an **Energy Price** device: zone and contract, tariff group `1`. Only a fixed price? Skip this and choose **Fixed tariff** in each meter.
 2. Add a **Grid Monitor**: pick your P1 or main meter.

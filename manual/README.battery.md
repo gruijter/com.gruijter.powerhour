@@ -17,6 +17,8 @@ The heart of the EMS. [← Overview](../README.md)
 
 ## Setup
 
+🎬 [Set up your battery and pick the right mode (video)](https://www.youtube.com/watch?v=gp3sD1o9J_U)
+
 1. **Add Device** → **Power by the Hour** → **Smart Battery**.
 2. Pick your battery.
 3. Check capacity and max. charge/discharge power (proposed from Insights). Done.
@@ -46,6 +48,8 @@ The heart of the EMS. [← Overview](../README.md)
 ---
 
 ## How Smart works
+
+🎬 [How the Smart Battery thinks (video)](https://www.youtube.com/watch?v=e8TOrBe5vFs)
 
 **When:** every 15 minutes, on new prices, and when the SoC drifts from the plan.
 

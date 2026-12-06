@@ -18,6 +18,8 @@
 
 ## Setup
 
+🎬 [Charge your car cheaply, ready when you leave (video)](https://www.youtube.com/watch?v=4O0LqCpMzkk)
+
 1. **Add Device** → **Power by the Hour** → **Smart EV Charger**.
 2. Pick charger + car (*Car (Charger)*, listed first) or the charger alone (charger icon).
 3. Check battery capacity, reserve level, daily maximum and price. Done.

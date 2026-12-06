@@ -24,6 +24,8 @@
 
 ## Setup
 
+🎬 [Get started in 3 steps (video)](https://www.youtube.com/watch?v=n6_grpBxgxU&t=14s)
+
 1. **Add Device** → **Power by the Hour** → **Energy Price**.
 2. Answer the wizard from your contract: type, zone, import price, export price.
 3. Pick a tariff group. Done.
@@ -120,6 +122,8 @@ Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(m
 ---
 
 ## From the old Day-Ahead price drivers
+
+🎬 [From v8 to v9 in 5 steps (video)](https://www.youtube.com/watch?v=ro2t0mFj1F0)
 
 - Old `dap`, `dap15` and `dapg` devices keep working, but can't be added.
 - Add an **Energy Price** device; **Take over settings** copies the old one.

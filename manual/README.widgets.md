@@ -7,6 +7,8 @@
 
 ## Add a widget
 
+🎬 [Add the widgets (video)](https://www.youtube.com/watch?v=n6_grpBxgxU&t=56s)
+
 1. Homey app → **Dashboards** → edit → **+** → **Power by the Hour**.
 2. Pick a widget, and a device if it asks for one. Done.
 
