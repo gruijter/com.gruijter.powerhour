@@ -59,7 +59,7 @@ The heart of the EMS. [← Overview](../README.md)
 
 **It chooses the cheapest total over the whole period:**
 - **Grid charge:** only when a later price pays the losses, wear and minimum profit.
-- **Solar surplus:** stored when using it later beats exporting it now. Else exported.
+- **Solar surplus:** stored when using it later beats exporting it now. Else exported. Export price below 0 and panels that can be limited: the surplus counts as 0.
 - **Discharge:** covers the home first. Exports only when the export price pays.
 - **Efficiency:** knows its losses per power level and picks efficient powers.
 - **End of plan:** stored energy keeps its value; no emptying for nothing.

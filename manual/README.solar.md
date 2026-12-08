@@ -12,7 +12,7 @@
 - Learns shade, orientation and inverter limit from what your panels really did.
 - Corrects today's forecast during the day.
 - Production, money and own use per hour, day, calendar month and year.
-- Detects curtailment.
+- Detects curtailment, and limits the panels as a last resort.
 - Feeds the battery, EV and grid planners.
 
 ---
@@ -54,7 +54,14 @@
 
 - **Own usage:** share of the production used at home. Needs the grid power.
 - **Curtailment active:** the inverter is limited; the forecaster does not learn then.
-- **Limit solar panels:** last resort when export costs money, import pays or the main fuse is overloaded. Batteries and the car go first. Automatic: via the inverter's power limit, else on/off (e.g. a smart plug). Via flow: use the trigger *Solar limit changed*.
+
+**Limit solar panels** (setup, repair): last resort, after the batteries and the car.
+- **Import price below 0:** panels off; you earn on import.
+- **Export price below 0:** no export, the panels cover only your own use.
+- **Export above the main fuse:** limited to the fuse (needs the Grid Monitor).
+- **Automatic:** via the inverter's power limit, else on/off (e.g. the plug of your panels).
+- **Via flow:** you limit them yourself with the trigger *Solar limit changed*.
+- Back to full power when it is no longer needed, and when the app stops.
 
 ---
 

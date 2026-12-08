@@ -56,7 +56,7 @@
 
 **It picks the cheapest charging that meets all targets:**
 - **Days ahead:** beyond the known prices it uses expected prices. A cheap weekend fills up for the week.
-- **Solar:** surplus counts at the export price, what it would earn exported.
+- **Solar:** surplus counts at the export price, what it would earn exported. Below 0 counts as 0 when the panels can be limited.
 - **Cheap extra:** up to the daily maximum when clearly cheaper than usual (learned), or below your fixed price. ≤ 0 is always cheap.
 - **Max. price:** no charging at home above it.
 - **No flapping:** short pauses are bridged, short sessions extended to the **Min. charging time**.
