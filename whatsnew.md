@@ -2,6 +2,8 @@
 
 v9 turns the app into your own **Energy Management System**: it measures, predicts, plans and controls. **Big rewrite: expect bugs.**
 
+🎬 [What it does (video)](https://www.youtube.com/watch?v=5P4lvf8NeCU) · [All videos](https://www.youtube.com/playlist?list=PLSjD4fdicsQs)
+
 ⚠️ **Make a Homey backup first.** There is no way back to v8.
 👉 **Install:** https://homey.app/a/com.gruijter.powerhour/test/ (devices, totals, Insights and flows are kept)
 
