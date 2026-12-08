@@ -3,9 +3,11 @@
 **Your own Energy Management System (EMS) on Homey.**
 Lowest energy costs, most self-consumption. Set up from your phone.
 
+📥 **Install:** [stable](https://homey.app/a/com.gruijter.powerhour) · [test](https://homey.app/a/com.gruijter.powerhour/test/)
+
 🎬 [What it does (video)](https://www.youtube.com/watch?v=5P4lvf8NeCU) · [All videos](https://www.youtube.com/playlist?list=PLSjD4fdicsQs)
 
-<img src="./assets/images/large.jpg" alt="Power by the Hour" width="500"/>
+<img src="https://raw.githubusercontent.com/gruijter/com.gruijter.powerhour/master/assets/images/large.jpg" alt="Power by the Hour" width="500"/>
 
 ---
 
@@ -20,10 +22,10 @@ Lowest energy costs, most self-consumption. Set up from your phone.
 
 ## 🧠 The heart: smart planning
 
-- **🔋 Smart battery:** plans charge and discharge on prices, solar and home load. Cheapest total, including losses and wear. [How](./manual/README.battery.md#how-smart-works)
-- **🚗 Smart EV charging:** learns when you leave, charges at the cheapest hours or on solar, ready on time. [How](./manual/README.evCharger.md#how-smart-works)
-- **☀️ Self-learning solar forecast:** no orientation or panel data needed. Learns shade by itself. [How](./manual/README.solar.md#how-the-forecast-works)
-- **⚡ Appliances:** learns programs, plans the cheapest start for the washing machine or dishwasher. [How](./manual/README.power.md#what-does-this-appliance-do)
+- **🔋 Smart battery:** plans charge and discharge on prices, solar and home load. Cheapest total, including losses and wear. [How](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.battery.md#how-smart-works)
+- **🚗 Smart EV charging:** learns when you leave, charges at the cheapest hours or on solar, ready on time. [How](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.evCharger.md#how-smart-works)
+- **☀️ Self-learning solar forecast:** no orientation or panel data needed. Learns shade by itself. [How](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.solar.md#how-the-forecast-works)
+- **⚡ Appliances:** learns programs, plans the cheapest start for the washing machine or dishwasher. [How](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.power.md#what-does-this-appliance-do)
 
 **No battery? No problem.** Prices, meters, forecasts, EV charging and appliances all work without one.
 
@@ -44,21 +46,21 @@ Lowest energy costs, most self-consumption. Set up from your phone.
 
 | Device | What it does | Guide |
 |---|---|---|
-| 💶 Energy Price | Your real price: market or fixed, all markups and taxes | [price](./manual/README.price.md) |
-| 🔌 Grid Monitor | Import/export, home load, capacity peaks, load forecast | [grid](./manual/README.grid.md) |
-| ☀️ Solar Monitor | Production, self-learning solar forecast | [solar](./manual/README.solar.md) |
-| 🔋 Smart Battery | Plans and controls home batteries | [battery](./manual/README.battery.md) |
-| 🚗 Smart EV Charger | Charges at the cheapest time or on solar, ready for departure | [evCharger](./manual/README.evCharger.md) |
-| ⚡ Power Monitor | Use per appliance, standby, cheapest program start | [power](./manual/README.power.md) |
-| 🧺 Smart Appliance | Starts a smart washer, dryer or dishwasher at the cheapest time when remote start is on | [appliance](./manual/README.appliance.md) |
-| 🛢️ Gas Monitor | Gas use and costs | [gas](./manual/README.gas.md) |
-| 💧 Water Monitor | Water use, costs, leak check | [water](./manual/README.water.md) |
+| 💶 Energy Price | Your real price: market or fixed, all markups and taxes | [price](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.price.md) |
+| 🔌 Grid Monitor | Import/export, home load, capacity peaks, load forecast | [grid](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.grid.md) |
+| ☀️ Solar Monitor | Production, self-learning solar forecast | [solar](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.solar.md) |
+| 🔋 Smart Battery | Plans and controls home batteries | [battery](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.battery.md) |
+| 🚗 Smart EV Charger | Charges at the cheapest time or on solar, ready for departure | [evCharger](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.evCharger.md) |
+| ⚡ Power Monitor | Use per appliance, standby, cheapest program start | [power](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.power.md) |
+| 🧺 Smart Appliance | Starts a smart washer, dryer or dishwasher at the cheapest time when remote start is on | [appliance](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.appliance.md) |
+| 🛢️ Gas Monitor | Gas use and costs | [gas](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.gas.md) |
+| 💧 Water Monitor | Water use, costs, leak check | [water](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.water.md) |
 
 ---
 
 ## 📱 Widgets
 
-Add them to a Homey dashboard. [Guide](./manual/README.widgets.md)
+Add them to a Homey dashboard. [Guide](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.widgets.md)
 
 | Widget | Shows |
 |---|---|
@@ -116,7 +118,7 @@ Add them to a Homey dashboard. [Guide](./manual/README.widgets.md)
 
 - `GET /prices`: all prices from now on.
 - Realtime event `prices-updated`: new slot or new prices.
-- Full reference: **[README.prices-api.md](./manual/README.prices-api.md)**
+- Full reference: **[README.prices-api.md](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.prices-api.md)**
 
 ---
 
