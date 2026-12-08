@@ -19,7 +19,7 @@
     .stat b { display: block; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; }
     .stat span { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
-    .tick { fill: var(--muted); font-size: 9px; }
+    .tick { fill: var(--text); fill-opacity: 0.75; font-size: 10.5px; }
     .grid { stroke: var(--line); stroke-width: 1; }
     .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
     .cursor { stroke: var(--text); stroke-width: 1; opacity: 0.5; }
@@ -43,7 +43,7 @@
     var TABS = ['yesterday', 'today', 'tomorrow', 'weeks', 'year'];
     var NS = 'http://www.w3.org/2000/svg';
     var W = 320;
-    var X0 = 34;
+    var X0 = 40;
     var TOP = 6;
     var AXIS = 14;
     var FILL = 0.5;
@@ -258,7 +258,7 @@
           fit();
           return;
         }
-        X0 = bars ? 46 : 34;
+        X0 = bars ? 54 : 40;
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         var bottom = TOP + CH;
         if (bars) drawBars(d, X1, CH, bottom);
