@@ -15,19 +15,19 @@
     "ko": "태양광 제한 변경됨"
   },
   "hint": {
-    "en": "For Limit solar panels: Via flow. Max. power is the full panel power when nothing is limited.",
-    "nl": "Voor Zonnepanelen begrenzen: Via flow. Max. vermogen is het volle panelenvermogen als er niets begrensd wordt.",
-    "de": "Für Solarmodule begrenzen: Via Flow. Max. Leistung ist die volle Modulleistung, wenn nichts begrenzt wird.",
-    "fr": "Pour Limiter les panneaux solaires : Via flow. La puissance max. est la pleine puissance quand rien n'est limité.",
-    "it": "Per Limita i pannelli solari: Via flow. La potenza max. è la piena potenza quando nulla è limitato.",
-    "sv": "För Begränsa solpaneler: Via flow. Max. effekt är full paneleffekt när inget begränsas.",
-    "no": "For Begrens solcellepaneler: Via flow. Maks. effekt er full paneleffekt når ingenting begrenses.",
-    "es": "Para Limitar paneles solares: Vía Flow. La potencia máx. es la potencia total cuando nada se limita.",
-    "da": "Til Begræns solpaneler: Via flow. Maks. effekt er fuld paneleffekt, når intet begrænses.",
-    "pl": "Dla Ograniczaj panele słoneczne: Przez flow. Maks. moc to pełna moc paneli, gdy nic nie jest ograniczone.",
-    "ru": "Для Ограничивать солнечные панели: Через Flow. Макс. мощность — полная мощность панелей, когда ничего не ограничено.",
-    "ar": "لخيار تقييد الألواح الشمسية: عبر Flow. أقصى قدرة هي القدرة الكاملة للألواح عندما لا يوجد تقييد.",
-    "ko": "태양광 패널 제한: flow 사용. 제한이 없으면 최대 전력은 패널 전체 전력입니다."
+    "en": "For Limit solar panels: Via flow.",
+    "nl": "Voor Zonnepanelen begrenzen: Via flow.",
+    "de": "Für Solarmodule begrenzen: Via Flow.",
+    "fr": "Pour Limiter les panneaux solaires : Via flow.",
+    "it": "Per Limita i pannelli solari: Via flow.",
+    "sv": "För Begränsa solpaneler: Via flow.",
+    "no": "For Begrens solcellepaneler: Via flow.",
+    "es": "Para Limitar paneles solares: Vía Flow.",
+    "da": "Til Begræns solpaneler: Via flow.",
+    "pl": "Dla Ograniczaj panele słoneczne: Przez flow.",
+    "ru": "Для Ограничивать солнечные панели: Через Flow.",
+    "ar": "لخيار تقييد الألواح الشمسية: عبر Flow.",
+    "ko": "태양광 패널 제한: flow 사용."
   },
   "tokens": [
     {

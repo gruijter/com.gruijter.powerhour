@@ -66,6 +66,25 @@ test('export counts the same, short gaps merge into one event', () => {
   assert.strictEqual(FuseLog.daySeconds(st), 6);
 });
 
+test('merge window keeps the import kind for the battery response', () => {
+  const st = FuseLog.createState();
+  feed(st, 0, 20, (s) => ({
+    over: true, totalW: 8000, limitW: 7406, batteryW: -3000 + (s * 5),
+  }));
+  feed(st, 20, 8, (s) => ({
+    over: false, kind: 'export', totalW: 5000, batteryW: -2800 + (s * 250),
+  }));
+  assert.strictEqual(st.open.batToW, -3000);
+});
+
+test('nothing_to_cut does not replace an EV action', () => {
+  const st = FuseLog.createState();
+  feed(st, 0, 3, () => ({ over: true, totalW: 8000, limitW: 7406 }));
+  FuseLog.markAction(st, 'ev_off');
+  FuseLog.markAction(st, 'nothing_to_cut');
+  assert.strictEqual(st.open.action, 'ev_off');
+});
+
 test('direction change closes the event; EV action kept', () => {
   const st = FuseLog.createState();
   feed(st, 0, 3, () => ({ over: true, totalW: 8000, limitW: 7406 }));

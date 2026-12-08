@@ -138,6 +138,18 @@ test('write step: small changes skipped, 0 and max always written', () => {
   assert.strictEqual(S.shouldWrite(5000, 4990, 5000), true);
 });
 
+test('negative export price above the fuse engages after the fuse delay', () => {
+  const st = {};
+  const input = {
+    ...base, gridW: -9000, exportPrice: -0.02, fuseLimitW: 7600,
+  };
+  assert.strictEqual(S.decidePower(input, st).limitW, null);
+  assert.strictEqual(S.decidePower({ ...input, now: t0 + S.FUSE_ENGAGE_MS }, st).started, true);
+  const sw = {};
+  S.decideSwitch(input, sw);
+  assert.strictEqual(S.decideSwitch({ ...input, now: t0 + S.FUSE_ENGAGE_MS }, sw).started, true);
+});
+
 if (failed) {
   console.log(`\n${failed} failed`);
   process.exit(1);

@@ -171,7 +171,7 @@ class GridDevice extends GenericDevice {
     this.forecastErrors = (await FileStore.open(this)).get('forecastErrors') || [];
     this.plannedLoads = await this.getStoreValue('plannedLoads') || [];
     await this.updateForecastAccuracyStatus().catch(this.error);
-    FuseLog.rollDay(this.fuseLogState(), Date.now(), TimeHelpers.nextLocalTime('00:00', this.timeZone, Date.now()));
+    FuseLog.rollDay(this.fuseLogState(), Date.now(), () => TimeHelpers.nextLocalTime('00:00', this.timeZone, Date.now()));
     await this.saveFuseLog().catch(this.error);
 
     this.retrainLoadListener = this.registerCapabilityListener('button.retrain_load', async () => {
@@ -1386,7 +1386,7 @@ class GridDevice extends GenericDevice {
 
   logFuse(now, { over, kind, tokens }) {
     const state = this.fuseLogState();
-    if (FuseLog.rollDay(state, now, TimeHelpers.nextLocalTime('00:00', this.timeZone || this.homey.clock.getTimezone(), now))) {
+    if (FuseLog.rollDay(state, now, () => TimeHelpers.nextLocalTime('00:00', this.timeZone || this.homey.clock.getTimezone(), now))) {
       this.saveFuseLog(now).catch(this.error);
     }
     const closed = FuseLog.step(state, {

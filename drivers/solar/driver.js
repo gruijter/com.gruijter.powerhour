@@ -140,7 +140,7 @@ class SolarDriver extends GenericDriver {
     const controlledW = controlled.reduce((a, device) => a + Math.max(0, powerOf(device)), 0);
     devices.filter((device) => device.solarControl && !controlled.includes(device))
       .forEach((device) => device.solarControl.tick({ gridW, totalSolarW: controlledW }).catch(device.error));
-    await Promise.all(controlled.map((device) => device.solarControl.tick({ gridW, totalSolarW: controlledW }).catch(device.error)));
+    controlled.forEach((device) => device.solarControl.tick({ gridW, totalSolarW: controlledW }).catch(device.error));
   }
 
 }
