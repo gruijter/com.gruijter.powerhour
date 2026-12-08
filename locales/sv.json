@@ -480,5 +480,13 @@
   "appliance_not_ready": "Fjärrstart av",
   "appliance_no_running": "Utan mätplugg ser appen inte när apparaten är igång. Välj en mätplugg via Reparera.",
   "error_ready_by": "Ogiltiga tider: __text__. T.ex. 09:45, 15:45.",
-  "appliance_none_found": "Ingen apparat som kan startas på distans hittades. Lägg till den som Elmonitor."
+  "appliance_none_found": "Ingen apparat som kan startas på distans hittades. Lägg till den som Elmonitor.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s över __limit__ W, topp __peak__ W",
+    "last_export": "__time__: export__phase__ __duration__ s över __limit__ W, topp __peak__ W",
+    "none": "Inga",
+    "battery": "batterier __from__ → __to__ W",
+    "ev": "laddare __from__ → __to__ W",
+    "recent": "__count__×, längst __longest__ s"
+  }
 }

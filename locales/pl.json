@@ -480,5 +480,13 @@
   "appliance_not_ready": "Zdalny start wyłączony",
   "appliance_no_running": "Bez gniazdka pomiarowego aplikacja nie widzi, kiedy urządzenie pracuje. Wybierz gniazdko pomiarowe przez Napraw.",
   "error_ready_by": "Nieprawidłowe godziny: __text__. Np. 09:45, 15:45.",
-  "appliance_none_found": "Nie znaleziono urządzenia z możliwością zdalnego startu. Dodaj je jako Monitor energii."
+  "appliance_none_found": "Nie znaleziono urządzenia z możliwością zdalnego startu. Dodaj je jako Monitor energii.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s powyżej __limit__ W, szczyt __peak__ W",
+    "last_export": "__time__: eksport__phase__ __duration__ s powyżej __limit__ W, szczyt __peak__ W",
+    "none": "Brak",
+    "battery": "baterie __from__ → __to__ W",
+    "ev": "ładowarka __from__ → __to__ W",
+    "recent": "__count__×, najdłużej __longest__ s"
+  }
 }

@@ -480,5 +480,13 @@
   "appliance_not_ready": "Op afstand starten uit",
   "appliance_no_running": "Zonder meetplug ziet de app niet wanneer het apparaat draait. Kies een meetplug via Repareren.",
   "error_ready_by": "Ongeldige tijden: __text__. Gebruik bijv. 09:45, 15:45.",
-  "appliance_none_found": "Geen apparaat gevonden dat op afstand kan worden gestart. Voeg het toe als Stroommonitor."
+  "appliance_none_found": "Geen apparaat gevonden dat op afstand kan worden gestart. Voeg het toe als Stroommonitor.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s boven __limit__ W, piek __peak__ W",
+    "last_export": "__time__: export__phase__ __duration__ s boven __limit__ W, piek __peak__ W",
+    "none": "Geen",
+    "battery": "accu's __from__ → __to__ W",
+    "ev": "laadpaal __from__ → __to__ W",
+    "recent": "__count__×, langste __longest__ s"
+  }
 }

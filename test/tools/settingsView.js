@@ -65,7 +65,7 @@ const LAYOUT = {
     }],
     source: ['homey_device_id', 'homey_device_name', 'ev_device_id', 'ev_device_name'],
   },
-  grid: { status: [{ group: 'Home load forecast', ids: ['forecast_accuracy'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
+  grid: { status: [{ group: 'Main fuse', ids: ['fuse_last', 'fuse_response', 'fuse_recent'] }, { group: 'Home load forecast', ids: ['forecast_accuracy'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   power: { status: [{ group: 'Forecast and planner', ids: ['appliance_status'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   appliance: {
     status: [{ group: 'Forecast and planner', ids: ['appliance_status'] }],

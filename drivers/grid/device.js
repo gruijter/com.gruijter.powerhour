@@ -28,6 +28,7 @@ const MeterHelpers = require('../../lib/helpers/MeterHelpers');
 const GridConnection = require('../../lib/helpers/GridConnection');
 const SetupNotice = require('../../lib/helpers/SetupNotice');
 const FuseGuard = require('../../lib/strategies/FuseGuard');
+const FuseLog = require('../../lib/strategies/FuseLog');
 const DeviceMigrator = require('../../lib/DeviceMigrator');
 const ChartImages = require('../../lib/helpers/ChartImages');
 const { setTimeoutPromise } = require('../../lib/helpers/Util');
@@ -170,6 +171,8 @@ class GridDevice extends GenericDevice {
     this.forecastErrors = (await FileStore.open(this)).get('forecastErrors') || [];
     this.plannedLoads = await this.getStoreValue('plannedLoads') || [];
     await this.updateForecastAccuracyStatus().catch(this.error);
+    FuseLog.rollDay(this.fuseLogState(), Date.now(), TimeHelpers.nextLocalTime('00:00', this.timeZone, Date.now()));
+    await this.saveFuseLog().catch(this.error);
 
     this.retrainLoadListener = this.registerCapabilityListener('button.retrain_load', async () => {
       LoadSpread.urgent(this);
@@ -1337,6 +1340,10 @@ class GridDevice extends GenericDevice {
       this.notifyFuse(exp.phase ? 'fuse_phase_export' : 'fuse_export', exp.tokens, now);
     }
     this.fuseExportSince = expStep.overSince;
+    const logged = over.w > 0 ? over : exp;
+    this.logFuse(now, {
+      over: over.w > 0 || exp.w > 0, kind: over.w > 0 ? 'import' : 'export', tokens: logged.tokens,
+    });
 
     if (!step.shed) return;
     let chargers = [];
@@ -1358,6 +1365,9 @@ class GridDevice extends GenericDevice {
       return !!done;
     }));
     const prefix = over.phase ? 'fuse_phase_import' : 'fuse_import';
+    let action = 'nothing_to_cut';
+    if (done) action = done.off ? 'ev_off' : 'ev_limited';
+    FuseLog.markAction(this.fuseLogState(), action);
     if (done) {
       this.fuseOverSince = now;
       if (done.off) this.notifyFuse(`${prefix}_ev_off`, { ...over.tokens, charger: done.name }, now);
@@ -1367,6 +1377,71 @@ class GridDevice extends GenericDevice {
       this.log(`[Fuse] ${over.label} for ${Math.round((now - this.fuseOverSince) / 1000)} s: no EV charger to cut`);
       this.notifyFuse(prefix, over.tokens, now);
     }
+  }
+
+  fuseLogState() {
+    if (!this.fuseLog) this.fuseLog = FuseLog.createState(this.getStoreValue('fuseLog') || {});
+    return this.fuseLog;
+  }
+
+  logFuse(now, { over, kind, tokens }) {
+    const state = this.fuseLogState();
+    if (FuseLog.rollDay(state, now, TimeHelpers.nextLocalTime('00:00', this.timeZone || this.homey.clock.getTimezone(), now))) {
+      this.saveFuseLog(now).catch(this.error);
+    }
+    const closed = FuseLog.step(state, {
+      now,
+      over,
+      kind,
+      phase: tokens.phase,
+      totalW: tokens[kind],
+      limitW: tokens.limit,
+      batteryW: this.getCapabilityValue('measure_watt_battery'),
+      evW: this.getCapabilityValue('measure_watt_evcharger'),
+    });
+    if (closed) {
+      this.log(`[Fuse] ${closed.kind} ${closed.phase || ''} ${closed.durS} s above ${closed.limitW} W, peak ${closed.peakW} W, `
+        + `battery ${closed.batFromW} → ${closed.batToW} W, EV ${closed.evFromW} → ${closed.evToW} W${closed.action ? `, ${closed.action}` : ''}`);
+      this.saveFuseLog(now).catch(this.error);
+    } else if (over && now - (this.fuseSecondsTm || 0) >= 10 * 1000) {
+      this.fuseSecondsTm = now;
+      this.setCapability('meter_fuse_seconds', FuseLog.daySeconds(state)).catch(this.error);
+    }
+  }
+
+  async saveFuseLog(now = Date.now()) {
+    const state = this.fuseLogState();
+    this.fuseSecondsTm = now;
+    await this.setCapability('meter_fuse_seconds', FuseLog.daySeconds(state));
+    await this.setStoreValue('fuseLog', FuseLog.persisted(state));
+    await this.updateFuseStatus(now);
+  }
+
+  async updateFuseStatus(now = Date.now()) {
+    const { last, count, longest } = FuseLog.summary(this.fuseLogState(), now);
+    const tz = this.timeZone || this.homey.clock.getTimezone();
+    const lang = this.homey.i18n.getLanguage();
+    const when = (ms) => new Date(ms).toLocaleString(lang, {
+      timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+    const w = (v) => (typeof v === 'number' ? String(v) : '-');
+    const lastText = last ? this.homey.__(`fuse_log.last_${last.kind}`, {
+      time: when(last.start), duration: last.durS, peak: last.peakW, limit: last.limitW, phase: last.phase ? ` ${last.phase}` : '',
+    }) : this.homey.__('fuse_log.none');
+    let response = '-';
+    if (last) {
+      const parts = [];
+      if (last.batFromW !== null || last.batToW !== null) parts.push(this.homey.__('fuse_log.battery', { from: w(last.batFromW), to: w(last.batToW) }));
+      if (last.evFromW > 0 || last.action === 'ev_off' || last.action === 'ev_limited') {
+        parts.push(this.homey.__('fuse_log.ev', { from: w(last.evFromW), to: w(last.evToW) }));
+      }
+      response = parts.join(', ') || '-';
+    }
+    const recent = count ? this.homey.__('fuse_log.recent', { count, longest: longest.durS }) : this.homey.__('fuse_log.none');
+    const out = { fuse_last: lastText, fuse_response: response, fuse_recent: recent };
+    const cur = this.getSettings();
+    const changed = Object.fromEntries(Object.entries(out).filter(([k, v]) => cur[k] !== v));
+    if (Object.keys(changed).length) await this.setSettings(changed);
   }
 
   fuseOverWhere({

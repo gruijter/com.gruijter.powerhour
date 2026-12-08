@@ -480,5 +480,13 @@
   "appliance_not_ready": "Fernstart aus",
   "appliance_no_running": "Ohne Messstecker sieht die App nicht, wann das Gerät läuft. Wähle einen Messstecker über Reparieren.",
   "error_ready_by": "Ungültige Zeiten: __text__. Z. B. 09:45, 15:45.",
-  "appliance_none_found": "Kein Gerät mit Fernstart gefunden. Füge es als Strommonitor hinzu."
+  "appliance_none_found": "Kein Gerät mit Fernstart gefunden. Füge es als Strommonitor hinzu.",
+  "fuse_log": {
+    "last_import": "__time__: Import__phase__ __duration__ s über __limit__ W, Spitze __peak__ W",
+    "last_export": "__time__: Export__phase__ __duration__ s über __limit__ W, Spitze __peak__ W",
+    "none": "Keine",
+    "battery": "Batterien __from__ → __to__ W",
+    "ev": "Ladegerät __from__ → __to__ W",
+    "recent": "__count__×, längste __longest__ s"
+  }
 }

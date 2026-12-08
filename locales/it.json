@@ -480,5 +480,13 @@
   "appliance_not_ready": "Avvio remoto spento",
   "appliance_no_running": "Senza presa di misura, l'app non vede quando l'elettrodomestico è in funzione. Scegli una presa di misura tramite Ripara.",
   "error_ready_by": "Orari non validi: __text__. Es. 09:45, 15:45.",
-  "appliance_none_found": "Nessun apparecchio avviabile da remoto trovato. Aggiungilo come Monitor elettrico."
+  "appliance_none_found": "Nessun apparecchio avviabile da remoto trovato. Aggiungilo come Monitor elettrico.",
+  "fuse_log": {
+    "last_import": "__time__: importazione__phase__ __duration__ s sopra __limit__ W, picco __peak__ W",
+    "last_export": "__time__: esportazione__phase__ __duration__ s sopra __limit__ W, picco __peak__ W",
+    "none": "Nessuno",
+    "battery": "batterie __from__ → __to__ W",
+    "ev": "caricatore __from__ → __to__ W",
+    "recent": "__count__×, più lungo __longest__ s"
+  }
 }

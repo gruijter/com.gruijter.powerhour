@@ -480,5 +480,13 @@
   "appliance_not_ready": "التشغيل عن بُعد متوقف",
   "appliance_no_running": "بدون قابس قياس لا يرى التطبيق متى يعمل الجهاز. اختر قابس قياس عبر إصلاح.",
   "error_ready_by": "أوقات غير صالحة: __text__. مثال 09:45، 15:45.",
-  "appliance_none_found": "لم يُعثر على جهاز يمكن تشغيله عن بُعد. أضِفه كـ«مراقب الكهرباء»."
+  "appliance_none_found": "لم يُعثر على جهاز يمكن تشغيله عن بُعد. أضِفه كـ«مراقب الكهرباء».",
+  "fuse_log": {
+    "last_import": "__time__: الاستيراد__phase__ __duration__ ث فوق __limit__ واط، الذروة __peak__ واط",
+    "last_export": "__time__: التصدير__phase__ __duration__ ث فوق __limit__ واط، الذروة __peak__ واط",
+    "none": "لا يوجد",
+    "battery": "البطاريات __from__ ← __to__ واط",
+    "ev": "الشاحن __from__ ← __to__ واط",
+    "recent": "__count__×، الأطول __longest__ ث"
+  }
 }

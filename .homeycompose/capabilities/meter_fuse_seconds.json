@@ -1,0 +1,39 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Above fuse limit today",
+    "nl": "Boven zekeringgrens vandaag",
+    "de": "Über Sicherungsgrenze heute",
+    "fr": "Au-dessus de la limite du fusible aujourd'hui",
+    "it": "Sopra il limite del fusibile oggi",
+    "sv": "Över säkringsgränsen i dag",
+    "no": "Over sikringsgrensen i dag",
+    "es": "Por encima del límite del fusible hoy",
+    "da": "Over sikringsgrænsen i dag",
+    "pl": "Powyżej limitu bezpiecznika dziś",
+    "ru": "Выше предела предохранителя сегодня",
+    "ar": "فوق حد المصهر اليوم",
+    "ko": "오늘 퓨즈 한도 초과"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/maximum.svg",
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "units": {
+    "en": "s",
+    "nl": "s",
+    "de": "s",
+    "fr": "s",
+    "it": "s",
+    "sv": "s",
+    "no": "s",
+    "es": "s",
+    "da": "s",
+    "pl": "s",
+    "ru": "с",
+    "ar": "ث",
+    "ko": "초"
+  },
+  "decimals": 0
+}

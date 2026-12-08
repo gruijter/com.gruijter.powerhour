@@ -2425,6 +2425,86 @@
     {
       "type": "group",
       "label": {
+        "en": "Main fuse",
+        "nl": "Hoofdzekering",
+        "de": "Hauptsicherung",
+        "fr": "Fusible principal",
+        "it": "Fusibile principale",
+        "sv": "Huvudsäkring",
+        "no": "Hovedsikring",
+        "es": "Fusible principal",
+        "da": "Hovedsikring",
+        "pl": "Bezpiecznik główny",
+        "ru": "Главный предохранитель",
+        "ko": "메인 퓨즈",
+        "ar": "المصهر الرئيسي"
+      },
+      "children": [
+        {
+          "id": "fuse_last",
+          "type": "label",
+          "label": {
+            "en": "Last time above limit",
+            "nl": "Laatst boven grens",
+            "de": "Zuletzt über Grenze",
+            "fr": "Dernier dépassement",
+            "it": "Ultimo superamento",
+            "sv": "Senast över gränsen",
+            "no": "Sist over grensen",
+            "es": "Último exceso",
+            "da": "Senest over grænsen",
+            "pl": "Ostatnie przekroczenie",
+            "ru": "Последнее превышение",
+            "ko": "마지막 한도 초과",
+            "ar": "آخر تجاوز للحد"
+          },
+          "value": "-"
+        },
+        {
+          "id": "fuse_response",
+          "type": "label",
+          "label": {
+            "en": "Response",
+            "nl": "Reactie",
+            "de": "Reaktion",
+            "fr": "Réaction",
+            "it": "Reazione",
+            "sv": "Reaktion",
+            "no": "Reaksjon",
+            "es": "Reacción",
+            "da": "Reaktion",
+            "pl": "Reakcja",
+            "ru": "Реакция",
+            "ko": "대응",
+            "ar": "الاستجابة"
+          },
+          "value": "-"
+        },
+        {
+          "id": "fuse_recent",
+          "type": "label",
+          "label": {
+            "en": "Last 30 days",
+            "nl": "Afgelopen 30 dagen",
+            "de": "Letzte 30 Tage",
+            "fr": "30 derniers jours",
+            "it": "Ultimi 30 giorni",
+            "sv": "Senaste 30 dagarna",
+            "no": "Siste 30 dager",
+            "es": "Últimos 30 días",
+            "da": "Seneste 30 dage",
+            "pl": "Ostatnie 30 dni",
+            "ru": "Последние 30 дней",
+            "ko": "최근 30일",
+            "ar": "آخر 30 يومًا"
+          },
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
         "en": "Home load forecast",
         "nl": "Verwacht huisverbruik",
         "de": "Hausverbrauchsprognose",

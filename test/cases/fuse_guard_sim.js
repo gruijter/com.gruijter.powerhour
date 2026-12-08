@@ -118,6 +118,7 @@ const build = ({
     app: { xomSettings: { x: 0 } },
     settings: { get: () => null },
     clock: { getTimezone: () => 'Europe/Amsterdam' },
+    i18n: { getLanguage: () => 'nl' },
   };
   const logger = (name) => ({
     log: (...a) => {
@@ -141,6 +142,9 @@ const build = ({
     peakConfig: PeakTariff.configFromSettings(gridSettings),
     capabilityInstances: { measurePowerRealtime: {} },
     getSettings: () => gridSettings,
+    setSettings: async (o) => {
+      Object.assign(gridSettings, o);
+    },
     getStoreValue: (k) => gridStore[k],
     setStoreValue: async (k, v) => {
       gridStore[k] = v;
@@ -332,6 +336,8 @@ const run = async (sim, {
     stats.trace.push({
       s, gridW, batW: Math.round(batW), evW, phaseW: tracePhaseW, batsW: sim.batPlants.map((p) => Math.round(p.actW)),
     });
+    sim.gridCaps.measure_watt_battery = Math.round(batW);
+    sim.gridCaps.measure_watt_evcharger = evW;
     if (!p1Down(s) && s % p1EveryS === 0) await sim.grid.setCapability('measure_watt_grid', gridW);
     // Battery driver: every 5 s (EnergyPollingHelper), on the grid device's value.
     if (s % 5 === 0) await sim.batDriver.controlTick(sim.bats, sim.gridCaps.measure_watt_grid);
@@ -381,6 +387,16 @@ const show = (name, st, sim) => {
       assert.ok(/fuse_import_ev_off/.test(sim.notifications[0].excerpt), sim.notifications[0].excerpt);
       assert.ok(st.trace[1499].evW === 3680, `EV not back on: ${st.trace[1499].evW}`);
       assert.ok(st.trace.slice(1300).every((x) => x.gridW <= LIMIT_W), 'over the limit after the release');
+    });
+    test('1b: fuse log: events with battery and EV response, seconds today', () => {
+      const { events } = sim.grid.getStoreValue('fuseLog');
+      const ev = events.find((e) => e.action === 'ev_off');
+      assert.ok(ev, JSON.stringify(events));
+      assert.ok(ev.batToW < 0 && ev.evToW === 0 && ev.peakW > LIMIT_W, JSON.stringify(ev));
+      const total = events.reduce((a, e) => a + e.durS, 0);
+      assert.strictEqual(sim.gridCaps.meter_fuse_seconds, total);
+      assert.strictEqual(total, st.sAboveLimit);
+      assert.ok(/last_import.*"limit":7648/.test(sim.grid.getSettings().fuse_last), sim.grid.getSettings().fuse_last);
     });
   }
 

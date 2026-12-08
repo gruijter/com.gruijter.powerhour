@@ -480,5 +480,13 @@
   "appliance_not_ready": "Démarrage à distance désactivé",
   "appliance_no_running": "Sans prise de mesure, l'app ne voit pas quand l'appareil tourne. Choisissez une prise de mesure via Réparer.",
   "error_ready_by": "Heures invalides : __text__. Ex. 09:45, 15:45.",
-  "appliance_none_found": "Aucun appareil démarrable à distance trouvé. Ajoute-le comme Moniteur électrique."
+  "appliance_none_found": "Aucun appareil démarrable à distance trouvé. Ajoute-le comme Moniteur électrique.",
+  "fuse_log": {
+    "last_import": "__time__ : import__phase__ __duration__ s au-dessus de __limit__ W, pic __peak__ W",
+    "last_export": "__time__ : export__phase__ __duration__ s au-dessus de __limit__ W, pic __peak__ W",
+    "none": "Aucun",
+    "battery": "batteries __from__ → __to__ W",
+    "ev": "borne __from__ → __to__ W",
+    "recent": "__count__×, le plus long __longest__ s"
+  }
 }

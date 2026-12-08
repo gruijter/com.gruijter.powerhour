@@ -480,5 +480,13 @@
   "appliance_not_ready": "Inicio remoto desactivado",
   "appliance_no_running": "Sin enchufe medidor, la app no ve cuándo funciona el aparato. Elige un enchufe medidor en Reparar.",
   "error_ready_by": "Horas no válidas: __text__. Ej. 09:45, 15:45.",
-  "appliance_none_found": "No se encontró ningún aparato que se pueda iniciar a distancia. Añádelo como Monitor eléctrico."
+  "appliance_none_found": "No se encontró ningún aparato que se pueda iniciar a distancia. Añádelo como Monitor eléctrico.",
+  "fuse_log": {
+    "last_import": "__time__: importación__phase__ __duration__ s por encima de __limit__ W, pico __peak__ W",
+    "last_export": "__time__: exportación__phase__ __duration__ s por encima de __limit__ W, pico __peak__ W",
+    "none": "Ninguno",
+    "battery": "baterías __from__ → __to__ W",
+    "ev": "cargador __from__ → __to__ W",
+    "recent": "__count__×, el más largo __longest__ s"
+  }
 }

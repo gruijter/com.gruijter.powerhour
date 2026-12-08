@@ -87,7 +87,8 @@ const driverSpecifics = {
     'button.retrain_load',
     'meter_kwh_last_day.home', 'meter_kwh_this_day.home', 'meter_kwh_last_month.home', 'meter_kwh_this_month.home',
     'meter_kwh_last_year.home', 'meter_kwh_this_year.home',
-    'meter_kwh_this_hour.imported', 'meter_kwh_this_hour.exported', 'meter_kwh_this_hour.home'],
+    'meter_kwh_this_hour.imported', 'meter_kwh_this_hour.exported', 'meter_kwh_this_hour.home',
+    'meter_fuse_seconds'],
   setup: {
     settings: STEPS.flatMap((st) => st.ids),
     steps: STEPS,

@@ -480,5 +480,13 @@
   "appliance_not_ready": "Fjernstart av",
   "appliance_no_running": "Uten måleplugg ser ikke appen når apparatet går. Velg en måleplugg via Reparer.",
   "error_ready_by": "Ugyldige tider: __text__. F.eks. 09:45, 15:45.",
-  "appliance_none_found": "Fant ingen apparater som kan startes eksternt. Legg det til som Strømmonitor."
+  "appliance_none_found": "Fant ingen apparater som kan startes eksternt. Legg det til som Strømmonitor.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s over __limit__ W, topp __peak__ W",
+    "last_export": "__time__: eksport__phase__ __duration__ s over __limit__ W, topp __peak__ W",
+    "none": "Ingen",
+    "battery": "batterier __from__ → __to__ W",
+    "ev": "lader __from__ → __to__ W",
+    "recent": "__count__×, lengst __longest__ s"
+  }
 }

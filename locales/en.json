@@ -480,5 +480,13 @@
   "appliance_not_ready": "Remote start off",
   "appliance_no_running": "Without a meter plug, the app can't see when the appliance runs. Choose a meter plug via Repair.",
   "error_ready_by": "Invalid times: __text__. Use e.g. 09:45, 15:45.",
-  "appliance_none_found": "No appliance found that can be started remotely. Add it as Power Monitor."
+  "appliance_none_found": "No appliance found that can be started remotely. Add it as Power Monitor.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s above __limit__ W, peak __peak__ W",
+    "last_export": "__time__: export__phase__ __duration__ s above __limit__ W, peak __peak__ W",
+    "none": "None",
+    "battery": "batteries __from__ → __to__ W",
+    "ev": "EV charger __from__ → __to__ W",
+    "recent": "__count__×, longest __longest__ s"
+  }
 }

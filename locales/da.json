@@ -480,5 +480,13 @@
   "appliance_not_ready": "Fjernstart slået fra",
   "appliance_no_running": "Uden målestik kan appen ikke se, hvornår apparatet kører. Vælg et målestik via Reparer.",
   "error_ready_by": "Ugyldige tidspunkter: __text__. F.eks. 09:45, 15:45.",
-  "appliance_none_found": "Intet apparat med fjernstart fundet. Tilføj det som Strømmonitor."
+  "appliance_none_found": "Intet apparat med fjernstart fundet. Tilføj det som Strømmonitor.",
+  "fuse_log": {
+    "last_import": "__time__: import__phase__ __duration__ s over __limit__ W, top __peak__ W",
+    "last_export": "__time__: eksport__phase__ __duration__ s over __limit__ W, top __peak__ W",
+    "none": "Ingen",
+    "battery": "batterier __from__ → __to__ W",
+    "ev": "lader __from__ → __to__ W",
+    "recent": "__count__×, længst __longest__ s"
+  }
 }
