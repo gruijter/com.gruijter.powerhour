@@ -488,5 +488,8 @@
     "battery": "batterier __from__ → __to__ W",
     "ev": "lader __from__ → __to__ W",
     "recent": "__count__×, lengst __longest__ s"
-  }
+  },
+  "solar_curtail_import": "Import gir penger",
+  "solar_curtail_export": "Eksport koster penger",
+  "solar_curtail_fuse": "Hovedsikring"
 }

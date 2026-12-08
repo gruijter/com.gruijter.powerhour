@@ -488,5 +488,8 @@
     "battery": "Batterien __from__ → __to__ W",
     "ev": "Ladegerät __from__ → __to__ W",
     "recent": "__count__×, längste __longest__ s"
-  }
+  },
+  "solar_curtail_import": "Import bringt Geld",
+  "solar_curtail_export": "Export kostet Geld",
+  "solar_curtail_fuse": "Hauptsicherung"
 }

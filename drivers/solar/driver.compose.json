@@ -745,6 +745,41 @@
             "ar": "لجميع ألواحك الشمسية. 0: يقدّرها التطبيق.",
             "ko": "모든 태양광 패널 기준. 0: 앱이 추정."
           }
+        },
+        {
+          "id": "view_curtailControl",
+          "type": "label",
+          "label": {
+            "en": "Limit solar panels",
+            "nl": "Zonnepanelen begrenzen",
+            "de": "Solarmodule begrenzen",
+            "fr": "Limiter les panneaux solaires",
+            "it": "Limita i pannelli solari",
+            "sv": "Begränsa solpaneler",
+            "no": "Begrens solcellepaneler",
+            "es": "Limitar paneles solares",
+            "da": "Begræns solpaneler",
+            "pl": "Ograniczaj panele słoneczne",
+            "ru": "Ограничивать солнечные панели",
+            "ar": "تقييد الألواح الشمسية",
+            "ko": "태양광 패널 제한"
+          },
+          "value": "-",
+          "hint": {
+            "en": "When export costs money, import pays or the main fuse is overloaded. Batteries and the car go first.",
+            "nl": "Als export geld kost, import geld oplevert of de hoofdzekering overbelast is. Accu's en auto gaan voor.",
+            "de": "Wenn Export Geld kostet, Import Geld bringt oder die Hauptsicherung überlastet ist. Batterien und Auto haben Vorrang.",
+            "fr": "Quand l'export coûte, l'import rapporte ou le fusible principal est surchargé. Batteries et voiture passent d'abord.",
+            "it": "Quando l'esportazione costa, l'importazione rende o il fusibile principale è sovraccarico. Batterie e auto hanno la precedenza.",
+            "sv": "När export kostar pengar, import ger pengar eller huvudsäkringen är överbelastad. Batterier och bil går först.",
+            "no": "Når eksport koster penger, import gir penger eller hovedsikringen er overbelastet. Batterier og bil går først.",
+            "es": "Cuando la exportación cuesta, la importación paga o el fusible principal se sobrecarga. Baterías y coche van primero.",
+            "da": "Når eksport koster penge, import giver penge eller hovedsikringen er overbelastet. Batterier og bil går først.",
+            "pl": "Gdy eksport kosztuje, import się opłaca lub bezpiecznik główny jest przeciążony. Baterie i auto mają pierwszeństwo.",
+            "ru": "Когда экспорт стоит денег, импорт приносит деньги или главный предохранитель перегружен. Сначала батареи и машина.",
+            "ar": "عندما يكلّف التصدير مالًا أو يدرّ الاستيراد مالًا أو يُحمَّل المصهر الرئيسي فوق طاقته. البطاريات والسيارة أولًا.",
+            "ko": "송전에 비용이 들거나 수전이 이익이거나 메인 퓨즈가 과부하일 때. 배터리와 차량이 우선입니다."
+          }
         }
       ]
     },

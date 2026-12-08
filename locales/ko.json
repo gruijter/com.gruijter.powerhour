@@ -488,5 +488,8 @@
     "battery": "배터리 __from__ → __to__ W",
     "ev": "충전기 __from__ → __to__ W",
     "recent": "__count__회, 최장 __longest__초"
-  }
+  },
+  "solar_curtail_import": "수전이 이익",
+  "solar_curtail_export": "송전에 비용 발생",
+  "solar_curtail_fuse": "메인 퓨즈"
 }

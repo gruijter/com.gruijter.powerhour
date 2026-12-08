@@ -488,5 +488,8 @@
     "battery": "البطاريات __from__ ← __to__ واط",
     "ev": "الشاحن __from__ ← __to__ واط",
     "recent": "__count__×، الأطول __longest__ ث"
-  }
+  },
+  "solar_curtail_import": "الاستيراد يدرّ مالًا",
+  "solar_curtail_export": "التصدير يكلّف مالًا",
+  "solar_curtail_fuse": "المصهر الرئيسي"
 }

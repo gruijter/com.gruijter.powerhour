@@ -488,5 +488,8 @@
     "battery": "accu's __from__ → __to__ W",
     "ev": "laadpaal __from__ → __to__ W",
     "recent": "__count__×, langste __longest__ s"
-  }
+  },
+  "solar_curtail_import": "Import levert geld op",
+  "solar_curtail_export": "Export kost geld",
+  "solar_curtail_fuse": "Hoofdzekering"
 }

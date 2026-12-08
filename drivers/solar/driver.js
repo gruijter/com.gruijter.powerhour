@@ -26,7 +26,7 @@ const SolarHistory = require('../../lib/helpers/SolarHistory');
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
-  { id: 'panels', ids: ['peakPower'] },
+  { id: 'panels', ids: ['peakPower', 'curtailControl'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency'] },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'lat', 'lon', 'decimals_meter', 'chartScale', 'chartMax'], repairOnly: true },
@@ -68,6 +68,7 @@ const driverSpecifics = {
     match: { classes: ['solarpanel'], energy: (energy) => !!energy.meterPowerExportedCapability },
     skipFoundRoles: true,
     requirePrice: true,
+    preset: { curtailControl: 'auto' },
   },
   chartImages: [
     {
@@ -135,6 +136,11 @@ class SolarDriver extends GenericDriver {
       else if (gridW >= 0) device.currentSelfConsumedPower = power;
       else device.currentSelfConsumedPower = Math.max(0, power - (Math.abs(gridW) * (power / totalSolarW)));
     });
+    const controlled = devices.filter((device) => device.solarControl && !device.isDeleted && device.solarControl.mode());
+    const controlledW = controlled.reduce((a, device) => a + Math.max(0, powerOf(device)), 0);
+    devices.filter((device) => device.solarControl && !controlled.includes(device))
+      .forEach((device) => device.solarControl.tick({ gridW, totalSolarW: controlledW }).catch(device.error));
+    await Promise.all(controlled.map((device) => device.solarControl.tick({ gridW, totalSolarW: controlledW }).catch(device.error)));
   }
 
 }

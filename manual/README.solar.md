@@ -54,6 +54,7 @@
 
 - **Own usage:** share of the production used at home. Needs the grid power.
 - **Curtailment active:** the inverter is limited; the forecaster does not learn then.
+- **Limit solar panels:** last resort when export costs money, import pays or the main fuse is overloaded. Batteries and the car go first. Automatic: via the inverter's power limit, else on/off (e.g. a smart plug). Via flow: use the trigger *Solar limit changed*.
 
 ---
 
@@ -64,6 +65,7 @@
 - Solar production becomes one of the top N hours of today
 - Yield between two times is less than … kWh (empty start: now)
 - Solar curtailment detected / ended
+- Solar limit changed (max. power, limited, reason)
 
 **Conditions**
 - Expected yield for today / tomorrow / next hours is less / more than … kWh

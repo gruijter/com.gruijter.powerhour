@@ -25,6 +25,7 @@ const { getSolarSeries, getSolarChart, getDistributionChart } = require('../../l
 const OpenMeteo = require('../../lib/providers/OpenMeteo');
 const SolarEclipse = require('../../lib/helpers/SolarEclipse');
 const SolarLearningStrategy = require('../../lib/strategies/SolarLearningStrategy');
+const SolarControl = require('../../lib/helpers/SolarControl');
 const SolarFlows = require('../../lib/flows/SolarFlows');
 const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
@@ -66,6 +67,7 @@ class SolarDevice extends GenericDevice {
   async onInit() {
     this.ds = deviceSpecifics;
     this.flows = new SolarFlows(this);
+    this.solarControl = new SolarControl(this);
 
     const files = await FileStore.open(this, ['powerHistory', 'forecastData', 'forecastHistory', 'dayLog']);
     this.dayLog = files.get('dayLog');
@@ -380,11 +382,11 @@ class SolarDevice extends GenericDevice {
           yieldFactors: this.yieldFactors,
           isCurtailmentActive: this.getCapabilityValue('alarm_power'),
           timestamp: now,
-          manualCurtailment: this.manualCurtailment || false,
+          manualCurtailment: this.manualCurtailment || this.solarControl.active,
           peakPower: peak,
         });
 
-        if (curtailment.isActive || this.manualCurtailment) this.curtailedTm = currentTimestamp;
+        if (curtailment.isActive || this.manualCurtailment || this.solarControl.active) this.curtailedTm = currentTimestamp;
         if (curtailment.changed) {
           await this.setCapabilityValue('alarm_power', curtailment.isActive).catch(this.error);
           if (curtailment.log) this.log(curtailment.log);
@@ -1199,7 +1201,7 @@ class SolarDevice extends GenericDevice {
   }
 
   updateIntraday(now, untilMs) {
-    const curtailed = this.manualCurtailment || this.getCapabilityValue('alarm_power') === true;
+    const curtailed = this.manualCurtailment || this.solarControl.active || this.getCapabilityValue('alarm_power') === true;
     if (curtailed) this.curtailedTm = now.getTime();
     const since = this.curtailedTm || 0;
     const peak = Math.max(this.peakPowerAllTime || 0, this.getSettings().peakPower || 0);
@@ -1263,6 +1265,11 @@ class SolarDevice extends GenericDevice {
 
   getForecastBetween(startLocal, endLocal) {
     return this.getForecastStatsBetween(startLocal, endLocal).totalYield;
+  }
+
+  async onUninit() {
+    await this.solarControl.restore('stop').catch(this.error);
+    await super.onUninit();
   }
 
   destroyListeners() {

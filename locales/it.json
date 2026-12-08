@@ -488,5 +488,8 @@
     "battery": "batterie __from__ → __to__ W",
     "ev": "caricatore __from__ → __to__ W",
     "recent": "__count__×, più lungo __longest__ s"
-  }
+  },
+  "solar_curtail_import": "L'importazione rende",
+  "solar_curtail_export": "L'esportazione costa",
+  "solar_curtail_fuse": "Fusibile principale"
 }

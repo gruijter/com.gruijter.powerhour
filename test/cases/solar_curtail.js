@@ -1,0 +1,145 @@
+/* eslint-disable no-console */
+
+'use strict';
+
+// Unit cases for lib/strategies/SolarCurtail.js.
+// Run: node test/cases/solar_curtail.js
+
+const assert = require('assert');
+const S = require('../../lib/strategies/SolarCurtail');
+
+let failed = 0;
+const test = (name, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${name}`);
+  } catch (err) {
+    failed += 1;
+    console.log(`FAIL ${name}\n     ${err.message}`);
+  }
+};
+
+const t0 = Date.UTC(2026, 11, 8, 12, 0);
+const base = {
+  now: t0, solarW: 4000, totalSolarW: 4000, gridW: -3000, importPrice: 0.2, exportPrice: 0.05, fuseLimitW: 8000, maxW: 5000,
+};
+
+test('rule: import < 0 → zero, export < 0 → headroom, else fuse', () => {
+  assert.deepStrictEqual(S.rule({ importPrice: -0.01, exportPrice: -0.1, fuseLimitW: 8000 }), { zero: true, allowedW: 0, reason: 'import' });
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, fuseLimitW: 8000 }).allowedW, S.HEADROOM_W);
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: 0.01, fuseLimitW: 8000 }).reason, 'fuse');
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: 0.01, fuseLimitW: null }).allowedW, Infinity);
+});
+
+test('power: positive prices, export under the fuse → nothing', () => {
+  const st = {};
+  assert.strictEqual(S.decidePower(base, st).limitW, null);
+  assert.strictEqual(st.active, undefined);
+});
+
+test('power: import < 0 → 0 W at once', () => {
+  const st = {};
+  const r = S.decidePower({ ...base, importPrice: -0.02, exportPrice: -0.1 }, st);
+  assert.strictEqual(r.limitW, 0);
+  assert.strictEqual(r.started, true);
+  assert.strictEqual(st.reason, 'import');
+});
+
+test('power: export < 0 → waits 60 s, then limit to use + headroom', () => {
+  const st = {};
+  const inp = { ...base, exportPrice: -0.02 };
+  assert.strictEqual(S.decidePower(inp, st).limitW, null);
+  assert.strictEqual(S.decidePower({ ...inp, now: t0 + 59000 }, st).limitW, null);
+  const r = S.decidePower({ ...inp, now: t0 + 60000 }, st);
+  assert.strictEqual(r.limitW, 4000 - (3000 - S.HEADROOM_W));
+  assert.strictEqual(st.reason, 'export');
+});
+
+test('power: fuse overload → 10 s, limit to fuse − reserve', () => {
+  const st = {};
+  const inp = {
+    ...base, solarW: 9000, totalSolarW: 9000, gridW: -8500, maxW: 10000,
+  };
+  S.decidePower(inp, st);
+  const r = S.decidePower({ ...inp, now: t0 + 10000 }, st);
+  assert.strictEqual(r.limitW, 9000 - (8500 - 7900));
+  assert.strictEqual(st.reason, 'fuse');
+});
+
+test('power: two inverters share the excess by output', () => {
+  const st = {};
+  const inp = {
+    ...base, solarW: 1000, totalSolarW: 4000, gridW: -2200, exportPrice: -0.02,
+  };
+  S.decidePower(inp, st);
+  assert.strictEqual(S.decidePower({ ...inp, now: t0 + 60000 }, st).limitW, 1000 - (2000 / 4));
+});
+
+test('power: limit rises at most halfway, falls at once; released after 2 min at max', () => {
+  const st = {
+    active: true, limitW: 1000, reason: 'export',
+  };
+  const up = S.decidePower({
+    ...base, solarW: 1000, gridW: 2000, exportPrice: 0.05, fuseLimitW: null,
+  }, st);
+  assert.strictEqual(up.limitW, 3000);
+  const down = S.decidePower({
+    ...base, solarW: 3000, totalSolarW: 3000, gridW: -1200, exportPrice: -0.02,
+  }, st);
+  assert.strictEqual(down.limitW, 3000 - 1000);
+  const free = {
+    ...base, solarW: 2000, gridW: 4000, exportPrice: 0.05,
+  };
+  assert.notStrictEqual(S.decidePower(free, st).limitW, null);
+  const r = S.decidePower({ ...free, now: t0 + S.RELEASE_MS }, st);
+  assert.strictEqual(r.released, true);
+  assert.strictEqual(st.active, false);
+});
+
+test('switch: off when export costs more than own use earns, back on by forecast', () => {
+  const st = {};
+  const inp = {
+    ...base, solarW: 3000, gridW: -2800, exportPrice: -0.05, importPrice: 0.01,
+  };
+  assert.strictEqual(S.decideSwitch(inp, st).on, true);
+  const off = S.decideSwitch({ ...inp, now: t0 + 60000 }, st);
+  assert.strictEqual(off.on, false);
+  assert.strictEqual(off.started, true);
+  const later = {
+    ...base, now: t0 + 60000 + 60000, solarW: 0, gridW: 500, potentialW: 3000, exportPrice: 0.02,
+  };
+  assert.strictEqual(S.decideSwitch(later, st).on, false);
+  const on = S.decideSwitch({ ...later, now: t0 + 60000 + S.SWITCH_MIN_MS }, st);
+  assert.strictEqual(on.on, true);
+  assert.strictEqual(on.released, true);
+});
+
+test('switch: keeps on when own use earns more than export costs', () => {
+  const st = {};
+  const inp = {
+    ...base, solarW: 3000, gridW: -300, exportPrice: -0.05, importPrice: 0.25,
+  };
+  S.decideSwitch(inp, st);
+  assert.strictEqual(S.decideSwitch({ ...inp, now: t0 + 60000 }, st).on, true);
+});
+
+test('switch: import < 0 → off at once, stays off while import < 0', () => {
+  const st = {};
+  const inp = { ...base, importPrice: -0.01, exportPrice: -0.1 };
+  assert.strictEqual(S.decideSwitch(inp, st).on, false);
+  assert.strictEqual(S.decideSwitch({ ...inp, now: t0 + S.SWITCH_MIN_MS * 2, potentialW: 4000 }, st).on, false);
+});
+
+test('write step: small changes skipped, 0 and max always written', () => {
+  assert.strictEqual(S.shouldWrite(1000, null, 5000), true);
+  assert.strictEqual(S.shouldWrite(1060, 1000, 5000), false);
+  assert.strictEqual(S.shouldWrite(1100, 1000, 5000), true);
+  assert.strictEqual(S.shouldWrite(0, 30, 5000), true);
+  assert.strictEqual(S.shouldWrite(5000, 4990, 5000), true);
+});
+
+if (failed) {
+  console.log(`\n${failed} failed`);
+  process.exit(1);
+}
+console.log('\nall ok');

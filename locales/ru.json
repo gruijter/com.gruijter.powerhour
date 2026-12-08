@@ -488,5 +488,8 @@
     "battery": "батареи __from__ → __to__ Вт",
     "ev": "зарядка __from__ → __to__ Вт",
     "recent": "__count__×, дольше всего __longest__ с"
-  }
+  },
+  "solar_curtail_import": "Импорт приносит деньги",
+  "solar_curtail_export": "Экспорт стоит денег",
+  "solar_curtail_fuse": "Главный предохранитель"
 }
