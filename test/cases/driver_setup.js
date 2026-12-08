@@ -386,14 +386,24 @@ const manifestIds = (driverId) => {
     const own = {
       source_device_type: 'Homey device', homey_device_id: 'plug', appliance_mode: 'plan', tariff_update_group: 1,
     };
-    const device = { getName: () => 'Washer', getSettings: () => own, getStoreValue: () => null };
+    const device = {
+      getName: () => 'Washer',
+      getSettings: () => own,
+      getStoreValue: () => null,
+      setStoreValue: async () => {},
+      onSettings: async () => {},
+      setSettings: async (set) => { Object.assign(own, set); },
+      restartDevice: async () => {},
+    };
     const power = { getDevices: () => [device], constructor: { applianceMode: PowerDriver.applianceMode } };
     const { getDriver } = driver.homey.drivers;
     driver.homey.drivers.getDriver = (id) => (id === 'power' ? power : getDriver(id));
     const s = session();
     PairSetup.registerRepair(driver, s, device, async () => [], []);
     const view = await s.handlers.setup_get();
-    await s.handlers.setup_set(values(view));
+    const result = await s.handlers.setup_set(values(view));
+    assert.strictEqual(result.next, 'repair_start');
+    assert.strictEqual(s.handlers.showView, undefined);
   });
 
   await test('pairing with found meters: daily reset still asked, grid needs export found too', async () => {

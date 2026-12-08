@@ -113,7 +113,7 @@
 					Homey.done();
 					return;
 				}
-				Homey.showView('loading');
+				Homey.showView((result && result.next) || 'loading');
 			} catch (error) {
 				button.classList.remove('is-loading');
 				Homey.alert(error.message || error, 'error');
