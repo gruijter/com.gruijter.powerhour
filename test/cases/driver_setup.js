@@ -392,7 +392,9 @@ const manifestIds = (driverId) => {
       getStoreValue: () => null,
       setStoreValue: async () => {},
       onSettings: async () => {},
-      setSettings: async (set) => { Object.assign(own, set); },
+      setSettings: async (set) => {
+        Object.assign(own, set);
+      },
       restartDevice: async () => {},
     };
     const power = { getDevices: () => [device], constructor: { applianceMode: PowerDriver.applianceMode } };
