@@ -1,0 +1,1 @@
+{"driver": "grid", "mode": "pair", "lang": "en", "height": 850, "steps": [{"walk": true}], "preset": {"prices": [{"group": 1, "name": "Price hour"}, {"group": 2, "name": "Price quarter"}]}, "expect": ["Price quarter"]}

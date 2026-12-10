@@ -28,6 +28,32 @@ const fresh = () => {
   };
 };
 
+const fakeDevice = (id, name, settings) => ({
+  getId: () => id, getName: () => name, getSettings: () => settings, getStoreValue: () => null,
+});
+
+const homeOf = (preset, self) => {
+  const byDriver = {};
+  const add = (driverId, dev) => {
+    byDriver[driverId] = byDriver[driverId] || [];
+    byDriver[driverId].push(dev);
+  };
+  (preset.prices || []).forEach((p, i) => add('price', fakeDevice(`p${i}`, p.name, { commodity: p.commodity || 'power', tariff_update_group: p.group })));
+  (preset.meters || []).forEach((m, i) => add(m.driver, fakeDevice(`m${i}`, m.name, { tariff_update_group: m.group })));
+  if (self) add('price', self);
+  const drivers = {
+    getDriver: (id) => ({ getDevices: () => byDriver[id] || [] }),
+    getDrivers: () => Object.fromEntries(Object.keys(byDriver).map((id) => [id, { getDevices: () => byDriver[id] }])),
+  };
+  const flows = Object.fromEntries((preset.flows || []).map((f, i) => [`f${i}`, {
+    name: f.name,
+    enabled: true,
+    actions: [{ id: `homey:app:com.gruijter.powerhour:set_tariff_${f.commodity || 'power'}`, args: { group: f.group } }],
+  }]));
+  const api = preset.flows ? { flow: { getFlows: async () => flows, getAdvancedFlows: async () => ({}) } } : undefined;
+  return { drivers, api };
+};
+
 const tr = (locale, key) => {
   const v = key.split('.').reduce((o, p) => (o ? o[p] : undefined), locale);
   return typeof v === 'string' ? v : key;
@@ -51,6 +77,16 @@ const start = async (lang, mode, preset, driverId) => {
   }
   const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
   const driver = Object.create(PriceDriver.prototype);
+  const device = mode === 'repair' ? {
+    getId: () => 'self',
+    getName: () => preset.name || 'Price NL',
+    getSettings: () => ({ ...Object.fromEntries(manifest.drivers.find((d) => d.id === 'price').settings.flatMap((g) => g.children || [g]).map((x) => [x.id, x.value])), ...preset.settings }),
+    getStoreValue: () => null,
+    applySetup: async (st) => {
+      lastSet = st;
+    },
+  } : null;
+  const home = homeOf(preset, device);
   const now = Date.now();
   const hour = now - (now % 3600000);
   driver.priceMarketCache = new Proxy({}, {
@@ -62,8 +98,9 @@ const start = async (lang, mode, preset, driverId) => {
       i18n: { getLanguage: () => lang },
       clock: { getTimezone: () => preset.tz || 'Europe/Amsterdam' },
       geolocation: { getLatitude: () => preset.lat ?? 52.37, getLongitude: () => preset.lon ?? 4.9 },
-      drivers: { getDriver: () => ({ getDevices: () => [] }) },
-      app: { manifest },
+      drivers: home.drivers,
+      app: { manifest, api: home.api },
+      manifest,
       settings: { get: () => null },
     },
     log: () => {},
@@ -78,13 +115,6 @@ const start = async (lang, mode, preset, driverId) => {
     showView: async () => {},
   };
   if (mode === 'repair') {
-    const device = {
-      getName: () => preset.name || 'Price NL',
-      getSettings: () => ({ ...Object.fromEntries(Object.entries(fresh().manifest.drivers.find((d) => d.id === 'price').settings.flatMap((g) => g.children || [g]).map((x) => [x.id, x.value]))), ...preset.settings }),
-      applySetup: async (st) => {
-        lastSet = st;
-      },
-    };
     PriceSetup.registerRepair(driver, s, device);
   } else {
     PriceSetup.registerPair(driver, s);
@@ -105,7 +135,7 @@ const safeName = (value, name) => {
 const page = (lang, file, driverId, mode, viewId) => {
   const locale = JSON.parse(fs.readFileSync(`${ROOT}/locales/${lang}.json`, 'utf8'));
   const own = driverId && driverId !== 'price' ? `${ROOT}/drivers/${driverId}/${mode}/${viewId || 'setup'}.html` : null;
-  const view = fs.readFileSync(file || own || `${ROOT}/drivers/price/pair/setup.html`, 'utf8');
+  const view = fs.readFileSync(file || own || `${ROOT}/drivers/price/${mode === 'repair' ? 'repair' : 'pair'}/setup.html`, 'utf8');
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/css/homey.css"></head><body class="homey-widget-full">
 <div id="__title" style="position:fixed;top:0;left:0;right:0;height:0;overflow:hidden"></div>
@@ -136,8 +166,9 @@ http.createServer(async (req, res) => {
       const mode = safeName(url.searchParams.get('mode') || 'pair', 'mode');
       const file = url.searchParams.get('file') ? inside(path.resolve(ROOT), url.searchParams.get('file')) : null;
       await start(lang, mode, preset, driverId);
+      const html = page(lang, file, driverId, mode, safeName(url.searchParams.get('view'), 'view'));
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end(page(lang, file, driverId, mode, safeName(url.searchParams.get('view'), 'view')));
+      res.end(html);
       return;
     }
     if (url.pathname.startsWith('/emit/')) {

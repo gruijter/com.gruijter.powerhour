@@ -1,0 +1,1 @@
+{"lang": "en", "height": 850, "mode": "pair", "preset": {"meters": [{"driver": "grid", "group": 1, "name": "P1 meter"}]}, "steps": [{"walk": true}], "absent": ["Tariff group"]}

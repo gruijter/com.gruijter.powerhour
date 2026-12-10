@@ -1,0 +1,1 @@
+{"lang": "en", "height": 850, "mode": "pair", "preset": {"meters": [{"driver": "grid", "group": 1, "name": "P1 meter"}], "flows": [{"group": 1, "name": "Night tariff"}]}, "steps": [{"walk": true}], "expect": ["Tariff group", "Night tariff"]}

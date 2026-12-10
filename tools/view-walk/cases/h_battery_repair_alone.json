@@ -1,0 +1,1 @@
+{"driver": "battery", "mode": "repair", "lang": "en", "height": 850, "steps": [{"walk": true}], "preset": {"settings": {"batCapacity": 10, "chargePower": 3000, "dischargePower": 3000}}, "absent": ["Also discharge for the car", "Plan together with other batteries"]}

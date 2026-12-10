@@ -1,0 +1,1 @@
+{"lang": "en", "height": 850, "mode": "repair", "preset": {"settings": {"commodity": "power", "tariffType": "dynamic", "biddingZone": "10YNL----------L"}, "prices": [{"group": 1, "name": "Price hour"}], "meters": [{"driver": "grid", "group": 1, "name": "P1 meter"}]}, "steps": [{"walk": true}], "expect": ["Tariff group", "New group (2)"]}

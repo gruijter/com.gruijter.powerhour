@@ -153,6 +153,9 @@ const CHECK = `(() => {
     await sleep(a.wait || 700);
     if (a.label) log.push(`-- ${a.label}`);
   }
+  const seen = log.join('\n');
+  (script.expect || []).filter((t) => !seen.includes(t)).forEach((t) => log.push(`!! EXPECT missing: ${t}`));
+  (script.absent || []).filter((t) => seen.includes(t)).forEach((t) => log.push(`!! ABSENT shown: ${t}`));
   const last = await (await fetch('http://127.0.0.1:8790/lastset')).text();
   if (last !== 'null') log.push(`REPAIR SET: ${last}`);
   console.log(log.join('\n\n'));

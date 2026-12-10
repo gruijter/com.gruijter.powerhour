@@ -123,8 +123,7 @@
 			const select = input('tariff_update_group');
 			const current = Number((select && select.value) || data.values.tariff_update_group || 1);
 			const flows = ((data.tariffFlows || {})[commodity()] || {})[String(current)] || [];
-			const devices = groups.reduce((n, g) => n + g.names.length, 0);
-			return devices <= (data.repairing ? 1 : 0) && (!groups.length || groups[0].group === current) && !flows.length;
+			return !(data.otherPrices || {})[commodity()] && groups.length <= 1 && (!groups.length || groups[0].group === current) && !flows.length;
 		};
 		const qSteps = (prefix) => QUESTIONS.filter((q) => qOn(q, prefix)).map((q) => `${prefix}q_${q.key}`);
 		const steps = () => ['energy', ...(matchingDaps().length ? ['takeover'] : []), 'import', ...qSteps(''),

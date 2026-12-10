@@ -23,8 +23,10 @@ module.exports = async (ROOT, {
   });
   const Driver = require(`${ROOT}/drivers/${driverId}/driver`);
   const driver = Object.create(Driver.prototype);
-  const prices = preset.noPrice ? [] : [priceDevice('power', 1, 'Price NL'), priceDevice('gas', 1, 'Gas price NL'), priceDevice('water', 1, 'Water price')];
-  const others = { evCharger: preset.evChargers ? [{}] : [], battery: [], price: prices };
+  const defaultPrices = [priceDevice('power', 1, 'Price NL'), priceDevice('gas', 1, 'Gas price NL'), priceDevice('water', 1, 'Water price')];
+  const prices = preset.noPrice ? [] : (preset.prices || []).map((p) => priceDevice(p.commodity || 'power', p.group, p.name)).concat(preset.prices ? [] : defaultPrices);
+  const own = (preset.others || []).map((name, i) => ({ getName: () => name, getSettings: () => ({ homey_device_id: `other${i}`, tariff_update_group: 1 }) }));
+  const others = { evCharger: preset.evChargers ? [{ getName: () => 'Wallbox', getSettings: () => ({ tariff_update_group: 1 }), getCapabilityValue: () => null }] : [], [driverId]: own, price: prices };
   const api = {
     devices: {
       getDevices: async () => Object.fromEntries(Object.values(DEVICES).map((d) => [d.id, d])),
@@ -55,7 +57,7 @@ module.exports = async (ROOT, {
     },
     log: () => {},
     error: () => {},
-    getDevices: () => [],
+    getDevices: () => own,
     moneyUnits: { 1: { currency: 'EUR', decimals: 2 } },
     pricesNextHours: { 1: Array(24).fill(0.25) },
   });
