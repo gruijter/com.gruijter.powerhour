@@ -1,4 +1,7 @@
 {
+  "9.1.1": {
+    "en": "Solar: curtailment at negative prices or export fuse limit. Grid: fuse log. NL: battery energy tax refund (2027). Solar bonus on supplier markup (e.g. Zonneplan). Clearer charts. Fixes: repair spinner, setup stuck on price step."
+  },
   "9.1.0": {
     "en": "New Smart Appliance device: starts appliances at the cheapest time. Simpler pairing."
   },
