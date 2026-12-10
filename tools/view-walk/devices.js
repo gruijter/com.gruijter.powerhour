@@ -71,8 +71,19 @@ module.exports = {
     class: 'other',
     driverId: 'homey:app:com.example:storage',
     capabilitiesObj: {
-      'measure_soc_custom': cap(40, '%', 'Fill level'),
-      'measure_flow_custom': cap(300, 'W', 'Flow'),
+      measure_soc_custom: cap(40, '%', 'Fill level'),
+      measure_flow_custom: cap(300, 'W', 'Flow'),
+    },
+  },
+  mapbat2: {
+    id: 'dev-mapbat2',
+    name: 'Two-meter battery',
+    class: 'other',
+    driverId: 'homey:app:com.example:storage2',
+    capabilitiesObj: {
+      measure_soc_custom: cap(40, '%', 'Fill level'),
+      measure_flow_custom: cap(300, 'W', 'Flow'),
+      measure_flow_custom2: cap(250, 'W', 'Flow 2'),
     },
   },
   charger: {

@@ -517,6 +517,10 @@ class BatteryDriver extends GenericDriver {
       selected: chosen.setpointSign || 'auto',
       noNone: true,
     });
+    items.filter((item) => ['soc', 'power'].includes(item.key) && !item.auto && item.selected === 'auto' && item.options.length === 1)
+      .forEach((item) => {
+        item.selected = item.options[0].id;
+      });
     const at = (key) => items.findIndex((item) => item.key === key);
     items.splice(at('power') + 1, 0, ...items.splice(at('sign'), 1));
     items.splice(at('setpoint') + 1, 0, ...items.splice(at('setpointSign'), 1));
