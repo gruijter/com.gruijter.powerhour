@@ -170,7 +170,149 @@ test('light close to LP with refund', () => {
   assert.ok(Math.abs(a - b) < 1.5, `LP ${a} light ${b}`);
 });
 
-if (failed) {
-  console.log(`${failed} failed`);
+test('tick: a missed quarter gets no refund', () => {
+  const q0 = Date.parse('2027-01-10T10:00:00Z');
+  let r = TaxCorrection.tick(null, snap(0, 0, 0, 0), { nowMs: q0, tz: TZ, config });
+  r = TaxCorrection.tick(r.state, snap(5, 5, 5, 5), { nowMs: q0 + 60 * 60000, tz: TZ, config });
+  assert.strictEqual(r.refund, 0);
+  assert.strictEqual(r.state.a, 0);
+  r = TaxCorrection.tick(r.state, snap(6, 6, 6, 6), { nowMs: q0 + 75 * 60000, tz: TZ, config });
+  assert.ok(Math.abs(r.refund - 0.1) < 1e-9, `refund ${r.refund}`);
+});
+
+const DeviceMigrator = require('../../lib/DeviceMigrator');
+const TaxRefundDevice = require('../../lib/helpers/TaxRefundDevice');
+const PriceDrivers = require('../../lib/helpers/PriceDrivers');
+
+const migrations = [];
+DeviceMigrator.migrateCapabilities = async (device, caps) => {
+  migrations.push(device.id);
+  device.caps = caps;
+};
+
+const fakeDevice = (id, driver, extra = {}) => {
+  const store = {};
+  const dev = {
+    id,
+    driver,
+    caps: [],
+    capValues: {},
+    timeZone: TZ,
+    getData: () => ({ id }),
+    getSettings: () => ({ tariff_update_group: 1 }),
+    getStoreValue: (k) => store[k],
+    setStoreValue: async (k, v) => {
+      store[k] = v;
+    },
+    hasCapability: (c) => dev.caps.includes(c),
+    getCapabilityValue: (c) => dev.capValues[c],
+    setCapability: async (c, v) => {
+      dev.capValues[c] = v;
+    },
+    log: () => null,
+    error: () => null,
+    ...extra,
+  };
+  return dev;
+};
+
+const fakeHome = () => {
+  const gridDriver = { taxRefunds: {} };
+  const batDriver = { taxRefunds: {} };
+  const devices = {};
+  const homey = { drivers: { getDriver: (id) => ({ getDevices: () => [id === 'battery' ? devices.bat : devices.grid] }) } };
+  const grid = fakeDevice('grid', gridDriver, {
+    homey,
+    directionalMeter: { importValue: 0, exportValue: 0 },
+    markStoreDirty: () => null,
+    getImportHeadroomW: () => null,
+  });
+  grid.wantedCapabilities = () => TaxRefundDevice.extraCaps(grid);
+  const bat = fakeDevice('bat', batDriver, { homey });
+  bat.correctCapabilities = () => TaxRefundDevice.extraCaps(bat);
+  bat.capValues = { meter_kwh_charging: 0, meter_kwh_discharging: 0 };
+  Object.assign(devices, { grid, bat });
+  return {
+    grid, bat, gridDriver, homey,
+  };
+};
+
+const asyncTests = [];
+const testAsync = (name, fn) => asyncTests.push([name, fn]);
+
+testAsync('device: no price broadcast yet keeps the capabilities', async () => {
+  const { grid, gridDriver } = fakeHome();
+  gridDriver.taxRefunds[1] = config;
+  await TaxRefundDevice.tickGrid(grid, TaxRefundDevice.configFor(grid), Date.parse('2027-01-10T10:00:00Z'));
+  assert.ok(TaxRefundDevice.isOn(grid));
+  migrations.length = 0;
+  delete gridDriver.taxRefunds[1];
+  grid.taxRefundCapsChecked = false;
+  await TaxRefundDevice.tickGrid(grid, TaxRefundDevice.configFor(grid), Date.parse('2027-01-10T10:15:00Z'));
+  assert.ok(TaxRefundDevice.isOn(grid));
+  assert.strictEqual(migrations.length, 0);
+});
+
+testAsync('device: price device removed switches the refund off', async () => {
+  const { grid, gridDriver } = fakeHome();
+  gridDriver.taxRefunds[1] = config;
+  gridDriver.pricesStartTms = { 1: 1 };
+  await TaxRefundDevice.tickGrid(grid, TaxRefundDevice.configFor(grid), Date.parse('2027-01-10T10:00:00Z'));
+  const homey = { drivers: { getDrivers: () => ({}) } };
+  PriceDrivers.forgetGroup({ ...gridDriver, homey, taxRefunds: gridDriver.taxRefunds }, 'power', 1);
+  assert.strictEqual(TaxRefundDevice.configFor(grid), null);
+  await TaxRefundDevice.tickGrid(grid, TaxRefundDevice.configFor(grid), Date.parse('2027-01-10T10:15:00Z'));
+  assert.ok(!TaxRefundDevice.isOn(grid));
+  assert.ok(!grid.hasCapability(TaxCorrection.CAPS[0]));
+});
+
+testAsync('device: failed migration leaves the switch as it was', async () => {
+  const { grid } = fakeHome();
+  const saved = DeviceMigrator.migrateCapabilities;
+  DeviceMigrator.migrateCapabilities = async () => {
+    throw new Error('busy');
+  };
+  const refund = await TaxRefundDevice.tickGrid(grid, config, Date.parse('2027-01-10T10:00:00Z'));
+  DeviceMigrator.migrateCapabilities = saved;
+  assert.strictEqual(refund, 0);
+  assert.ok(!TaxRefundDevice.isOn(grid));
+});
+
+testAsync('device: last quarter of the month books in that month on grid and battery', async () => {
+  const { grid, bat, gridDriver } = fakeHome();
+  gridDriver.taxRefunds[1] = config;
+  bat.driver.taxRefunds[1] = config;
+  const tick = async (iso, imp, exp, ch, dis) => {
+    grid.directionalMeter = { importValue: imp, exportValue: exp };
+    bat.capValues.meter_kwh_charging = ch;
+    bat.capValues.meter_kwh_discharging = dis;
+    return TaxRefundDevice.tickGrid(grid, config, Date.parse(iso));
+  };
+  await tick('2027-01-31T22:30:00Z', 0, 0, 0, 0);
+  await tick('2027-01-31T22:45:00Z', 2, 0, 2, 0);
+  const refund = await tick('2027-01-31T23:00:00Z', 2, 2, 2, 2);
+  assert.ok(refund > 0);
+  const { money } = bat.getStoreValue('taxRefund');
+  assert.ok(Math.abs(grid.taxCorrection.money.lastMonth - refund) < 1e-9);
+  assert.ok(Math.abs(money.lastMonth - refund) < 1e-9, `battery last month ${money.lastMonth}`);
+  assert.strictEqual(money.month, 0);
+});
+
+(async () => {
+  for (const [name, fn] of asyncTests) {
+    try {
+      await fn();
+      console.log(`ok   ${name}`);
+    } catch (err) {
+      failed += 1;
+      console.log(`FAIL ${name}\n     ${err.message}`);
+    }
+  }
+  if (failed) {
+    console.log(`${failed} failed`);
+    process.exitCode = 1;
+  }
+})().catch((err) => {
+  console.log(err);
   process.exitCode = 1;
-}
+});

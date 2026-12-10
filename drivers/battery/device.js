@@ -1012,8 +1012,7 @@ class BatDevice extends GenericDevice {
   }
 
   taxRefundConfig() {
-    const group = this.getSettings().tariff_update_group;
-    return (this.driver.taxRefunds && this.driver.taxRefunds[group]) || null;
+    return TaxRefundDevice.configFor(this) || null;
   }
 
   calibrationDays() {
