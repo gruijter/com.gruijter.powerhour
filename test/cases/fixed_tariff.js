@@ -201,6 +201,23 @@ const fakeDevice = (settings, store = {}, ids = ['tariff_update_group', 'tariff'
     assert.strictEqual(fed.settings.price_info, 'repair.price_info_group_none 2');
   });
 
+  await test('setup_caps: device choices checked before the last step, with form values', async () => {
+    const driver = fakeDriver();
+    const seen = [];
+    driver.setupCheckCaps = async (settings, caps) => {
+      seen.push({ settings, caps });
+      if (!caps.soc || caps.soc === 'auto') throw Error('error_setup_bat_caps_missing');
+    };
+    const session = pairSession(driver);
+    await assert.rejects(session.setup_caps({ settings: { tariff_update_group: '2', bogus: 1 }, caps: { soc: 'auto' } }), /caps_missing/);
+    await session.setup_caps({ settings: {}, caps: { soc: 'measure_battery' } });
+    assert.strictEqual(seen[0].settings.tariff_update_group, 2);
+    assert.strictEqual(seen[0].settings.bogus, undefined);
+    assert.strictEqual(seen.length, 2);
+    delete driver.setupCheckCaps;
+    await pairSession(driver).setup_caps({ caps: {} });
+  });
+
   Module._load = origLoad;
   console.log(failed ? `\n${failed} failed` : '\nall passed');
   process.exitCode = failed ? 1 : 0;

@@ -65,6 +65,16 @@ module.exports = {
       },
     },
   },
+  mapbat: {
+    id: 'dev-mapbat',
+    name: 'Unknown battery',
+    class: 'other',
+    driverId: 'homey:app:com.example:storage',
+    capabilitiesObj: {
+      'measure_soc_custom': cap(40, '%', 'Fill level'),
+      'measure_flow_custom': cap(300, 'W', 'Flow'),
+    },
+  },
   charger: {
     id: 'dev-charger',
     name: 'Wallbox',

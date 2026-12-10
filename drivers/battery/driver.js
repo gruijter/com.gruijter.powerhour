@@ -615,6 +615,10 @@ class BatteryDriver extends GenericDriver {
     if (['batCapacity', 'chargePower', 'dischargePower'].some((id) => !(Number(settings[id]) > 0))) {
       throw Error(this.homey.__('error_setup_bat_specs'));
     }
+    await this.setupCheckCaps(settings, caps);
+  }
+
+  async setupCheckCaps(settings, caps) {
     const source = await this._setupSourceDevice(settings);
     if (!source) return;
     const resolved = this.sourceCapGroupFor(source, { sourceId: source.id, caps });

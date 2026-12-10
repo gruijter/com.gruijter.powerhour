@@ -337,22 +337,39 @@
 			showPage();
 		});
 
+		const roleCaps = () => {
+			const caps = {};
+			root.querySelectorAll('select[data-role]').forEach((select) => {
+				const item = roleItems.find((r) => r.key === select.dataset.role);
+				caps[select.dataset.role] = item && item.alt && !roleShown(item) ? 'none' : select.value;
+			});
+			return caps;
+		};
+		const hasRoles = (p) => p.list.some((b) => b.matches('select[data-role]') || b.querySelector('select[data-role]'));
+
 		part('next').addEventListener('click', async () => {
+			const button = part('next');
+			if (button.classList.contains('is-loading')) return;
 			if (page < pages.length - 1) {
+				if (pages[page + 1].step !== pages[page].step && pages.some((p) => p.step === pages[page].step && hasRoles(p))) {
+					button.classList.add('is-loading');
+					try {
+						await Homey.emit(`${VIEW}_caps`, { settings: formValues(), caps: roleCaps() });
+					} catch (error) {
+						Homey.alert(error.message || error, 'error');
+						return;
+					} finally {
+						button.classList.remove('is-loading');
+					}
+				}
 				page += 1;
 				showPage();
 				return;
 			}
-			const button = part('next');
-			if (button.classList.contains('is-loading')) return;
 			button.classList.add('is-loading');
 			try {
 				const settings = formValues();
-				const caps = {};
-				root.querySelectorAll('select[data-role]').forEach((select) => {
-					const item = roleItems.find((r) => r.key === select.dataset.role);
-					caps[select.dataset.role] = item && item.alt && !roleShown(item) ? 'none' : select.value;
-				});
+				const caps = roleCaps();
 				const result = await Homey.emit(`${VIEW}_set`, { settings, roleDeviceId, caps });
 				if (result && result.device) {
 					await Homey.createDevice(result.device);
