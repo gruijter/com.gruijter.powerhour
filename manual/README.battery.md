@@ -64,6 +64,7 @@ The heart of the EMS. [← Overview](../README.md)
 - **Efficiency:** knows its losses per power level and picks efficient powers.
 - **End of plan:** stored energy keeps its value; no emptying for nothing.
 - **No flapping:** short gaps in a charge or discharge run are bridged.
+- **Tax refund (NL):** when on in the Energy Price device, the plan counts the monthly refund. The battery money includes its share; the chart shows export + refund.
 
 **Inputs from other devices** (all optional):
 - **Energy Price:** import and export price.

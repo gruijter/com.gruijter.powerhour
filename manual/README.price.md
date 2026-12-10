@@ -57,6 +57,7 @@
 - **Markup by volume:** extra per kWh from a number of kWh per day, month or year, e.g. `from 5000 kWh: +0.05`. Counted by the grid meter in the same tariff group.
 - **Solar export bonus:** extra on export from your panels, e.g. 30% of the market price between 9:00 and 17:00. Batteries never plan for it.
 - **Minimum export price:** the higher of a fixed amount and a % of the supply or import price.
+- **Energy tax back on battery export (NL, from 2027):** tick this if your supplier refunds the energy tax on grid power that a battery later exports. Loss factor: default 1.10. Refund per kWh = the tax incl. VAT.
 
 **Own formula (advanced):** names `market`, `tod`, `weekend`, `tier`, `markup`, `tax`, `vat`, `percent`, `abspercent`; export also `import`, `supply`. Functions `min()`, `max()`, `abs()`, `if()`, and `<` `>` `==`.
 Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(market < 0, 0, 0.08)`.

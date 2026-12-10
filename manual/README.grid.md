@@ -44,6 +44,7 @@
 - **Price:** a tariff group with an Energy Price device, or **Fixed tariff**.
 - **Fixed costs** per hour, day and month.
 - **Contract starts on:** gives extra totals per contract year.
+- **Energy tax back on battery export (NL):** on in the Energy Price device. Per month: refund = min(loss factor × battery export, grid charge), counted per 15 min. It lowers the import money; extra fields show the refund.
 
 ---
 
