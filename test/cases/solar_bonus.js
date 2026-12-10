@@ -60,6 +60,18 @@ test('bonus per slot: month window, end excluded, price cap, none at 0 or below'
     .solarExportPrice, undefined, 'off');
 });
 
+test('bonus also on supplier markup (Zonneplan: 10% of market + 0.02)', () => {
+  const zp = {
+    exchangeRate: 1, export_fixedMarkup: 0.02, export_bonus: true, export_bonusPercent: 10, export_bonusMarkup: true,
+  };
+  const at = (price, extra = {}) => PriceFormula.applyPrices([{ time: new Date('2027-06-15T11:00:00Z'), price }], { ...zp, ...extra }, 'UTC')[0];
+  near(at(80).solarExportPrice, 0.11, 'market 0.08');
+  near(at(-10).solarExportPrice, -0.01 + 0.02 + 0.001, 'market + markup just positive');
+  near(at(-30).solarExportPrice, -0.01, 'market + markup negative');
+  near(at(80, { export_bonusMarkup: false }).solarExportPrice, 0.108, 'market only');
+  near(at(80, { export_vat: 21, export_fixedMarkupInclVat: true, export_fixedMarkup: 0.0242 }).solarExportPrice, 0.0968 + 0.0242 + 0.0121, 'markup incl VAT');
+});
+
 test('meters count export at the bonus price', () => {
   const args = {
     exportTariff: 0.1, exportPricesNextHours: [0.1, 0.2], solarExportTariff: 0.13, solarExportPricesNextHours: [0.13, 0.2],

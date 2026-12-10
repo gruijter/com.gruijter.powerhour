@@ -35087,6 +35087,41 @@
               }
             },
             {
+              "id": "view_export_bonusMarkup",
+              "type": "label",
+              "label": {
+                "en": "Bonus also on supplier markup",
+                "nl": "Bonus ook over opslag leverancier",
+                "de": "Bonus auch auf Lieferantenaufschlag",
+                "fr": "Bonus aussi sur la marge du fournisseur",
+                "it": "Bonus anche sul ricarico fornitore",
+                "sv": "Bonus även på leverantörspåslag",
+                "no": "Bonus også på leverandørpåslag",
+                "es": "Bonificación también sobre el margen del proveedor",
+                "da": "Bonus også på leverandørtillæg",
+                "pl": "Premia także od marży dostawcy",
+                "ru": "Бонус также на наценку поставщика",
+                "ar": "المكافأة أيضًا على هامش المورّد",
+                "ko": "공급사 마크업에도 보너스"
+              },
+              "value": "-",
+              "hint": {
+                "en": "The % is taken from market price plus the export supplier markup.",
+                "nl": "Het % gaat over marktprijs plus de opslag leverancier bij export.",
+                "de": "Der % gilt für Marktpreis plus Lieferantenaufschlag beim Export.",
+                "fr": "Le % porte sur le prix du marché plus la marge du fournisseur à l'export.",
+                "it": "La % si applica al prezzo di mercato più il ricarico fornitore all'esportazione.",
+                "sv": "Procenten räknas på marknadspris plus leverantörspåslaget vid export.",
+                "no": "Prosenten regnes av markedspris pluss leverandørpåslaget ved eksport.",
+                "es": "El % se aplica al precio de mercado más el margen del proveedor en la exportación.",
+                "da": "Procenten regnes af markedspris plus leverandørtillægget ved eksport.",
+                "pl": "% liczony od ceny rynkowej plus marży dostawcy przy eksporcie.",
+                "ru": "% берётся от рыночной цены плюс наценка поставщика при экспорте.",
+                "ar": "تُحسب النسبة من سعر السوق مضافًا إليه هامش المورّد عند التصدير.",
+                "ko": "%는 시장 가격에 송전 시 공급사 마크업을 더한 값에 적용됩니다."
+              }
+            },
+            {
               "id": "view_export_bonusMax",
               "type": "label",
               "label": {

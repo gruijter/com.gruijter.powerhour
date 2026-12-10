@@ -40,7 +40,7 @@ const PROFILE_KEYS = ['commodity', 'tariffType', 'biddingZone', 'currency', 'fet
 const PRICE_KEYS = [
   'tax', 'vat', 'fixedMarkupInclVat', 'taxInclVat', 'fixedMarkupTODInclVat', 'fixedMarkupWeekendInclVat', 'formula',
   'fixedMarkupTODSeason', 'fixedMarkupTODMonths', 'volumeTiers', 'volumePeriod', 'volumeTiersInclVat',
-].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows',
+].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMarkup', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows',
   'holidaysAsWeekend']);
 const POWER_TRIGGERS = ['price_cheapest_next', 'price_cheapest_between', 'price_block_next', 'price_block_between', 'price_vs_avg'];
 const GAS_TRIGGERS = ['price_vs_avg'];

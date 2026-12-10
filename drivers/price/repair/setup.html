@@ -752,6 +752,31 @@
 			});
 			render(rows);
 			input('priceInterval').addEventListener('change', () => render(rows));
+			return () => {
+				rows = parse();
+				perMonth = rows.some((r) => r[0] !== rows[0][0] || r[1] !== rows[0][1]);
+				render(rows);
+			};
+		};
+
+		const ZONNEPLAN_BONUS = {
+			export_bonusPercent: 10,
+			export_bonusMarkup: true,
+			export_bonusKwh: 7500,
+			export_bonusWindows: '8:45-17;8-17:45;7-18:45;6:45-20:30;5:45-21:30;5:15-22;5:30-22;6:15-21;7:15-20;8-18:45;8-16:45;8:45-16:30',
+		};
+		const prefillBonus = (refreshWindows) => {
+			const box = input('export_bonus');
+			box.addEventListener('change', () => {
+				if (!box.checked || input('biddingZone').value !== NL_ZONE) return;
+				const empty = (id) => !Number(input(id).value) && !input(id).checked;
+				if (!['export_bonusPercent', 'export_bonusKwh', 'export_bonusMarkup'].every(empty) || input('export_bonusWindows').value.trim()) return;
+				Object.entries(ZONNEPLAN_BONUS).forEach(([id, value]) => {
+					if (typeof value === 'boolean') input(id).checked = value;
+					else input(id).value = String(value);
+				});
+				refreshWindows();
+			});
 		};
 
 		const money = (value, currency) => (value === null || value === undefined ? '-' : `${currency} ${Number(value).toFixed(4)}`);
@@ -994,8 +1019,8 @@
 			['export_floorMin', 'export_floorPercent', 'export_floorBase'].forEach((id) => field('floor', id));
 			byId('bonusTitle').textContent = data.defs.export_bonus.label;
 			byId('bonus').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_bonus.hint }));
-			['export_bonusPercent', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
-			windowsEditor('export_bonusWindows');
+			['export_bonusPercent', 'export_bonusMarkup', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows'].forEach((id) => field('bonus', id));
+			prefillBonus(windowsEditor('export_bonusWindows'));
 			todEditor('fixedMarkupTOD');
 			todEditor('export_fixedMarkupTOD');
 			todEditor('fixedMarkupTODSeason');
