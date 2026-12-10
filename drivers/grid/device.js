@@ -53,6 +53,7 @@ const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
 const PeakTariff = require('../../lib/strategies/PeakTariff');
 const PendingSetup = require('../../lib/helpers/PendingSetup');
+const TaxRefundDevice = require('../../lib/helpers/TaxRefundDevice');
 
 const PHASE_CAPS = ['measure_power.l1', 'measure_power.l2', 'measure_power.l3'];
 const PHASE_HISTORY_MS = 90 * 1000;
@@ -115,6 +116,7 @@ class GridDevice extends GenericDevice {
     this.lastDirectionalReadingYear = book.lastDirectionalReadingYear;
     this.lastDirectionalReadingContract = book.lastDirectionalReadingContract;
     this.splitMoney = book.splitMoney;
+    this.taxCorrection = book.taxCorrection || null;
 
     this.peakLoad = book.peakLoad;
     this.lastPeakLoadReading = book.lastPeakLoadReading;
@@ -467,6 +469,11 @@ class GridDevice extends GenericDevice {
       this.error(err);
       return null;
     });
+    this._taxRefundTick = await TaxRefundDevice.tickGrid(this, this.taxRefundConfig()).catch((err) => {
+      this.error(err);
+      return 0;
+    });
+    this.pendingTaxRefund = (this.pendingTaxRefund || 0) + this._taxRefundTick;
 
     if (typeof this.directionalMeter?.importValue === 'number') {
       await this.updatePeakLoad(reading).catch((err) => this.error(err));
@@ -480,6 +487,7 @@ class GridDevice extends GenericDevice {
 
     await super.handleUpdateMeter(reading);
     this._directionalTickDelta = null;
+    this._taxRefundTick = 0;
     if (periods.newDay) await GridDayLog.logYesterday(this).catch((err) => this.error(err));
 
     const boundary = periods.newHour || periods.newDay || periods.newMonth || periods.newYear;
@@ -511,7 +519,7 @@ class GridDevice extends GenericDevice {
   static BOOKKEEPING_KEY = 'bookkeeping';
 
   static BOOKKEEPING_KEYS = [
-    'directionalPseudoState', 'peakLoad', 'peakHistory', 'splitMoney', 'directionalBlockState',
+    'directionalPseudoState', 'peakLoad', 'peakHistory', 'splitMoney', 'directionalBlockState', 'taxCorrection',
     'directionalMeter', 'lastDirectionalSnapshot', 'lastPeakLoadReading',
     'lastDirectionalReadingHour', 'lastDirectionalReadingDay', 'lastDirectionalReadingMonth', 'lastDirectionalReadingYear',
     'lastDirectionalReadingContract',
@@ -578,6 +586,11 @@ class GridDevice extends GenericDevice {
     this._directionalTickDelta = null;
     ['directionalMeter', 'lastDirectionalSnapshot', 'lastPeakLoadReading'].forEach((key) => this.markStoreDirty(key));
     await this.flushDirtyStore({ force: true });
+  }
+
+  taxRefundConfig() {
+    const group = this.getSettings().tariff_update_group;
+    return (this.driver.taxRefunds && this.driver.taxRefunds[group]) || null;
   }
 
   async updateDirectionalRegisters(importValue, exportValue) {
@@ -904,6 +917,7 @@ class GridDevice extends GenericDevice {
       deltaImportMoney = deltaImport * effImportTariff;
       deltaExportMoney = deltaExport * effExportTariff;
     }
+    deltaImportMoney -= this._taxRefundTick || 0;
 
     if (periods.newDay) {
       money.lastDay = { ...money.day };

@@ -22167,6 +22167,74 @@
           },
           "preventInsights": true,
           "uiComponent": null
+        },
+        "meter_money_this_month.tax_refund": {
+          "title": {
+            "en": "Tax refund this month",
+            "nl": "Belasting terug deze maand",
+            "de": "Steuer zurück diesen Monat",
+            "fr": "Taxe remboursée ce mois-ci",
+            "it": "Accisa rimborsata mese corrente",
+            "sv": "Skatt tillbaka denna månad",
+            "no": "Avgift tilbake denne måned",
+            "es": "Impuesto devuelto este mes",
+            "da": "Afgift retur denne måned",
+            "pl": "Zwrot podatku ten miesiąc",
+            "ru": "Возврат налога этот месяц",
+            "ar": "استرداد الضريبة هذا الشهر",
+            "ko": "이번 달 세금 환급"
+          }
+        },
+        "meter_money_last_month.tax_refund": {
+          "title": {
+            "en": "Tax refund last month",
+            "nl": "Belasting terug vorige maand",
+            "de": "Steuer zurück letzter Monat",
+            "fr": "Taxe remboursée mois dernier",
+            "it": "Accisa rimborsata mese scorso",
+            "sv": "Skatt tillbaka förra månaden",
+            "no": "Avgift tilbake forrige måned",
+            "es": "Impuesto devuelto mes pasado",
+            "da": "Afgift retur sidste måned",
+            "pl": "Zwrot podatku poprzedni miesiąc",
+            "ru": "Возврат налога прошлый месяц",
+            "ar": "استرداد الضريبة الشهر الماضي",
+            "ko": "지난달 세금 환급"
+          }
+        },
+        "meter_money_this_year.tax_refund": {
+          "title": {
+            "en": "Tax refund this year",
+            "nl": "Belasting terug dit jaar",
+            "de": "Steuer zurück dieses Jahr",
+            "fr": "Taxe remboursée cette année",
+            "it": "Accisa rimborsata anno corrente",
+            "sv": "Skatt tillbaka i år",
+            "no": "Avgift tilbake i år",
+            "es": "Impuesto devuelto este año",
+            "da": "Afgift retur i år",
+            "pl": "Zwrot podatku ten rok",
+            "ru": "Возврат налога этот год",
+            "ar": "استرداد الضريبة هذا العام",
+            "ko": "올해 세금 환급"
+          }
+        },
+        "meter_money_last_year.tax_refund": {
+          "title": {
+            "en": "Tax refund last year",
+            "nl": "Belasting terug vorig jaar",
+            "de": "Steuer zurück letztes Jahr",
+            "fr": "Taxe remboursée année dernière",
+            "it": "Accisa rimborsata anno scorso",
+            "sv": "Skatt tillbaka förra året",
+            "no": "Avgift tilbake i fjor",
+            "es": "Impuesto devuelto año pasado",
+            "da": "Afgift retur sidste år",
+            "pl": "Zwrot podatku poprzedni rok",
+            "ru": "Возврат налога прошлый год",
+            "ar": "استرداد الضريبة العام الماضي",
+            "ko": "작년 세금 환급"
+          }
         }
       },
       "platforms": [
@@ -30861,6 +30929,74 @@
           },
           "preventInsights": true,
           "uiComponent": null
+        },
+        "meter_money_this_month.tax_refund": {
+          "title": {
+            "en": "Tax refund this month",
+            "nl": "Belasting terug deze maand",
+            "de": "Steuer zurück diesen Monat",
+            "fr": "Taxe remboursée ce mois-ci",
+            "it": "Accisa rimborsata mese corrente",
+            "sv": "Skatt tillbaka denna månad",
+            "no": "Avgift tilbake denne måned",
+            "es": "Impuesto devuelto este mes",
+            "da": "Afgift retur denne måned",
+            "pl": "Zwrot podatku ten miesiąc",
+            "ru": "Возврат налога этот месяц",
+            "ar": "استرداد الضريبة هذا الشهر",
+            "ko": "이번 달 세금 환급"
+          }
+        },
+        "meter_money_last_month.tax_refund": {
+          "title": {
+            "en": "Tax refund last month",
+            "nl": "Belasting terug vorige maand",
+            "de": "Steuer zurück letzter Monat",
+            "fr": "Taxe remboursée mois dernier",
+            "it": "Accisa rimborsata mese scorso",
+            "sv": "Skatt tillbaka förra månaden",
+            "no": "Avgift tilbake forrige måned",
+            "es": "Impuesto devuelto mes pasado",
+            "da": "Afgift retur sidste måned",
+            "pl": "Zwrot podatku poprzedni miesiąc",
+            "ru": "Возврат налога прошлый месяц",
+            "ar": "استرداد الضريبة الشهر الماضي",
+            "ko": "지난달 세금 환급"
+          }
+        },
+        "meter_money_this_year.tax_refund": {
+          "title": {
+            "en": "Tax refund this year",
+            "nl": "Belasting terug dit jaar",
+            "de": "Steuer zurück dieses Jahr",
+            "fr": "Taxe remboursée cette année",
+            "it": "Accisa rimborsata anno corrente",
+            "sv": "Skatt tillbaka i år",
+            "no": "Avgift tilbake i år",
+            "es": "Impuesto devuelto este año",
+            "da": "Afgift retur i år",
+            "pl": "Zwrot podatku ten rok",
+            "ru": "Возврат налога этот год",
+            "ar": "استرداد الضريبة هذا العام",
+            "ko": "올해 세금 환급"
+          }
+        },
+        "meter_money_last_year.tax_refund": {
+          "title": {
+            "en": "Tax refund last year",
+            "nl": "Belasting terug vorig jaar",
+            "de": "Steuer zurück letztes Jahr",
+            "fr": "Taxe remboursée année dernière",
+            "it": "Accisa rimborsata anno scorso",
+            "sv": "Skatt tillbaka förra året",
+            "no": "Avgift tilbake i fjor",
+            "es": "Impuesto devuelto año pasado",
+            "da": "Afgift retur sidste år",
+            "pl": "Zwrot podatku poprzedni rok",
+            "ru": "Возврат налога прошлый год",
+            "ar": "استرداد الضريبة العام الماضي",
+            "ko": "작년 세금 환급"
+          }
         }
       },
       "images": {
@@ -34263,6 +34399,76 @@
                 "ru": "Отрицательная рыночная цена считается нулём.",
                 "ar": "يُحتسب سعر السوق السالب صفرًا.",
                 "ko": "음수 시장 가격은 0으로 계산됩니다."
+              }
+            },
+            {
+              "id": "view_taxCorrection",
+              "type": "label",
+              "label": {
+                "en": "Energy tax back on battery export",
+                "nl": "Energiebelasting terug bij batterij-export",
+                "de": "Energiesteuer zurück bei Batterie-Export",
+                "fr": "Taxe sur l'énergie remboursée à l'export batterie",
+                "it": "Accisa rimborsata sull'esportazione batteria",
+                "sv": "Energiskatt tillbaka vid batteriexport",
+                "no": "Energiavgift tilbake ved batterieksport",
+                "es": "Impuesto energético devuelto en exportación de batería",
+                "da": "Energiafgift retur ved batterieksport",
+                "pl": "Zwrot podatku energetycznego za eksport z baterii",
+                "ru": "Возврат налога на энергию при экспорте из батареи",
+                "ar": "استرداد ضريبة الطاقة عند تصدير البطارية",
+                "ko": "배터리 송전 시 에너지세 환급"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Tick if your supplier refunds energy tax on grid power your battery stores and exports (NL from 2027).",
+                "nl": "Aanvinken als je leverancier energiebelasting teruggeeft over netstroom die je batterij opslaat en exporteert (NL vanaf 2027).",
+                "de": "Ankreuzen, wenn dein Lieferant die Energiesteuer auf Netzstrom erstattet, den deine Batterie speichert und exportiert (NL ab 2027).",
+                "fr": "Cocher si ton fournisseur rembourse la taxe sur l'énergie du réseau que ta batterie stocke et exporte (NL dès 2027).",
+                "it": "Spunta se il fornitore rimborsa l'accisa sull'energia di rete che la batteria accumula ed esporta (NL dal 2027).",
+                "sv": "Kryssa i om din leverantör betalar tillbaka energiskatt på nätström som batteriet lagrar och matar tillbaka (NL från 2027).",
+                "no": "Kryss av hvis leverandøren betaler tilbake energiavgift på nettstrøm som batteriet lagrer og mater tilbake (NL fra 2027).",
+                "es": "Marca si tu proveedor devuelve el impuesto energético de la red que tu batería almacena y devuelve (NL desde 2027).",
+                "da": "Sæt hak, hvis din leverandør betaler energiafgift tilbage på netstrøm, som batteriet lagrer og leverer tilbage (NL fra 2027).",
+                "pl": "Zaznacz, jeśli dostawca zwraca podatek energetyczny za energię z sieci, którą bateria magazynuje i eksportuje (NL od 2027).",
+                "ru": "Отметьте, если поставщик возвращает налог на энергию из сети, которую батарея накапливает и экспортирует (NL с 2027).",
+                "ar": "حدّد إذا كان مورّدك يعيد ضريبة الطاقة على كهرباء الشبكة التي تخزنها بطاريتك وتعيدها (هولندا من 2027).",
+                "ko": "공급사가 배터리가 저장했다 다시 송전한 수전 전력의 에너지세를 환급하면 선택하세요 (2027년부터 네덜란드)."
+              }
+            },
+            {
+              "id": "view_taxCorrectionLoss",
+              "type": "label",
+              "label": {
+                "en": "Loss factor",
+                "nl": "Verliesfactor",
+                "de": "Verlustfaktor",
+                "fr": "Facteur de perte",
+                "it": "Fattore di perdita",
+                "sv": "Förlustfaktor",
+                "no": "Tapsfaktor",
+                "es": "Factor de pérdida",
+                "da": "Tabsfaktor",
+                "pl": "Współczynnik strat",
+                "ru": "Коэффициент потерь",
+                "ar": "معامل الفقد",
+                "ko": "손실 계수"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Set yearly by the government. 1.10 = 10 % loss.",
+                "nl": "Elk jaar vastgesteld door de overheid. 1,10 = 10 % verlies.",
+                "de": "Jährlich vom Staat festgelegt. 1,10 = 10 % Verlust.",
+                "fr": "Fixé chaque année par l'État. 1,10 = 10 % de perte.",
+                "it": "Fissato ogni anno dallo Stato. 1,10 = 10 % di perdita.",
+                "sv": "Fastställs varje år av staten. 1,10 = 10 % förlust.",
+                "no": "Fastsettes hvert år av staten. 1,10 = 10 % tap.",
+                "es": "Lo fija el Estado cada año. 1,10 = 10 % de pérdida.",
+                "da": "Fastsættes hvert år af staten. 1,10 = 10 % tab.",
+                "pl": "Ustalany co roku przez państwo. 1,10 = 10 % strat.",
+                "ru": "Устанавливается государством ежегодно. 1,10 = 10 % потерь.",
+                "ar": "تحدده الحكومة سنويًا. 1.10 = فقد 10 %.",
+                "ko": "매년 정부가 정합니다. 1.10 = 10 % 손실."
               }
             },
             {

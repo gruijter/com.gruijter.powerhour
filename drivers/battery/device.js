@@ -41,6 +41,7 @@ const { getEfficiencyChart } = require('../../lib/charts/EfficiencyChart');
 const { setTimeoutPromise } = require('../../lib/helpers/Util');
 const BatteryDayLog = require('../../lib/helpers/BatteryDayLog');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
+const TaxRefundDevice = require('../../lib/helpers/TaxRefundDevice');
 
 const OWN_WRITE_ECHO_MS = 60 * 1000;
 const SOC_REPLAN_PCT = 3;
@@ -991,6 +992,7 @@ class BatDevice extends GenericDevice {
     if (!group && this.calibrationActive()) this.refreshCalibrationTargets(now);
     const socBounds = !group && this.calibrationActive()
       ? BatteryCalibration.socBounds(this.calibration, { startMs, slotMin: planMin, slots: planPrices.length }) : null;
+    const taxRefund = TaxRefundDevice.planInput(this.homey, this.taxRefundConfig(), now, startMs, planMin, planPrices.length, tz);
     return {
       prices: planPrices,
       exportPrices,
@@ -1005,7 +1007,13 @@ class BatDevice extends GenericDevice {
       peakWindowMin: forecast ? forecast.peakWindowMin : 15,
       ...BatteryControl.planOptionsFor(this.getBatteryMode()),
       ...(socBounds ? { socBounds, allowGridCharge: true } : {}),
+      ...(taxRefund ? { taxRefund } : {}),
     };
+  }
+
+  taxRefundConfig() {
+    const group = this.getSettings().tariff_update_group;
+    return (this.driver.taxRefunds && this.driver.taxRefunds[group]) || null;
   }
 
   calibrationDays() {

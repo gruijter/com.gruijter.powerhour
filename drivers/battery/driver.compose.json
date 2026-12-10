@@ -387,6 +387,74 @@
       },
       "preventInsights": true,
       "uiComponent": null
+    },
+    "meter_money_this_month.tax_refund": {
+      "title": {
+        "en": "Tax refund this month",
+        "nl": "Belasting terug deze maand",
+        "de": "Steuer zurück diesen Monat",
+        "fr": "Taxe remboursée ce mois-ci",
+        "it": "Accisa rimborsata mese corrente",
+        "sv": "Skatt tillbaka denna månad",
+        "no": "Avgift tilbake denne måned",
+        "es": "Impuesto devuelto este mes",
+        "da": "Afgift retur denne måned",
+        "pl": "Zwrot podatku ten miesiąc",
+        "ru": "Возврат налога этот месяц",
+        "ar": "استرداد الضريبة هذا الشهر",
+        "ko": "이번 달 세금 환급"
+      }
+    },
+    "meter_money_last_month.tax_refund": {
+      "title": {
+        "en": "Tax refund last month",
+        "nl": "Belasting terug vorige maand",
+        "de": "Steuer zurück letzter Monat",
+        "fr": "Taxe remboursée mois dernier",
+        "it": "Accisa rimborsata mese scorso",
+        "sv": "Skatt tillbaka förra månaden",
+        "no": "Avgift tilbake forrige måned",
+        "es": "Impuesto devuelto mes pasado",
+        "da": "Afgift retur sidste måned",
+        "pl": "Zwrot podatku poprzedni miesiąc",
+        "ru": "Возврат налога прошлый месяц",
+        "ar": "استرداد الضريبة الشهر الماضي",
+        "ko": "지난달 세금 환급"
+      }
+    },
+    "meter_money_this_year.tax_refund": {
+      "title": {
+        "en": "Tax refund this year",
+        "nl": "Belasting terug dit jaar",
+        "de": "Steuer zurück dieses Jahr",
+        "fr": "Taxe remboursée cette année",
+        "it": "Accisa rimborsata anno corrente",
+        "sv": "Skatt tillbaka i år",
+        "no": "Avgift tilbake i år",
+        "es": "Impuesto devuelto este año",
+        "da": "Afgift retur i år",
+        "pl": "Zwrot podatku ten rok",
+        "ru": "Возврат налога этот год",
+        "ar": "استرداد الضريبة هذا العام",
+        "ko": "올해 세금 환급"
+      }
+    },
+    "meter_money_last_year.tax_refund": {
+      "title": {
+        "en": "Tax refund last year",
+        "nl": "Belasting terug vorig jaar",
+        "de": "Steuer zurück letztes Jahr",
+        "fr": "Taxe remboursée année dernière",
+        "it": "Accisa rimborsata anno scorso",
+        "sv": "Skatt tillbaka förra året",
+        "no": "Avgift tilbake i fjor",
+        "es": "Impuesto devuelto año pasado",
+        "da": "Afgift retur sidste år",
+        "pl": "Zwrot podatku poprzedni rok",
+        "ru": "Возврат налога прошлый год",
+        "ar": "استرداد الضريبة العام الماضي",
+        "ko": "작년 세금 환급"
+      }
     }
   },
   "platforms": [

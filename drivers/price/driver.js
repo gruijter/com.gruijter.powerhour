@@ -22,6 +22,7 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 const GenericDriver = require('../../lib/genericDeviceDrivers/generic_price_driver');
 const PriceSetup = require('../../lib/helpers/PriceSetup');
 const PriceDrivers = require('../../lib/helpers/PriceDrivers');
+const TaxCorrection = require('../../lib/helpers/TaxCorrection');
 
 /* eslint-disable global-require */
 const POWER_PROVIDERS = [
@@ -88,6 +89,15 @@ class PriceDriver extends GenericDriver {
 
   capabilitiesFor(settings) {
     return PriceDrivers.commodityOf('price', settings) === 'power' ? POWER_CAPABILITIES : GAS_CAPABILITIES;
+  }
+
+  settingApplies(check, settings) {
+    if (check === 'nlTax') return TaxCorrection.applies(settings, PriceSetup.homeCountry(this.homey));
+    return true;
+  }
+
+  taxRefundConfig(settings) {
+    return TaxCorrection.configOf(settings, PriceSetup.homeCountry(this.homey));
   }
 
   onPair(session) {

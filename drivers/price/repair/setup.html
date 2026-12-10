@@ -92,6 +92,7 @@
 			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat',
 		];
 		const AMOUNTS = ['fixedMarkup', 'tax', 'fixedMarkupTOD', 'fixedMarkupWeekend'];
+		const NL_ZONE = '10YNL----------L';
 		let data = null;
 		let step = 0;
 
@@ -223,6 +224,9 @@
 			showField('biddingZone', !fixed);
 			showField('priceInterval', !fixed && !isGas());
 			showField('marketFloor', !fixed);
+			const nlTax = !perM3() && (fixed ? !!data.homeNL : input('biddingZone').value === NL_ZONE);
+			showField('taxCorrection', nlTax);
+			showField('taxCorrectionLoss', nlTax && input('taxCorrection').checked);
 			showField('volumeTiers', !perM3());
 			showVolumePeriods();
 			showField('export_bonus', !fixed);
@@ -968,6 +972,9 @@
 				tierEditor(prefix);
 			});
 			field('import', 'marketFloor');
+			field('import', 'taxCorrection');
+			field('import', 'taxCorrectionLoss');
+			input('taxCorrection').addEventListener('change', show);
 			field('export', 'export_floor', { noHint: true });
 			field('export', 'export_bonus', { noHint: true });
 			field('advanced', 'export_show_chart_line');
