@@ -43,6 +43,7 @@ The heart of the EMS. [← Overview](../README.md)
 | **Battery decides** | Leaves the group, follows its own app. |
 
 - Set by tile or flow, for a number of minutes or until changed. A new mode replans at once.
+- Charts, widgets and the grid forecast show what the chosen mode will do, until it ends.
 - **Action** tile: Grid target, Save up, Rest, Charge, Discharge, Refill reserve, Calibrate, No control.
 
 ---

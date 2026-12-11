@@ -33,6 +33,7 @@ const BatteryEfficiency = require('../../lib/strategies/BatteryEfficiency');
 const BatteryResponse = require('../../lib/strategies/BatteryResponse');
 const BatterySplit = require('../../lib/strategies/BatterySplit');
 const BatteryPlan = require('../../lib/helpers/BatteryPlan');
+const ForcedPlan = require('../../lib/strategies/ForcedPlan');
 const BatteryUse = require('../../lib/strategies/BatteryUse');
 const BatteryTaper = require('../../lib/strategies/BatteryTaper');
 const PhaseLearning = require('../../lib/strategies/PhaseLearning');
@@ -263,7 +264,7 @@ class BatDevice extends GenericDevice {
     if (mode === 'device' && this.driver.groupDevices().some((d) => d !== this)) {
       this.log('[Bat Control] Out of the group: if this battery does zero on the meter itself, two controls act on one meter');
     }
-    const planned = (m) => JSON.stringify(BatteryControl.planOptionsFor(m));
+    const planned = (m) => (ForcedPlan.FORCED_MODES.includes(m) ? m : JSON.stringify(BatteryControl.planOptionsFor(m)));
     const replan = planned(mode) !== planned(current) ? this.replan('mode', { quick: true }) : Promise.resolve();
     replan.catch((err) => this.error(err)).then(() => this.driver.replanEvChargers(this)).catch((err) => this.error(err));
   }
@@ -1005,10 +1006,24 @@ class BatDevice extends GenericDevice {
       homePowerUsage: HOME_USE_W,
       net: forecast ? forecast.net : null,
       peakWindowMin: forecast ? forecast.peakWindowMin : 15,
-      ...BatteryControl.planOptionsFor(this.getBatteryMode()),
+      ...this.planModeOptions(now, startMs, planMin, planPrices.length),
       ...(socBounds ? { socBounds, allowGridCharge: true } : {}),
       ...(taxRefund ? { taxRefund } : {}),
     };
+  }
+
+  // A forced mode (save up, rest, charge, discharge) is planned as what it does, until it ends; then the mode before it.
+  planModeOptions(now, startMs, planMin, slots) {
+    const mode = this.getBatteryMode();
+    if (!ForcedPlan.FORCED_MODES.includes(mode)) return BatteryControl.planOptionsFor(mode);
+    const untilMs = this.tempMode && this.tempMode.until > now ? this.tempMode.until : null;
+    const forced = {
+      mode,
+      slots: ForcedPlan.forcedSlots({
+        untilMs, startMs, priceInterval: planMin, slots,
+      }),
+    };
+    return { ...(untilMs ? BatteryControl.planOptionsFor(this.tempMode.previousMode) : {}), forced };
   }
 
   taxRefundConfig() {
