@@ -44,6 +44,7 @@ The heart of the EMS. [← Overview](../README.md)
 
 - Set by tile or flow, for a number of minutes or until changed. A new mode replans at once.
 - Charts, widgets and the grid forecast show what the chosen mode will do, until it ends.
+- **Split between batteries** (Repair, with more than one battery): **Max efficiency** (default) mostly uses one battery at a time. **Balanced** keeps the charge levels within about 20 %. **All together** uses all batteries at once: most power, a bit more loss.
 - **Action** tile: Grid target, Save up, Rest, Charge, Discharge, Refill reserve, Calibrate, No control.
 
 ---

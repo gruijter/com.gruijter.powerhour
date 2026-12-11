@@ -526,6 +526,146 @@
         "ko": "이 옵션이 켜진 모든 배터리에 하나의 계획."
       }
     },
+    "batterySplit": {
+      "id": "batterySplit",
+      "type": "dropdown",
+      "label": {
+        "en": "Split between batteries",
+        "nl": "Verdeling over batterijen",
+        "de": "Aufteilung auf Batterien",
+        "fr": "Répartition entre batteries",
+        "it": "Ripartizione tra batterie",
+        "sv": "Fördelning mellan batterier",
+        "no": "Fordeling mellom batterier",
+        "es": "Reparto entre baterías",
+        "da": "Fordeling mellem batterier",
+        "pl": "Podział między baterie",
+        "ru": "Распределение между батареями",
+        "ar": "التوزيع بين البطاريات",
+        "ko": "배터리 간 분배"
+      },
+      "value": "efficient",
+      "values": [
+        {
+          "id": "efficient",
+          "label": {
+            "en": "Max efficiency",
+            "nl": "Maximaal rendement",
+            "de": "Maximaler Wirkungsgrad",
+            "fr": "Rendement maximal",
+            "it": "Massima efficienza",
+            "sv": "Maximal verkningsgrad",
+            "no": "Maks virkningsgrad",
+            "es": "Máxima eficiencia",
+            "da": "Maksimal virkningsgrad",
+            "pl": "Maksymalna sprawność",
+            "ru": "Максимальный КПД",
+            "ar": "أقصى كفاءة",
+            "ko": "최대 효율"
+          },
+          "info": {
+            "en": "Least loss. Mostly one battery at a time.",
+            "nl": "Minste verlies. Meestal werkt één batterij tegelijk.",
+            "de": "Geringster Verlust. Meist arbeitet eine Batterie zur Zeit.",
+            "fr": "Moins de pertes. Le plus souvent une batterie à la fois.",
+            "it": "Minime perdite. Di solito una batteria alla volta.",
+            "sv": "Minst förlust. Oftast ett batteri åt gången.",
+            "no": "Minst tap. Oftest ett batteri om gangen.",
+            "es": "Menos pérdidas. Normalmente una batería a la vez.",
+            "da": "Mindst tab. Oftest ét batteri ad gangen.",
+            "pl": "Najmniejsze straty. Zwykle jedna bateria naraz.",
+            "ru": "Меньше потерь. Обычно работает одна батарея.",
+            "ar": "أقل فقد. غالبًا بطارية واحدة في كل مرة.",
+            "ko": "손실 최소. 보통 한 번에 배터리 하나."
+          }
+        },
+        {
+          "id": "balanced",
+          "label": {
+            "en": "Balanced",
+            "nl": "Gebalanceerd",
+            "de": "Ausgewogen",
+            "fr": "Équilibré",
+            "it": "Bilanciato",
+            "sv": "Balanserad",
+            "no": "Balansert",
+            "es": "Equilibrado",
+            "da": "Balanceret",
+            "pl": "Zrównoważony",
+            "ru": "Сбалансированно",
+            "ar": "متوازن",
+            "ko": "균형"
+          },
+          "info": {
+            "en": "Little loss. Charge levels stay close.",
+            "nl": "Weinig verlies. De laadniveaus blijven dicht bij elkaar.",
+            "de": "Wenig Verlust. Die Ladestände bleiben nah beieinander.",
+            "fr": "Peu de pertes. Les niveaux de charge restent proches.",
+            "it": "Poche perdite. I livelli di carica restano vicini.",
+            "sv": "Lite förlust. Laddnivåerna håller sig nära varandra.",
+            "no": "Lite tap. Ladenivåene holder seg nær hverandre.",
+            "es": "Pocas pérdidas. Los niveles de carga se mantienen cerca.",
+            "da": "Lidt tab. Ladeniveauerne holder sig tæt på hinanden.",
+            "pl": "Małe straty. Poziomy naładowania pozostają zbliżone.",
+            "ru": "Мало потерь. Уровни заряда остаются близкими.",
+            "ar": "فقد قليل. تبقى مستويات الشحن متقاربة.",
+            "ko": "손실 적음. 충전 수준이 비슷하게 유지됩니다."
+          }
+        },
+        {
+          "id": "equal",
+          "label": {
+            "en": "All together",
+            "nl": "Gelijk verdelen",
+            "de": "Alle zusammen",
+            "fr": "Toutes ensemble",
+            "it": "Tutte insieme",
+            "sv": "Alla tillsammans",
+            "no": "Alle sammen",
+            "es": "Todas juntas",
+            "da": "Alle sammen",
+            "pl": "Wszystkie razem",
+            "ru": "Все вместе",
+            "ar": "جميعها معًا",
+            "ko": "모두 함께"
+          },
+          "info": {
+            "en": "All batteries at once. Most power, a bit more loss.",
+            "nl": "Alle batterijen samen. Meeste vermogen, iets meer verlies.",
+            "de": "Alle Batterien gleichzeitig. Meiste Leistung, etwas mehr Verlust.",
+            "fr": "Toutes les batteries en même temps. Plus de puissance, un peu plus de pertes.",
+            "it": "Tutte le batterie insieme. Più potenza, un po' più di perdite.",
+            "sv": "Alla batterier samtidigt. Mest effekt, lite mer förlust.",
+            "no": "Alle batterier samtidig. Mest effekt, litt mer tap.",
+            "es": "Todas las baterías a la vez. Más potencia, algo más de pérdidas.",
+            "da": "Alle batterier på én gang. Mest effekt, lidt mere tab.",
+            "pl": "Wszystkie baterie naraz. Najwięcej mocy, trochę większe straty.",
+            "ru": "Все батареи сразу. Больше мощности, чуть больше потерь.",
+            "ar": "كل البطاريات معًا. أكبر قدرة، وفقد أكبر قليلًا.",
+            "ko": "모든 배터리 동시 사용. 출력 최대, 손실 조금 더."
+          }
+        }
+      ],
+      "info": {
+        "en": "How the batteries share the work.",
+        "nl": "Hoe de batterijen het werk verdelen.",
+        "de": "Wie sich die Batterien die Arbeit teilen.",
+        "fr": "Comment les batteries se partagent le travail.",
+        "it": "Come le batterie si dividono il lavoro.",
+        "sv": "Hur batterierna delar på arbetet.",
+        "no": "Hvordan batteriene deler på arbeidet.",
+        "es": "Cómo se reparten el trabajo las baterías.",
+        "da": "Hvordan batterierne deler arbejdet.",
+        "pl": "Jak baterie dzielą się pracą.",
+        "ru": "Как батареи делят работу.",
+        "ar": "كيف تتقاسم البطاريات العمل.",
+        "ko": "배터리가 작업을 나누는 방식."
+      },
+      "showIf": {
+        "id": "groupPlan",
+        "value": true
+      }
+    },
     "chartShowPower": {
       "id": "chartShowPower",
       "type": "checkbox",

@@ -44,7 +44,7 @@ const STEPS = [
   { id: 'control', ids: ['batteryControl', 'calibrateDays'], repairOnlyIds: ['calibrateDays'] },
   { id: 'wear', ids: ['wearCalc', 'wearPurchasePrice', 'wearCycles', 'wearCost', 'minProfit'], repairOnly: true },
   { id: 'price', ids: ['tariff_update_group'] },
-  { id: 'plan', ids: ['dischargeToEv', 'groupPlan'], repairOnly: true },
+  { id: 'plan', ids: ['dischargeToEv', 'groupPlan', 'batterySplit'], repairOnly: true },
   { id: 'grid_limits', ids: ['fuseProtection', 'peakShaving', 'peakReservePct'], repairOnly: true },
   {
     id: 'advanced',
@@ -161,6 +161,7 @@ class BatteryDriver extends GenericDriver {
       cumulativePower,
       x,
       minLoad,
+      strategy: this.splitStrategy(flowDevices),
     });
 
     const promises = flowDevices.map((device) => {
@@ -327,7 +328,7 @@ class BatteryDriver extends GenericDriver {
     // eslint-disable-next-line global-require
     const XomSplit = require('../../lib/strategies/XomSplit');
     const splits = views.length ? XomSplit.split({
-      devices: views, cumulativePower: xomGridW, x: xomW, minLoad: BUILTIN_MIN_LOAD_W,
+      devices: views, cumulativePower: xomGridW, x: xomW, minLoad: BUILTIN_MIN_LOAD_W, strategy: this.splitStrategy(active),
     }) : [];
     const weight = (d) => Math.max(1, Number(d.getSettings().chargePower) || 0);
     const total = active.reduce((a, d) => a + weight(d), 0);
@@ -593,6 +594,12 @@ class BatteryDriver extends GenericDriver {
     return this.defaultMinProfit(Number(settings.tariff_update_group)) === null ? { minProfitAuto: true } : {};
   }
 
+  // One split for the group: the setting is kept the same on all batteries (first one decides when they differ).
+  splitStrategy(devices) {
+    const d = (devices || []).find((x) => typeof x.batterySplit === 'function');
+    return d ? d.batterySplit() : 'efficient';
+  }
+
   setupSettings(dev) {
     let evChargers = 0;
     try {
@@ -600,7 +607,7 @@ class BatteryDriver extends GenericDriver {
     } catch {
     }
     const otherBattery = this.getDevices().some((d) => d.getSettings().homey_device_id !== dev.settings.homey_device_id);
-    return this.ds.setup.settings.filter((id) => (id !== 'dischargeToEv' || evChargers) && (id !== 'groupPlan' || otherBattery));
+    return this.ds.setup.settings.filter((id) => (id !== 'dischargeToEv' || evChargers) && (!['groupPlan', 'batterySplit'].includes(id) || otherBattery));
   }
 
   setupCalc(values) {

@@ -300,6 +300,12 @@ class BatDevice extends GenericDevice {
       this.lastPlanKey = null;
       this.lastPlanTokens = null;
     }
+    const { batterySplit } = ref.getSettings();
+    if (batterySplit && this.getSettings().batterySplit !== batterySplit) {
+      await this.setSettings({ batterySplit }).catch((err) => this.error(err));
+      this.lastPlanKey = null;
+      this.lastPlanTokens = null;
+    }
     const mode = ref.getBatteryMode();
     const until = ref.tempMode ? ref.tempMode.until : null;
     if (mode === this.getBatteryMode() && until === (this.tempMode ? this.tempMode.until : null)) return;
@@ -507,6 +513,17 @@ class BatDevice extends GenericDevice {
     if (changedKeys.every((key) => key === 'xomTarget')) return true;
     const result = await super.onSettings({ newSettings, changedKeys });
     if (changedKeys.includes('batCapacity')) await this.rescaleEfficiency(oldSettings.batCapacity, newSettings.batCapacity);
+    if (changedKeys.includes('batterySplit')) {
+      const members = this.inGroup() ? [this, ...this.driver.groupDevices().filter((d) => d !== this)] : [this];
+      for (const d of members) {
+        d.groupPlans = null;
+        d.lastPlanKey = null;
+        d.lastPlanTokens = null;
+        if (d !== this && d.getSettings().batterySplit !== newSettings.batterySplit) {
+          await d.setSettings({ batterySplit: newSettings.batterySplit }).catch((err) => d.error(err));
+        }
+      }
+    }
     if (changedKeys.includes('precisePlanning')) {
       const inGroup = newSettings.groupPlan !== false && this.getBatteryMode() !== 'device';
       const members = inGroup ? [this, ...this.driver.groupDevices().filter((d) => d !== this)] : [this];
@@ -1007,9 +1024,15 @@ class BatDevice extends GenericDevice {
       net: forecast ? forecast.net : null,
       peakWindowMin: forecast ? forecast.peakWindowMin : 15,
       ...this.planModeOptions(now, startMs, planMin, planPrices.length),
+      ...(group ? { batterySplit: this.batterySplit() } : {}),
       ...(socBounds ? { socBounds, allowGridCharge: true } : {}),
       ...(taxRefund ? { taxRefund } : {}),
     };
+  }
+
+  batterySplit() {
+    const value = this.getSettings().batterySplit;
+    return BatterySplit.STRATEGIES.includes(value) ? value : 'efficient';
   }
 
   // A forced mode (save up, rest, charge, discharge) is planned as what it does, until it ends; then the mode before it.

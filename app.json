@@ -22985,6 +22985,41 @@
                 "ar": "خطة واحدة لكل البطاريات التي فُعّل فيها هذا الخيار.",
                 "ko": "이 옵션이 켜진 모든 배터리에 하나의 계획."
               }
+            },
+            {
+              "id": "view_batterySplit",
+              "type": "label",
+              "label": {
+                "en": "Split between batteries",
+                "nl": "Verdeling over batterijen",
+                "de": "Aufteilung auf Batterien",
+                "fr": "Répartition entre batteries",
+                "it": "Ripartizione tra batterie",
+                "sv": "Fördelning mellan batterier",
+                "no": "Fordeling mellom batterier",
+                "es": "Reparto entre baterías",
+                "da": "Fordeling mellem batterier",
+                "pl": "Podział między baterie",
+                "ru": "Распределение между батареями",
+                "ar": "التوزيع بين البطاريات",
+                "ko": "배터리 간 분배"
+              },
+              "value": "-",
+              "hint": {
+                "en": "How the batteries share the work.",
+                "nl": "Hoe de batterijen het werk verdelen.",
+                "de": "Wie sich die Batterien die Arbeit teilen.",
+                "fr": "Comment les batteries se partagent le travail.",
+                "it": "Come le batterie si dividono il lavoro.",
+                "sv": "Hur batterierna delar på arbetet.",
+                "no": "Hvordan batteriene deler på arbeidet.",
+                "es": "Cómo se reparten el trabajo las baterías.",
+                "da": "Hvordan batterierne deler arbejdet.",
+                "pl": "Jak baterie dzielą się pracą.",
+                "ru": "Как батареи делят работу.",
+                "ar": "كيف تتقاسم البطاريات العمل.",
+                "ko": "배터리가 작업을 나누는 방식."
+              }
             }
           ]
         },
