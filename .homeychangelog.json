@@ -1,4 +1,7 @@
 {
+  "9.1.3": {
+    "en": "Battery: plan follows a forced mode (save up, rest, charge, discharge) until it ends. Battery groups: choose how batteries share the work. Fixes."
+  },
   "9.1.2": {
     "en": "Fixes: tariff group step missing in price repair, settings page showed options that do not apply."
   },
