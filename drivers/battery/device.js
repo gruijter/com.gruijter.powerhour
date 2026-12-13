@@ -235,18 +235,24 @@ class BatDevice extends GenericDevice {
     return super.onUninit();
   }
 
+  onAdded() {
+    super.onAdded();
+    this.driver.refreshSettingsViews(this);
+  }
+
   onDeleted() {
     this.isDestroyed = true;
     this.isDeleted = true;
     this.releaseControl('device deleted').catch((err) => this.error(err));
     super.onDeleted();
+    this.driver.refreshSettingsViews(this);
   }
 
   getBatteryMode() {
     return (this.hasCapability('battery_mode') && this.getCapabilityValue('battery_mode')) || 'smart';
   }
 
-  async setBatteryMode(mode, reason, durationMin = 0, { sync = true, until = null } = {}) {
+  async setBatteryMode(mode, reason, durationMin = 0, { sync = true, until = null, previousMode = null } = {}) {
     if (!BatteryControl.MODES.includes(mode)) throw Error(`Unknown battery mode ${mode}`);
     const end = until || (durationMin > 0 ? Date.now() + (durationMin * 60 * 1000) : null);
     const settings = this.getSettings();
@@ -255,18 +261,27 @@ class BatDevice extends GenericDevice {
       return;
     }
     const current = this.getBatteryMode();
-    this.tempMode = end ? { previousMode: this.tempMode ? this.tempMode.previousMode : current, until: end } : null;
+    const oldUntil = this.tempMode ? this.tempMode.until : null;
+    const before = previousMode || (this.tempMode ? this.tempMode.previousMode : current);
+    this.tempMode = end ? { previousMode: before, until: end } : null;
     await this.setStoreValue('batTempMode', this.tempMode).catch(this.error);
-    if (mode === current) return;
+    const planned = (m) => (ForcedPlan.FORCED_MODES.includes(m) ? m : JSON.stringify(BatteryControl.planOptionsFor(m)));
+    const replanned = () => {
+      this.replan('mode', { quick: true })
+        .catch((err) => this.error(err)).then(() => this.driver.replanEvChargers(this)).catch((err) => this.error(err));
+    };
+    if (mode === current) {
+      if (ForcedPlan.FORCED_MODES.includes(mode) && oldUntil !== end) replanned();
+      return;
+    }
     await this.setCapabilityValue('battery_mode', mode).catch(this.error);
     const left = end ? `, until ${new Date(end).toISOString()}` : '';
     this.log(`[Bat Control] Mode ${current} -> ${mode} (${reason}${left})`);
     if (mode === 'device' && this.driver.groupDevices().some((d) => d !== this)) {
       this.log('[Bat Control] Out of the group: if this battery does zero on the meter itself, two controls act on one meter');
     }
-    const planned = (m) => (ForcedPlan.FORCED_MODES.includes(m) ? m : JSON.stringify(BatteryControl.planOptionsFor(m)));
-    const replan = planned(mode) !== planned(current) ? this.replan('mode', { quick: true }) : Promise.resolve();
-    replan.catch((err) => this.error(err)).then(() => this.driver.replanEvChargers(this)).catch((err) => this.error(err));
+    if (planned(mode) !== planned(current)) replanned();
+    else this.driver.replanEvChargers(this).catch((err) => this.error(err));
   }
 
   async endTempModeIfDue(now) {
@@ -291,9 +306,20 @@ class BatDevice extends GenericDevice {
   async joinGroup() {
     if (this.groupJoined) return;
     this.groupJoined = true;
-    const group = this.driver.groupDevices();
-    const ref = group.sort((a, b) => (a.getData().id < b.getData().id ? -1 : 1))[0];
+    const group = this.driver.byId(this.driver.groupDevices());
+    const other = group.find((d) => d !== this);
+    if (other) await this.adoptGroupSettings(other);
+    const ref = group[0];
     if (!ref || ref === this) return;
+    const mode = ref.getBatteryMode();
+    const until = ref.tempMode ? ref.tempMode.until : null;
+    if (mode === this.getBatteryMode() && until === (this.tempMode ? this.tempMode.until : null)) return;
+    await this.setBatteryMode(mode, `group of ${ref.getName()}`, 0, {
+      sync: false, until, previousMode: until ? ref.tempMode.previousMode : null,
+    });
+  }
+
+  async adoptGroupSettings(ref) {
     const { precisePlanning } = ref.getSettings();
     if (typeof precisePlanning === 'boolean' && !!this.getSettings().precisePlanning !== precisePlanning) {
       await this.setSettings({ precisePlanning }).catch((err) => this.error(err));
@@ -306,11 +332,6 @@ class BatDevice extends GenericDevice {
       this.lastPlanKey = null;
       this.lastPlanTokens = null;
     }
-    const mode = ref.getBatteryMode();
-    const until = ref.tempMode ? ref.tempMode.until : null;
-    if (mode === this.getBatteryMode() && until === (this.tempMode ? this.tempMode.until : null)) return;
-    if (until) this.tempMode = { previousMode: ref.tempMode.previousMode, until };
-    await this.setBatteryMode(mode, `group of ${ref.getName()}`, 0, { sync: false, until });
   }
 
   isControlConfigured() {
@@ -921,8 +942,7 @@ class BatDevice extends GenericDevice {
 
   planGroup() {
     if (!this.inGroup() || this.calibrationActive() || !this.getAvailable()) return null;
-    const group = this.driver.groupDevices().filter((d) => !d.calibrationActive() && d.getAvailable())
-      .sort((a, b) => (a.getData().id < b.getData().id ? -1 : 1));
+    const group = this.driver.byId(this.driver.groupDevices().filter((d) => !d.calibrationActive() && d.getAvailable()));
     return group.length > 1 && group.includes(this) ? group : null;
   }
 
@@ -1035,7 +1055,6 @@ class BatDevice extends GenericDevice {
     return BatterySplit.STRATEGIES.includes(value) ? value : 'efficient';
   }
 
-  // A forced mode (save up, rest, charge, discharge) is planned as what it does, until it ends; then the mode before it.
   planModeOptions(now, startMs, planMin, slots) {
     const mode = this.getBatteryMode();
     if (!ForcedPlan.FORCED_MODES.includes(mode)) return BatteryControl.planOptionsFor(mode);
@@ -1045,6 +1064,7 @@ class BatDevice extends GenericDevice {
       slots: ForcedPlan.forcedSlots({
         untilMs, startMs, priceInterval: planMin, slots,
       }),
+      ...(untilMs ? { then: this.tempMode.previousMode } : {}),
     };
     return { ...(untilMs ? BatteryControl.planOptionsFor(this.tempMode.previousMode) : {}), forced };
   }

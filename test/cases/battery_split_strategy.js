@@ -37,6 +37,18 @@ test('efficient: cost class beats charge level (the forum case)', () => {
   assert.ok(share[1] > 499, 'the cheaper battery drains first');
 });
 
+test('equal: shares below min power drop batteries (forum: 3 x 200 W none on)', () => {
+  const share = BatterySplit.split([bat(60, { minW: 250 }), bat(60, { minW: 250 }), bat(60, { minW: 250 })], 600, false, undefined, 'equal');
+  assert.strictEqual(used(share), 2);
+  share.filter((w) => w > 1).forEach((w) => assert.ok(w >= 250));
+});
+
+test('equal: one battery left keeps the whole load', () => {
+  const share = BatterySplit.split([bat(60, { minW: 250 }), bat(40, { minW: 250 })], 200, false, undefined, 'equal');
+  assert.strictEqual(used(share), 1);
+  assert.ok(share[0] > 199);
+});
+
 test('balanced: levels more than 20 % apart, the fullest works', () => {
   const share = BatterySplit.split([bat(98, { costClass: 1 }), bat(30)], 500, false, undefined, 'balanced');
   assert.ok(share[0] > 499);

@@ -27,6 +27,7 @@ const BatteryHistory = require('../../lib/helpers/BatteryHistory');
 const BatteryControl = require('../../lib/strategies/BatteryControl');
 const FuseGuard = require('../../lib/strategies/FuseGuard');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
+const SettingsView = require('../../lib/helpers/SettingsView');
 
 const XOM_MIRROR_MS = 15 * 60 * 1000;
 const BUILTIN_MIN_LOAD_W = 50;
@@ -594,9 +595,19 @@ class BatteryDriver extends GenericDriver {
     return this.defaultMinProfit(Number(settings.tariff_update_group)) === null ? { minProfitAuto: true } : {};
   }
 
-  // One split for the group: the setting is kept the same on all batteries (first one decides when they differ).
+  refreshSettingsViews(except) {
+    this.getDevices().filter((d) => d !== except && !d.isDeleted)
+      .forEach((d) => {
+        SettingsView.update(d).catch((err) => d.error(err));
+      });
+  }
+
+  byId(devices) {
+    return [...devices].sort((a, b) => (a.getData().id < b.getData().id ? -1 : 1));
+  }
+
   splitStrategy(devices) {
-    const d = (devices || []).find((x) => typeof x.batterySplit === 'function');
+    const d = this.byId((devices || []).filter((x) => typeof x.batterySplit === 'function'))[0];
     return d ? d.batterySplit() : 'efficient';
   }
 
@@ -606,7 +617,7 @@ class BatteryDriver extends GenericDriver {
       evChargers = this.homey.drivers.getDriver('evCharger').getDevices().length;
     } catch {
     }
-    const otherBattery = this.getDevices().some((d) => d.getSettings().homey_device_id !== dev.settings.homey_device_id);
+    const otherBattery = this.getDevices().some((d) => !d.isDeleted && d.getSettings().homey_device_id !== dev.settings.homey_device_id);
     return this.ds.setup.settings.filter((id) => (id !== 'dischargeToEv' || evChargers) && (!['groupPlan', 'batterySplit'].includes(id) || otherBattery));
   }
 

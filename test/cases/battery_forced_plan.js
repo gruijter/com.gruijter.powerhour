@@ -145,6 +145,13 @@ test('restOptions: per-slot inputs shift, start level carried over', () => {
   assert.strictEqual(rest.taxRefund.nextMonthIdx, 16);
 });
 
+test('charge 2 hours, then back to save up: no discharge after', () => {
+  const list = slots(ForcedPlan.plan({ ...base, forced: { mode: 'charge', slots: 8, then: 'hold' } }, planRest));
+  assert.strictEqual(list.length, N);
+  assert.strictEqual(list[0].block, 'charge');
+  assert.ok(list.slice(8).every((s) => s.power >= 0 && s.block === 'hold'));
+});
+
 if (failed) {
   console.log(`\n${failed} failed`);
   process.exitCode = 1;
