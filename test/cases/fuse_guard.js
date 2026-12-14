@@ -177,28 +177,24 @@ test('planner: no discharge above the export limit', () => {
   assert.ok(plan(7648)[0] >= -648, `${plan(7648)[0]}`);
 });
 
-test('switching charger: phases follow the setpoint with hysteresis', () => {
-  const three = (setpointW, wasThree, liveW = 0) => G.switchedThree({
-    setpointW, liveW, minA: 6, wasThree,
+test('switching charger: proof by W per A, shares and shed target', () => {
+  assert.strictEqual(G.threeByRatio(4140, 6), true);
+  assert.strictEqual(G.threeByRatio(3450, 15), false);
+  assert.strictEqual(G.threeByRatio(4140, 18), false, 'summed phase currents: no proof');
+  assert.strictEqual(G.threeByRatio(0, 6), null);
+  assert.deepStrictEqual(G.perPhaseW(3000, G.switchedSpec('unknown')), [3000, 1000, 1000]);
+  assert.strictEqual(G.phaseRoomW({ phaseW: [4000, 1000, 1000], limitW: 5462, spec: G.switchedSpec('unknown') }), 1362);
+  assert.strictEqual(G.phaseCutW({ phaseOverW: [0, 300, 0], spec: G.switchedSpec('one') }), 0);
+  const t = (currentW, phaseOverW, state, overW = 0) => G.switchedTargetW({
+    currentW, phaseOverW, overW, shares: G.switchedSpec(state).shares,
   });
-  assert.strictEqual(three(4140, false), true);
-  assert.strictEqual(three(4000, false), false);
-  assert.strictEqual(three(4000, true), true, 'hysteresis');
-  assert.strictEqual(three(3600, true), false);
-  assert.strictEqual(three(null, false, 5000), true, 'measured above 1 phase max');
-  assert.deepStrictEqual(G.switchedSpec(false).set, [0]);
-});
-
-test('switching charger: shed target', () => {
-  const t = (currentW, phaseOverW, three, overW = 0) => G.switchedTargetW({
-    currentW, phaseOverW, overW, three, minA: 6,
-  });
-  assert.strictEqual(t(3680, [1000, 0, 0], false), 2680, '1 phase: the L1 overload');
-  assert.strictEqual(t(3680, [0, 800, 0], false), 3680, '1 phase: L2 overload not ours');
-  assert.strictEqual(t(11000, [1000, 0, 0], true), 8000, '3 phases: 3x');
-  assert.strictEqual(t(4500, [600, 0, 0], true), 900, 'to 1 phase: a third minus the overload');
-  assert.strictEqual(t(4500, [0, 600, 0], true), 1500, 'to 1 phase, overload elsewhere');
-  assert.strictEqual(t(11000, [0, 0, 0], true, 2000), 9000, 'total overload');
+  assert.strictEqual(t(3680, [1000, 0, 0], 'one'), 2680, '1 phase: the L1 overload');
+  assert.strictEqual(t(3680, [0, 800, 0], 'one'), 3680, '1 phase: L2 overload not ours');
+  assert.strictEqual(t(11000, [1000, 0, 0], 'three'), 8000, 'stays above 1 phase max: 3x');
+  assert.strictEqual(Math.round(t(11000, [1500, 0, 0], 'three')), 2167, 'may land on 1 phase: a third minus the overload');
+  assert.strictEqual(t(4500, [0, 600, 0], 'three'), 1500, 'to 1 phase, overload elsewhere');
+  assert.strictEqual(t(3000, [500, 0, 0], 'unknown'), 2500);
+  assert.strictEqual(t(11000, [0, 0, 0], 'three', 2000), 9000, 'total overload');
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

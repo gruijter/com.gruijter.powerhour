@@ -278,7 +278,7 @@ const build = ({
 // phaseLoadW(t): home use per phase [L1, L2, L3] (3-phase runs); evPhases: the phases the car
 // takes from; batOn: per battery the phases it is on.
 const run = async (sim, {
-  seconds, loadW, solarW = () => 0, p1Down = () => false, p1EveryS = 1, phaseLoadW = null, evPhases = [0, 1, 2], batOn = [],
+  seconds, loadW, solarW = () => 0, p1Down = () => false, p1EveryS = 1, phaseLoadW = null, evPhases = [0, 1, 2], evCurrentA = null, batOn = [],
 }) => {
   const t0 = T;
   const stats = {
@@ -307,6 +307,8 @@ const run = async (sim, {
       if (T - lastEvReport >= 10000) {
         lastEvReport = T;
         e.livePowerW = sim.evPlant.actW;
+        if (evCurrentA) e.chargerCurrentA = evCurrentA(sim.evPlant.actW);
+        e._trackPhaseRatio();
       }
     }
     const batW = sim.batPlants.reduce((a, p) => a + p.actW, 0);
@@ -588,9 +590,10 @@ const show = (name, st, sim) => {
     });
   }
 
-  // 14b. Charger that switches itself (go-e): 1 phase below 4140 W, else 3. 11 kW, oven on L1:
-  //      cut stays on 3 phases while that fits L1.
+  // 14b. Charger that switches itself (go-e: 1 phase below 4140 W, else 3). 11 kW, oven on L1.
+  //      Below 7360 W it may land on 1 phase, so the cut assumes that: L1 never over after it.
   const goE = (w) => (w >= 4140 ? [0, 1, 2] : [0]);
+  const goECurrent = (w) => (w >= 4140 ? w / 690 : w / 230);
   {
     const sim = build({ batteries: 0, ev: { maxW: 11000, variable: true, chargerPhase: 'l1_l123' }, gridSettings: THREE_PHASE });
     const phaseLoadW = (s) => [300 + (s >= 100 && s < 400 ? 3000 : 0), 300, 300];
@@ -598,15 +601,17 @@ const show = (name, st, sim) => {
       seconds: 1500, loadW: () => 0, phaseLoadW, evPhases: goE,
     });
     show('3-phase, switching 11 kW EV + oven on L1', st, sim);
-    test('14b: switching EV cut on 3 phases, raised again', () => {
+    test('14b: switching EV cut safely, raised again', () => {
       const cut = st.trace.slice(160, 400).map((x) => x.evW);
-      assert.ok(cut.every((w) => w >= 4140 && w < 11000), `cut: ${[...new Set(cut)].join(',')}`);
+      assert.ok(cut.every((w) => w < 11000), `cut: ${[...new Set(cut)].join(',')}`);
       assert.ok(st.sAbovePhaseFuse <= 40, `${st.sAbovePhaseFuse} s above the phase fuse`);
+      const l1 = st.trace.slice(160, 400).map((x) => x.phaseW[0]);
+      assert.ok(Math.max(...l1) <= PHASE_LIMIT_W, `L1 ${Math.max(...l1)} after the cut`);
       assert.strictEqual(st.trace[1499].evW, 11000, 'not raised again');
     });
   }
 
-  // 14c. Switching EV at 3680 W (1 phase, on L1), oven on L1: cut by the L1 overload only, not 3x.
+  // 14c. Switching EV at 3680 W (1 phase, on L1), oven on L1: L1 back under the limit.
   {
     const sim = build({ batteries: 0, ev: { maxW: 3680, variable: true, chargerPhase: 'l1_l123' }, gridSettings: THREE_PHASE });
     const phaseLoadW = (s) => [300 + (s >= 100 && s < 400 ? 2500 : 0), 300, 300];
@@ -621,19 +626,38 @@ const show = (name, st, sim) => {
     });
   }
 
-  // 14d. Switching EV at 4500 W (3 phases), big load on L1: dropping to 1 phase would load L1
-  //      with all of it, so it goes to 1 phase at a third minus the overload, or off.
+  // 14d. Switching EV at 4500 W (3 phases), big load on L1: a cut to 1 phase would load L1 with
+  //      all of it, so a third minus the overload, or off.
   {
     const sim = build({ batteries: 0, ev: { maxW: 4500, variable: true, chargerPhase: 'l1_l123' }, gridSettings: THREE_PHASE });
     const phaseLoadW = (s) => [300 + (s >= 100 && s < 400 ? 4900 : 0), 300, 300];
     const st = await run(sim, {
-      seconds: 500, loadW: () => 0, phaseLoadW, evPhases: goE,
+      seconds: 500, loadW: () => 0, phaseLoadW, evPhases: goE, evCurrentA: goECurrent,
     });
     show('3-phase, switching EV on 3 phases, big load on L1', st, sim);
     test('14d: switching EV not moved onto the overloaded L1', () => {
       assert.ok(st.sAbovePhaseFuse <= 40, `${st.sAbovePhaseFuse} s above the phase fuse`);
       const l1 = st.trace.slice(160, 400).map((x) => x.phaseW[0]);
       assert.ok(Math.max(...l1) <= PHASE_LIMIT_W, `L1 ${Math.max(...l1)}`);
+    });
+  }
+
+  // 14e. Switching EV at 6000 W: 3 phases proven by its own W per A (go-e: average current of
+  //      the active phases); without a current reading unknown (worst case).
+  for (const withCurrent of [true, false]) {
+    const sim = build({ batteries: 0, ev: { maxW: 6000, variable: true, chargerPhase: 'l1_l123' }, gridSettings: THREE_PHASE });
+    const st = await run(sim, {
+      seconds: 300, loadW: () => 0, phaseLoadW: () => [300, 300, 300], evPhases: goE, evCurrentA: withCurrent ? goECurrent : null,
+    });
+    const [e] = sim.evs;
+    test(`14e: switching EV at 6000 W ${withCurrent ? 'with' : 'without'} current reading`, () => {
+      assert.strictEqual(st.trace[299].evW, 6000);
+      assert.strictEqual(e.fusePhases().switched, withCurrent ? 'three' : 'unknown');
+      e.onPhaseStep('l1');
+      assert.strictEqual(e.fusePhases().switched, withCurrent ? 'three' : 'one', 'meter step');
+      e.livePowerW = 5000;
+      if (withCurrent) e.chargerCurrentA = 5000 / 690;
+      assert.strictEqual(e.fusePhases().switched, withCurrent ? 'three' : 'unknown', 'power changed');
     });
   }
 

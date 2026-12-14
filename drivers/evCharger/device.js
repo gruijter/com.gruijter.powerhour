@@ -59,6 +59,8 @@ const PLAN_COALESCE_MS = 500;
 const SURPLUS_WINDOW_MS = 3 * 60 * 1000;
 const TARGET_POWER_STEP_W = 200;
 const PHASE_STEP_W = 1000;
+const PHASE_PROOF_BAND_W = 300;
+const RATIO_STABLE_MS = 15 * 1000;
 
 const SETPOINT_RESEND_MS = 15 * 60 * 1000;
 
@@ -320,6 +322,15 @@ class CarChargeDevice extends GenericDevice {
       });
     }
 
+    this.chargerCurrentA = null;
+    if ((this.sourceDevice.capabilities || []).includes('measure_current')) {
+      this.chargerCurrentA = this.sourceDevice.capabilitiesObj?.measure_current?.value;
+      this.capabilityInstances.chargerCurrent = await this.sourceDevice.makeCapabilityInstance('measure_current', (value) => {
+        this.chargerCurrentA = value;
+        this._trackPhaseRatio();
+      });
+    }
+
     if (this.sourceCapGroup.switchCap) {
       const capObj = this.sourceDevice.capabilitiesObj?.[this.sourceCapGroup.switchCap];
       this._setSwitchSignal(capObj?.value, capObj?.lastUpdated);
@@ -424,6 +435,7 @@ class CarChargeDevice extends GenericDevice {
     if (typeof power !== 'number') return;
     const wasPowerOn = typeof this.livePowerW === 'number' && this.livePowerW > EvPresence.CHARGING_POWER_W;
     this.livePowerW = power;
+    this._trackPhaseRatio();
     if (!this.phaseLearner) this.phaseLearner = new PhaseLearning.Learner(this, { minStepW: PHASE_STEP_W });
     this.phaseLearner.onPower(this._chargePower(power));
     if (!wasPowerOn && power > EvPresence.CHARGING_POWER_W) this._endFlowAway('charging').catch(this.error);
@@ -1046,18 +1058,35 @@ class CarChargeDevice extends GenericDevice {
     return trustLearned && (!setting || setting === 'auto') && PhaseLearning.learnedSwitch(this.getStoreValue('phaseVotes'));
   }
 
-  _threePhasesNow() {
-    const variable = this._variablePowerCap();
-    let setpointW = this._chargePowerW();
-    if (variable) setpointW = variable.unit === 'W' && typeof this.chargerSetpoint === 'number' ? this.chargerSetpoint : this.lastTargetPower;
-    this.phaseThree = FuseGuard.switchedThree({
-      setpointW, liveW: this.livePowerW, minA: this._ampLimits().minA, wasThree: this.phaseThree,
-    });
-    return this.phaseThree;
+  _phaseState(now = Date.now()) {
+    const w = this.livePowerW;
+    if (!(w > EvPresence.CHARGING_POWER_W)) {
+      this.phaseProof = null;
+      this.ratioThreeSince = null;
+      return 'unknown';
+    }
+    if (w > FuseGuard.ONE_PHASE_MAX_W + PHASE_PROOF_BAND_W) return 'three';
+    const ratio = this._trackPhaseRatio(now);
+    if (this.ratioThreeSince && now - this.ratioThreeSince >= RATIO_STABLE_MS) return 'three';
+    const proof = this.phaseProof;
+    if (!proof || Math.abs(w - proof.w) > PHASE_PROOF_BAND_W || (proof.state === 'three' && ratio === false)) return 'unknown';
+    return proof.state;
+  }
+
+  _trackPhaseRatio(now = Date.now()) {
+    const ratio = FuseGuard.threeByRatio(this.livePowerW, this.chargerCurrentA);
+    if (ratio !== true) this.ratioThreeSince = null;
+    else if (!this.ratioThreeSince) this.ratioThreeSince = now;
+    return ratio;
+  }
+
+  onPhaseStep(id) {
+    const state = { l1: 'one', l123: 'three' }[id];
+    this.phaseProof = state && this.livePowerW > EvPresence.CHARGING_POWER_W ? { state, w: this.livePowerW } : null;
   }
 
   fusePhases(trustLearned = true) {
-    if (this._switchesPhases(trustLearned)) return FuseGuard.switchedSpec(this._threePhasesNow());
+    if (this._switchesPhases(trustLearned)) return FuseGuard.switchedSpec(this._phaseState());
     const spec = PhaseLearning.specOf(this.getSettings().chargerPhase, this.getStoreValue('phaseVotes'), trustLearned);
     if (spec) return spec;
     const n = EvChargerControl.learnedPhases(this.getStoreValue('evWattsPerAmp'));
@@ -1196,7 +1225,7 @@ class CarChargeDevice extends GenericDevice {
       const currentW = known.length ? Math.min(...known) : this._chargePowerW();
       if (spec.switched) {
         overW = currentW - FuseGuard.switchedTargetW({
-          currentW, phaseOverW: overload.phaseOverW, overW: overload.overW, three: spec.n === 3, minA: this._ampLimits().minA,
+          currentW, phaseOverW: overload.phaseOverW, overW: overload.overW, shares: spec.shares,
         });
         if (!(overW > 0)) return null;
       }
@@ -1232,9 +1261,12 @@ class CarChargeDevice extends GenericDevice {
     const headroomW = grid.getImportHeadroomW({ tariff: false, hard: true });
     const totalW = headroomW === null ? null : headroomW + grid.getYieldingBatteryW();
     const spec = this.fusePhases(grid.trustsLearnedPhases());
-    const specs = spec.switched ? [FuseGuard.switchedSpec(false), FuseGuard.switchedSpec(true)] : [spec];
-    const rooms = typeof grid.getPhaseRoomW === 'function' ? specs.map((sp) => grid.getPhaseRoomW(sp, Date.now(), { withYield: true })) : [];
-    const phaseW = rooms.length && rooms.every((w) => w !== null) ? Math.min(...rooms) : null;
+    const roomOf = (sp) => (typeof grid.getPhaseRoomW === 'function' ? grid.getPhaseRoomW(sp, Date.now(), { withYield: true }) : null);
+    let phaseW = roomOf(spec);
+    if (phaseW !== null && spec.switched && spec.switched !== 'three') {
+      const threeW = roomOf(FuseGuard.switchedSpec('three'));
+      if (threeW !== null) phaseW = Math.min(phaseW, threeW - FuseGuard.chargerPowerW(this));
+    }
     if (phaseW === null) return totalW;
     return totalW === null ? phaseW : Math.min(totalW, phaseW);
   }
