@@ -63,6 +63,7 @@ test('sign from SoC trend: normal, inverted, too little data', () => {
   assert.strictEqual(BatteryHistory.signOf(few.soc, few.power), null, 'under 4 votes');
   const flat = series(ROWS.map(() => [25, 1079]));
   assert.strictEqual(BatteryHistory.signOf(flat.soc, flat.power), null, 'frozen log');
+  assert.strictEqual(BatteryHistory.signOf(soc, power.map((e) => ({ ...e, v: Math.abs(e.v) }))), null, 'magnitude only');
 });
 
 test('signs and proposal from fetched history', () => {

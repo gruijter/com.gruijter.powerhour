@@ -496,9 +496,6 @@ test('NomXom: no flip-flopping at the efficient power', () => {
   assert.ok(changes <= 2, `${changes} changes`);
 });
 
-console.log(failed ? `\n${failed} failed` : '\nall passed');
-process.exitCode = failed ? 1 : 0;
-
 test('noFollow: opposite direction names the cause from the SoC trend', () => {
   const t0 = 1e9;
   const o = {
@@ -510,3 +507,6 @@ test('noFollow: opposite direction names the cause from the SoC trend', () => {
   assert.strictEqual(C.noFollow({ ...o, socPct: 47, actW: 0 }).cause, null, 'nothing done: no sign cause');
   assert.strictEqual(C.noFollow({ ...o, socPct: 47, now: t0 + 60000 }).cause, null, 'not stuck yet');
 });
+
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exitCode = failed ? 1 : 0;

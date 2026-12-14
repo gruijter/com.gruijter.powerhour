@@ -456,7 +456,7 @@ class BatteryDriver extends GenericDriver {
     const picked = SourceCaps.applyChoice(sourceDevice, BatteryDriver.roleView(auto.group), BatteryDriver.CAP_ROLES, chosen);
     const group = { ...auto.group, ...picked };
     let { invert } = auto;
-    const sign = BatteryDriver.SIGNS.includes(chosen.sign) ? chosen.sign : detected.sign;
+    const sign = BatteryDriver.SIGNS.includes(chosen.sign) ? chosen.sign : BatteryDriver.usableSign(auto.group, detected);
     const setpointSign = BatteryDriver.SIGNS.includes(chosen.setpointSign) ? chosen.setpointSign : detected.setpointSign;
     if (auto.group.newMeasurePower) {
       group.newMeasurePower = picked.power;
@@ -480,6 +480,10 @@ class BatteryDriver extends GenericDriver {
   }
 
   static SIGNS = ['normal', 'inverted'];
+
+  static usableSign(autoGroup, detected) {
+    return autoGroup.chargingState ? null : detected.sign;
+  }
 
   static detectedFor(stored, sourceId) {
     return (stored && stored.sourceId === sourceId && stored.detected) || {};
@@ -547,7 +551,7 @@ class BatteryDriver extends GenericDriver {
       needs: 'power',
       key: 'sign',
       label: this.homey.__('repair.setup_role_sign'),
-      auto: signLabel(detected.sign ? detected.sign === 'inverted' : auto.invert),
+      auto: signLabel(BatteryDriver.usableSign(auto.group, detected) ? detected.sign === 'inverted' : auto.invert),
       options: [{ id: 'normal', label: signLabel(false) }, { id: 'inverted', label: signLabel(true) }],
       selected: chosen.sign || 'auto',
       noNone: true,

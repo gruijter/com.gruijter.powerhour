@@ -711,7 +711,7 @@ class BatDevice extends GenericDevice {
     this.noFollowSoc = f.startSoc;
     const key = f.cause ? `bat_opposite_${f.cause}` : 'bat_no_follow';
     const error = f.stuck ? this.homey.__(key, { name: this.sourceDevice.name }) : null;
-    if (error === this.noFollowError) return;
+    if (error === (this.noFollowError || null)) return;
     this.noFollowError = error;
     this.log(`[Bat Control] ${f.stuck ? `${this.sourceDevice.name} does not respond to ${setW} W${f.cause ? ` (opposite, ${f.cause})` : ''}` : 'responds again'}`);
     await this.updateWarning(now);

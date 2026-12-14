@@ -642,6 +642,20 @@ const show = (name, st, sim) => {
     });
   }
 
+  // 14f. On/off switching EV of 11 kW shed off by an oven on L1: released again, 11 kW only on 3 phases.
+  {
+    const sim = build({ batteries: 0, ev: { maxW: 11000, chargerPhase: 'l1_l123' }, gridSettings: THREE_PHASE });
+    const phaseLoadW = (s) => [300 + (s >= 100 && s < 400 ? 3000 : 0), 300, 300];
+    const st = await run(sim, {
+      seconds: 1500, loadW: () => 0, phaseLoadW, evPhases: goE,
+    });
+    show('3-phase, on/off switching 11 kW EV + oven on L1', st, sim);
+    test('14f: shed switching EV released again', () => {
+      assert.ok(st.trace.slice(160, 400).some((x) => x.evW === 0), 'not shed');
+      assert.strictEqual(st.trace[1499].evW, 11000, 'not released');
+    });
+  }
+
   // 14e. Switching EV at 6000 W: 3 phases proven by its own W per A (go-e: average current of
   //      the active phases); without a current reading unknown (worst case).
   for (const withCurrent of [true, false]) {

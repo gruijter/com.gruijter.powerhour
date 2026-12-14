@@ -178,6 +178,8 @@ test('votes split between L1 and 3 phases: charger switches itself', () => {
   assert.strictEqual(P.learnedSwitch(['l1', 'l1', 'l1', 'l1', 'l1', 'l123', 'l123']), false, '2 of 3 phases: noise');
   assert.strictEqual(P.learnedSwitch(['l1', 'l1', 'l1', 'l123', 'l123', 'l123', 'l2', 'l2']), false, 'L2 too');
   assert.strictEqual(P.learnedSwitch(['l2', 'l2', 'l2', 'l2', 'l2']), false);
+  assert.strictEqual(P.learnedSwitch([...Array(17).fill('l123'), 'l1', 'l1', 'l1']), false, 'fixed 3 phases with noise');
+  assert.strictEqual(P.learnedSwitch([...Array(14).fill('l123'), ...Array(6).fill('l1')]), true);
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
