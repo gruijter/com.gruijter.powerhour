@@ -1,4 +1,7 @@
 {
+  "9.1.4": {
+    "en": "Battery: power sign detected at setup. EV charger: support for chargers that switch phases themselves. Price triggers give import and export price. Fixes."
+  },
   "9.1.3": {
     "en": "Battery: plan follows a forced mode (save up, rest, charge, discharge) until it ends. Battery groups: choose how batteries share the work. Fixes."
   },
