@@ -106,6 +106,10 @@ module.exports = async (ROOT, {
     }
     driver.onRepair(s, device);
     if (preset.fromList) await handlers.list_devices_selection([dev]);
+    if (preset.only) {
+      await handlers.start_get();
+      await handlers.start_set({ id: `step_${preset.only}` });
+    }
   } else {
     driver.onPair(s);
     await handlers.list_devices_selection([await pickDev()]);

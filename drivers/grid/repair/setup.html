@@ -291,7 +291,7 @@
 					const firsts = {};
 					const lastAfter = {};
 					roleItems.forEach((role) => {
-						const target = role.step && !rolesStep.hidden && steps.find((st) => st.id === role.step);
+						const target = role.step && steps.find((st) => st.id === role.step);
 						if (!target || target.roles) {
 							roleField(target ? body(target.id) : box, role);
 							return;

@@ -18,7 +18,7 @@ Checks (`!! CHECK`): a label without a visible control, a title at the end of a 
 
 Other drivers (generic `PairSetup.js` view): case key `driver` (grid, power, gas, water, solar, battery, evCharger) and
 `view` (setup, budget, repair_start); `generic.js` runs the real driver handlers on the fake source devices in `devices.js`.
-Preset: `fromList` (repair via source choice), `settings`, `source` (list name), `noPrice`. All: `./gmatrix.sh` (cases/g_*).
+Preset: `fromList` (repair via source choice), `only` (repair of one step, e.g. control), `settings`, `source` (list name), `noPrice`. All: `./gmatrix.sh` (cases/g_*).
 
 Home situations (both views): preset `prices` [{commodity, group, name}] (other price devices), `meters` [{driver, group, name}]
 (price view), `flows` [{commodity, group, name}] (tariff flows, price view), `others` [names] (other devices of the same driver)
