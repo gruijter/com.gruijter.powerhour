@@ -66,6 +66,20 @@ const flowsFor = (state) => {
     assert.strictEqual(f.triggerEdge('price_y', { device: {} }, { pricesStartTm: 2 }, true), false);
   });
 
+  await test('between trigger fires for new args while already true, not after a restart', () => {
+    const f = flowsFor({});
+    const run = (args, tm, now, prime) => f.triggerEdge('price_block_between', { device: {}, ...args }, { pricesStartTm: tm, prime }, now);
+    assert.strictEqual(run({ duration: 45 }, 1, true, true), false, 'primed');
+    assert.strictEqual(run({ duration: 45 }, 1, true), false, 'same slot as prime');
+    assert.strictEqual(run({ duration: 45 }, 2, true), false, 'still true');
+    assert.strictEqual(run({ duration: 60 }, 3, true), true, 'new args, block now');
+    assert.strictEqual(run({ duration: 60 }, 3, true), true, 'other flow, same args');
+    assert.strictEqual(run({ duration: 60 }, 4, true), false);
+    assert.strictEqual(run({ duration: 90 }, 4, false), false);
+    assert.strictEqual(run({ duration: 90 }, 5, true), true);
+    assert.strictEqual(f.triggerEdge('price_block_next', { device: {}, hours: 5 }, { pricesStartTm: 6 }, true), false, 'rolling window keeps the edge rule');
+  });
+
   await test('window between snaps to the slots that overlap it', () => {
     const windowOf = (interval, t1, t2) => {
       const f = new PriceFlows({ priceInterval: interval, state: {} });

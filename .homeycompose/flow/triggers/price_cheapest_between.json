@@ -324,19 +324,39 @@
       "type": "number",
       "example": 0.25,
       "title": {
-        "en": "Price",
-        "nl": "Prijs",
-        "de": "Preis",
-        "fr": "Prix",
-        "it": "Prezzo",
-        "sv": "Pris",
-        "no": "Pris",
-        "es": "Precio",
-        "da": "Pris",
-        "pl": "Cena",
-        "ru": "Цена",
-        "ar": "السعر",
-        "ko": "가격"
+        "en": "Import price",
+        "nl": "Importprijs",
+        "de": "Importpreis",
+        "fr": "Prix d'import",
+        "it": "Prezzo di importazione",
+        "sv": "Importpris",
+        "no": "Importpris",
+        "es": "Precio de importación",
+        "da": "Importpris",
+        "pl": "Cena importu",
+        "ru": "Цена импорта",
+        "ar": "سعر الاستيراد",
+        "ko": "수전 가격"
+      }
+    },
+    {
+      "name": "export",
+      "type": "number",
+      "example": 0.08,
+      "title": {
+        "en": "Export price",
+        "nl": "Exportprijs",
+        "de": "Exportpreis",
+        "fr": "Prix d'export",
+        "it": "Prezzo di esportazione",
+        "sv": "Exportpris",
+        "no": "Eksportpris",
+        "es": "Precio de exportación",
+        "da": "Eksportpris",
+        "pl": "Cena eksportu",
+        "ru": "Цена экспорта",
+        "ar": "سعر التصدير",
+        "ko": "송전 가격"
       }
     }
   ]

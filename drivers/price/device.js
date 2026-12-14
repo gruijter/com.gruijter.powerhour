@@ -186,7 +186,8 @@ class PriceDevice extends GenericDevice {
   }
 
   priceTriggerTokens(price) {
-    return { price };
+    const exportPrice = this.hasExport && Number.isFinite(this.state.exportPriceNow) ? Number(this.state.exportPriceNow.toFixed(this.settings.decimals)) : 0;
+    return { price, export: exportPrice };
   }
 
   async triggerNewPeriod() {
