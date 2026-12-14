@@ -172,5 +172,13 @@ test('learner: battery and car learn their phases from steps, also when they ste
   assert.strictEqual(bat.learner.learned(), 'l2');
 });
 
+test('votes split between L1 and 3 phases: charger switches itself', () => {
+  assert.strictEqual(P.learnedSwitch(['l1', 'l123', 'l1', 'l123']), false, 'too few');
+  assert.strictEqual(P.learnedSwitch(['l1', 'l123', 'l1', 'l123', 'l1', 'l123']), true);
+  assert.strictEqual(P.learnedSwitch(['l1', 'l1', 'l1', 'l1', 'l1', 'l123', 'l123']), false, '2 of 3 phases: noise');
+  assert.strictEqual(P.learnedSwitch(['l1', 'l1', 'l1', 'l123', 'l123', 'l123', 'l2', 'l2']), false, 'L2 too');
+  assert.strictEqual(P.learnedSwitch(['l2', 'l2', 'l2', 'l2', 'l2']), false);
+});
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exitCode = failed ? 1 : 0;

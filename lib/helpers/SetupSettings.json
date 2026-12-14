@@ -1586,6 +1586,24 @@
           "ar": "ثلاثة أطوار",
           "ko": "3상"
         }
+      },
+      {
+        "id": "l1_l123",
+        "label": {
+          "en": "Switches itself: L1 or 3 phases",
+          "nl": "Schakelt zelf: L1 of 3 fasen",
+          "de": "Schaltet selbst: L1 oder 3 Phasen",
+          "fr": "Bascule seule : L1 ou 3 phases",
+          "it": "Commuta da solo: L1 o 3 fasi",
+          "sv": "Växlar själv: L1 eller 3 faser",
+          "no": "Bytter selv: L1 eller 3 faser",
+          "es": "Cambia solo: L1 o 3 fases",
+          "da": "Skifter selv: L1 eller 3 faser",
+          "pl": "Przełącza sama: L1 lub 3 fazy",
+          "ru": "Переключается сама: L1 или 3 фазы",
+          "ar": "يبدّل تلقائيًا: L1 أو ثلاثة أطوار",
+          "ko": "자동 전환: L1 또는 3상"
+        }
       }
     ],
     "info": {

@@ -177,5 +177,29 @@ test('planner: no discharge above the export limit', () => {
   assert.ok(plan(7648)[0] >= -648, `${plan(7648)[0]}`);
 });
 
+test('switching charger: phases follow the setpoint with hysteresis', () => {
+  const three = (setpointW, wasThree, liveW = 0) => G.switchedThree({
+    setpointW, liveW, minA: 6, wasThree,
+  });
+  assert.strictEqual(three(4140, false), true);
+  assert.strictEqual(three(4000, false), false);
+  assert.strictEqual(three(4000, true), true, 'hysteresis');
+  assert.strictEqual(three(3600, true), false);
+  assert.strictEqual(three(null, false, 5000), true, 'measured above 1 phase max');
+  assert.deepStrictEqual(G.switchedSpec(false).set, [0]);
+});
+
+test('switching charger: shed target', () => {
+  const t = (currentW, phaseOverW, three, overW = 0) => G.switchedTargetW({
+    currentW, phaseOverW, overW, three, minA: 6,
+  });
+  assert.strictEqual(t(3680, [1000, 0, 0], false), 2680, '1 phase: the L1 overload');
+  assert.strictEqual(t(3680, [0, 800, 0], false), 3680, '1 phase: L2 overload not ours');
+  assert.strictEqual(t(11000, [1000, 0, 0], true), 8000, '3 phases: 3x');
+  assert.strictEqual(t(4500, [600, 0, 0], true), 900, 'to 1 phase: a third minus the overload');
+  assert.strictEqual(t(4500, [0, 600, 0], true), 1500, 'to 1 phase, overload elsewhere');
+  assert.strictEqual(t(11000, [0, 0, 0], true, 2000), 9000, 'total overload');
+});
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exitCode = failed ? 1 : 0;

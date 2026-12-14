@@ -1035,12 +1035,29 @@ class CarChargeDevice extends GenericDevice {
   }
 
   _wattsPerAmp(low = false) {
-    const set = PhaseLearning.toSpec(this.getSettings().chargerPhase);
+    const set = PhaseLearning.toSpec(this.getSettings().chargerPhase) || (this._switchesPhases() && this.fusePhases());
     if (set) return 230 * set.n;
     return EvChargerControl.wattsPerAmp(this.getStoreValue('evWattsPerAmp'), low);
   }
 
+  _switchesPhases(trustLearned = true) {
+    const setting = this.getSettings().chargerPhase;
+    if (setting === 'l1_l123') return true;
+    return trustLearned && (!setting || setting === 'auto') && PhaseLearning.learnedSwitch(this.getStoreValue('phaseVotes'));
+  }
+
+  _threePhasesNow() {
+    const variable = this._variablePowerCap();
+    let setpointW = this._chargePowerW();
+    if (variable) setpointW = variable.unit === 'W' && typeof this.chargerSetpoint === 'number' ? this.chargerSetpoint : this.lastTargetPower;
+    this.phaseThree = FuseGuard.switchedThree({
+      setpointW, liveW: this.livePowerW, minA: this._ampLimits().minA, wasThree: this.phaseThree,
+    });
+    return this.phaseThree;
+  }
+
   fusePhases(trustLearned = true) {
+    if (this._switchesPhases(trustLearned)) return FuseGuard.switchedSpec(this._threePhasesNow());
     const spec = PhaseLearning.specOf(this.getSettings().chargerPhase, this.getStoreValue('phaseVotes'), trustLearned);
     if (spec) return spec;
     const n = EvChargerControl.learnedPhases(this.getStoreValue('evWattsPerAmp'));
@@ -1049,7 +1066,7 @@ class CarChargeDevice extends GenericDevice {
   }
 
   _ampLimits() {
-    return EvChargerControl.ampLimits(this.sourceDevice?.capabilitiesObj?.[this.sourceCapGroup.currentCap]);
+    return EvChargerControl.ampLimits(this.sourceDevice?.capabilitiesObj?.[this.sourceCapGroup?.currentCap]);
   }
 
   _variableMinW(safe = false) {
@@ -1165,8 +1182,8 @@ class CarChargeDevice extends GenericDevice {
     const capabilityId = this.sourceCapGroup && this.sourceCapGroup.switchCap;
     const settings = this.getSettings();
     if (!settings.chargerControl || settings.chargerBalancing || !capabilityId || !this.sourceDevice || this.fuseShedTm) return null;
-    const overW = Math.max(overload.overW, overload.phaseOverW
-      ? FuseGuard.phaseCutW({ phaseOverW: overload.phaseOverW, spec: this.fusePhases(!overload.distrust) }) : 0);
+    const spec = this.fusePhases(!overload.distrust);
+    let overW = Math.max(overload.overW, overload.phaseOverW ? FuseGuard.phaseCutW({ phaseOverW: overload.phaseOverW, spec }) : 0);
     if (!(overW > 0)) return null;
     const measured = typeof this.livePowerW === 'number';
     if (this.signals.switchOn === false) return null;
@@ -1177,6 +1194,12 @@ class CarChargeDevice extends GenericDevice {
       const known = [measured ? this.livePowerW : null, this.fuseCapW, this.lastTargetPower]
         .filter((w) => typeof w === 'number' && w > 0);
       const currentW = known.length ? Math.min(...known) : this._chargePowerW();
+      if (spec.switched) {
+        overW = currentW - FuseGuard.switchedTargetW({
+          currentW, phaseOverW: overload.phaseOverW, overW: overload.overW, three: spec.n === 3, minA: this._ampLimits().minA,
+        });
+        if (!(overW > 0)) return null;
+      }
       const reduceW = FuseGuard.reduceTo({ currentW, overW, minW: this._variableMinW(true) });
       if (reduceW !== null) {
         const capW = this._variableSetpoint(variable, reduceW).setW;
@@ -1208,7 +1231,10 @@ class CarChargeDevice extends GenericDevice {
   _fuseRoomW(grid) {
     const headroomW = grid.getImportHeadroomW({ tariff: false, hard: true });
     const totalW = headroomW === null ? null : headroomW + grid.getYieldingBatteryW();
-    const phaseW = typeof grid.getPhaseRoomW === 'function' ? grid.getPhaseRoomW(this.fusePhases(grid.trustsLearnedPhases()), Date.now(), { withYield: true }) : null;
+    const spec = this.fusePhases(grid.trustsLearnedPhases());
+    const specs = spec.switched ? [FuseGuard.switchedSpec(false), FuseGuard.switchedSpec(true)] : [spec];
+    const rooms = typeof grid.getPhaseRoomW === 'function' ? specs.map((sp) => grid.getPhaseRoomW(sp, Date.now(), { withYield: true })) : [];
+    const phaseW = rooms.length && rooms.every((w) => w !== null) ? Math.min(...rooms) : null;
     if (phaseW === null) return totalW;
     return totalW === null ? phaseW : Math.min(totalW, phaseW);
   }
