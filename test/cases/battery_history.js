@@ -55,6 +55,24 @@ test('no history: no proposal', () => {
   assert.deepStrictEqual(BatteryHistory.propose([], []), {});
 });
 
+test('sign from SoC trend: normal, inverted, too little data', () => {
+  const { soc, power } = series(ROWS);
+  assert.strictEqual(BatteryHistory.signOf(soc, power), 'normal');
+  assert.strictEqual(BatteryHistory.signOf(soc, power.map((e) => ({ ...e, v: -e.v }))), 'inverted');
+  const few = series(ROWS.slice(0, 3));
+  assert.strictEqual(BatteryHistory.signOf(few.soc, few.power), null, 'under 4 votes');
+  const flat = series(ROWS.map(() => [25, 1079]));
+  assert.strictEqual(BatteryHistory.signOf(flat.soc, flat.power), null, 'frozen log');
+});
+
+test('signs and proposal from fetched history', () => {
+  const { soc, power } = series(ROWS);
+  const hist = { socs: soc, powers: power.map((e) => ({ ...e, v: -e.v })), setpoints: [] };
+  assert.deepStrictEqual(BatteryHistory.signs(hist), { sign: 'inverted', setpointSign: null });
+  assert.strictEqual(BatteryHistory.proposalOf(hist, true).chargePower, 2000, 'inverted history read back');
+  assert.deepStrictEqual(BatteryHistory.signs(null), {});
+});
+
 if (failed) {
   console.log(`\n${failed} failed`);
   process.exit(1);

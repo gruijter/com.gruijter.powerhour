@@ -233,6 +233,9 @@
   "error_peak_steps": "요금 단계: 예: 2:190; 5:300 형식을 사용하세요.",
   "bat_control_failed": "__name__ 거부: __error__",
   "bat_no_follow": "__name__이(가) 요청대로 동작하지 않음",
+  "bat_opposite_setpoint": "__name__이(가) 반대로 동작함: 수리 > 제어에서 설정값 부호를 바꾸세요",
+  "bat_opposite_power": "__name__이(가) 충전을 방전으로 표시함: 수리 > 소스 디바이스에서 전력 부호를 바꾸세요",
+  "bat_opposite_sign": "__name__이(가) 반대로 동작함: 수리에서 전력 부호와 설정값 부호를 확인하세요",
   "chart_legend": {
     "xom": "그리드 목표",
     "hold": "비축",

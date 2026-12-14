@@ -233,6 +233,9 @@
   "error_peak_steps": "Preisstufen: z. B. 2:190; 5:300 verwenden.",
   "bat_control_failed": "__name__ verweigert: __error__",
   "bat_no_follow": "__name__ tut nicht, was verlangt wird",
+  "bat_opposite_setpoint": "__name__ tut das Gegenteil: in Reparieren > Steuerung das Vorzeichen Sollwert ändern",
+  "bat_opposite_power": "__name__ zeigt Laden als Entladen: in Reparieren > Quellgerät das Vorzeichen Leistung ändern",
+  "bat_opposite_sign": "__name__ tut das Gegenteil: in Reparieren Vorzeichen Leistung und Vorzeichen Sollwert prüfen",
   "chart_legend": {
     "xom": "Netzziel",
     "hold": "Ansparen",

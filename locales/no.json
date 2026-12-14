@@ -233,6 +233,9 @@
   "error_peak_steps": "Pristrinn: bruk f.eks. 2:190; 5:300.",
   "bat_control_failed": "__name__ avviser: __error__",
   "bat_no_follow": "__name__ gjør ikke det som blir bedt om",
+  "bat_opposite_setpoint": "__name__ gjør det motsatte: bytt fortegn settpunkt under Reparer > Styring",
+  "bat_opposite_power": "__name__ viser lading som utlading: bytt effektens fortegn under Reparer > Kildeenhet",
+  "bat_opposite_sign": "__name__ gjør det motsatte: sjekk effektens fortegn og fortegn settpunkt under Reparer",
   "chart_legend": {
     "xom": "Nettmål",
     "hold": "Spar",

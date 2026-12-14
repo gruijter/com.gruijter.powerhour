@@ -233,6 +233,9 @@
   "error_peak_steps": "Paliers de prix : utilisez p. ex. 2:190; 5:300.",
   "bat_control_failed": "__name__ refuse : __error__",
   "bat_no_follow": "__name__ ne fait pas ce qui est demandé",
+  "bat_opposite_setpoint": "__name__ fait l'inverse : dans Réparer > Pilotage, changez le signe de la consigne",
+  "bat_opposite_power": "__name__ affiche la charge comme décharge : dans Réparer > Appareil source, changez le signe de la puissance",
+  "bat_opposite_sign": "__name__ fait l'inverse : dans Réparer, vérifiez le signe de la puissance et de la consigne",
   "chart_legend": {
     "xom": "Cible réseau",
     "hold": "Accumulation",

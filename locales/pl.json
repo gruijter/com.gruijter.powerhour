@@ -233,6 +233,9 @@
   "error_peak_steps": "Progi cenowe: użyj np. 2:190; 5:300.",
   "bat_control_failed": "__name__ odmawia: __error__",
   "bat_no_follow": "__name__ nie robi tego, o co proszono",
+  "bat_opposite_setpoint": "__name__ robi odwrotnie: zmień znak zadawanej mocy w Napraw > Sterowanie",
+  "bat_opposite_power": "__name__ pokazuje ładowanie jako rozładowanie: zmień znak mocy w Napraw > Urządzenie źródłowe",
+  "bat_opposite_sign": "__name__ robi odwrotnie: sprawdź znak mocy i znak zadawanej mocy w Napraw",
   "chart_legend": {
     "xom": "Cel sieci",
     "hold": "Gromadzenie",

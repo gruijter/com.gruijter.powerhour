@@ -233,6 +233,9 @@
   "error_peak_steps": "Prijstrappen: gebruik bijv. 2:190; 5:300.",
   "bat_control_failed": "__name__ weigert: __error__",
   "bat_no_follow": "__name__ doet niet wat gevraagd wordt",
+  "bat_opposite_setpoint": "__name__ doet het omgekeerde: pas in Repareren > Aansturing het teken instelbaar vermogen aan",
+  "bat_opposite_power": "__name__ toont laden als ontladen: pas in Repareren > Bronapparaat het teken vermogen aan",
+  "bat_opposite_sign": "__name__ doet het omgekeerde: controleer in Repareren het teken vermogen en teken instelbaar vermogen",
   "chart_legend": {
     "xom": "Netdoel",
     "hold": "Sparen",

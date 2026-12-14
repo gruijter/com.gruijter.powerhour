@@ -37,6 +37,7 @@ const WEAR_END_OF_LIFE = 0.7;
 const MIN_PROFIT_SHARE = 0.1;
 const PEAK_RESERVE_PCT = 10;
 const PROPOSAL_WAIT_MS = 10000;
+const HISTORY_CACHE_MS = 60 * 1000;
 
 const STEPS = [
   { id: 'device', ids: [], roles: true },
@@ -451,15 +452,18 @@ class BatteryDriver extends GenericDriver {
   sourceCapGroupFor(sourceDevice, stored) {
     const auto = this.autoSourceCapGroup(sourceDevice) || { group: {}, invert: false };
     const chosen = SourceCaps.chosenFor(stored, sourceDevice.id);
+    const detected = BatteryDriver.detectedFor(stored, sourceDevice.id);
     const picked = SourceCaps.applyChoice(sourceDevice, BatteryDriver.roleView(auto.group), BatteryDriver.CAP_ROLES, chosen);
     const group = { ...auto.group, ...picked };
     let { invert } = auto;
+    const sign = BatteryDriver.SIGNS.includes(chosen.sign) ? chosen.sign : detected.sign;
+    const setpointSign = BatteryDriver.SIGNS.includes(chosen.setpointSign) ? chosen.setpointSign : detected.setpointSign;
     if (auto.group.newMeasurePower) {
       group.newMeasurePower = picked.power;
       delete group.power;
     }
-    if (chosen.sign === 'normal') invert = false;
-    if (chosen.sign === 'inverted') {
+    if (sign === 'normal') invert = false;
+    if (sign === 'inverted') {
       invert = true;
       if (group.newMeasurePower) {
         group.power = group.newMeasurePower;
@@ -471,8 +475,45 @@ class BatteryDriver extends GenericDriver {
       if (!group[key]) delete group[key];
     });
     const hasPower = group.power || group.newMeasurePower || group.chargePower || group.dischargePower;
-    const setpointInvert = chosen.setpointSign === 'inverted';
+    const setpointInvert = setpointSign === 'inverted';
     return group.soc && hasPower ? { group, invert, setpointInvert } : null;
+  }
+
+  static SIGNS = ['normal', 'inverted'];
+
+  static detectedFor(stored, sourceId) {
+    return (stored && stored.sourceId === sourceId && stored.detected) || {};
+  }
+
+  async historyOf(source, group) {
+    if (!this.homey.app.api) return null;
+    const caps = { soc: group.soc, power: group.newMeasurePower || group.power, setpoint: group.setpoint };
+    const key = JSON.stringify([source.id, caps]);
+    const now = Date.now();
+    if (!this.historyCache || this.historyCache.key !== key || now - this.historyCache.tm > HISTORY_CACHE_MS) {
+      this.historyCache = { key, tm: now, hist: BatteryHistory.fetchHistory(this.homey.app.api, source.id, caps).catch(() => null) };
+    }
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = this.homey.setTimeout(() => resolve(null), PROPOSAL_WAIT_MS);
+    });
+    return Promise.race([this.historyCache.hist, timeout]).finally(() => this.homey.clearTimeout(timer));
+  }
+
+  async detectSigns(source, stored) {
+    const resolved = this.sourceCapGroupFor(source, { ...(stored || {}), detected: null });
+    const found = resolved ? BatteryHistory.signs(await this.historyOf(source, resolved.group)) : {};
+    const before = BatteryDriver.detectedFor(stored, source.id);
+    const detected = { sign: found.sign || before.sign || null, setpointSign: found.setpointSign || before.setpointSign || null };
+    if (!this.detectedSigns) this.detectedSigns = new Map();
+    this.detectedSigns.set(source.id, detected);
+    if (found.sign || found.setpointSign) this.log('signs from history:', source.name, found);
+    return detected;
+  }
+
+  setupStore(deviceId, caps) {
+    const detected = (this.detectedSigns && this.detectedSigns.get(deviceId)) || null;
+    return { key: 'sourceCaps', value: detected ? { sourceId: deviceId, caps, detected } : { sourceId: deviceId, caps } };
   }
 
   static mixedPower(group) {
@@ -494,6 +535,7 @@ class BatteryDriver extends GenericDriver {
     if (!source) return null;
     const auto = this.autoSourceCapGroup(source) || { group: {}, invert: false };
     const chosen = SourceCaps.chosenFor(stored, source.id);
+    const detected = await this.detectSigns(source, stored);
     const roles = BatteryDriver.CAP_ROLES.map((key) => ({
       key, kind: BatteryDriver.ROLE_KINDS[key], label: this.homey.__(`repair.setup_role_${key}`),
     }));
@@ -505,7 +547,7 @@ class BatteryDriver extends GenericDriver {
       needs: 'power',
       key: 'sign',
       label: this.homey.__('repair.setup_role_sign'),
-      auto: signLabel(auto.invert),
+      auto: signLabel(detected.sign ? detected.sign === 'inverted' : auto.invert),
       options: [{ id: 'normal', label: signLabel(false) }, { id: 'inverted', label: signLabel(true) }],
       selected: chosen.sign || 'auto',
       noNone: true,
@@ -514,7 +556,7 @@ class BatteryDriver extends GenericDriver {
       needs: 'setpoint',
       key: 'setpointSign',
       label: this.homey.__('repair.setup_role_setpointSign'),
-      auto: signLabel(false),
+      auto: signLabel(detected.setpointSign === 'inverted'),
       options: [{ id: 'normal', label: signLabel(false) }, { id: 'inverted', label: signLabel(true) }],
       selected: chosen.setpointSign || 'auto',
       noNone: true,
@@ -567,14 +609,9 @@ class BatteryDriver extends GenericDriver {
     const source = await this._setupSourceDevice(dev.settings);
     const auto = source && this.autoSourceCapGroup(source);
     if (!auto) return {};
-    const { group, invert } = auto;
-    const caps = { soc: group.soc, power: group.newMeasurePower || group.power, invert };
-    let timer;
-    const timeout = new Promise((resolve) => {
-      timer = this.homey.setTimeout(() => resolve({}), PROPOSAL_WAIT_MS);
-    });
-    const proposal = await Promise.race([BatteryHistory.fetchProposal(this.homey.app.api, source.id, caps), timeout]);
-    this.homey.clearTimeout(timer);
+    const hist = await this.historyOf(source, auto.group);
+    const { sign } = BatteryHistory.signs(hist);
+    const proposal = BatteryHistory.proposalOf(hist, sign ? sign === 'inverted' : auto.invert);
     this.log('setup proposal from history:', source.name, proposal);
     return proposal;
   }

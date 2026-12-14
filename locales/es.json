@@ -233,6 +233,9 @@
   "error_peak_steps": "Tramos de precio: use p. ej. 2:190; 5:300.",
   "bat_control_failed": "__name__ rechaza: __error__",
   "bat_no_follow": "__name__ no hace lo que se le pide",
+  "bat_opposite_setpoint": "__name__ hace lo contrario: en Reparar > Control, cambia el signo de la consigna",
+  "bat_opposite_power": "__name__ muestra la carga como descarga: en Reparar > Dispositivo de origen, cambia el signo de la potencia",
+  "bat_opposite_sign": "__name__ hace lo contrario: en Reparar, revisa el signo de la potencia y de la consigna",
   "chart_legend": {
     "xom": "Objetivo de red",
     "hold": "Acumulación",

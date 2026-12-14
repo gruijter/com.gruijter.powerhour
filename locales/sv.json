@@ -233,6 +233,9 @@
   "error_peak_steps": "Prissteg: använd t.ex. 2:190; 5:300.",
   "bat_control_failed": "__name__ vägrar: __error__",
   "bat_no_follow": "__name__ gör inte det som begärs",
+  "bat_opposite_setpoint": "__name__ gör tvärtom: ändra börvärdets tecken under Reparera > Styrning",
+  "bat_opposite_power": "__name__ visar laddning som urladdning: ändra effektens tecken under Reparera > Källenhet",
+  "bat_opposite_sign": "__name__ gör tvärtom: kontrollera effektens och börvärdets tecken under Reparera",
   "chart_legend": {
     "xom": "Nätmål",
     "hold": "Spara",

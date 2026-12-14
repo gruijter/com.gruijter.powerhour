@@ -651,6 +651,7 @@ class BatDevice extends GenericDevice {
     this.followCapW = null;
     this.followLagSince = null;
     this.noFollowSince = null;
+    this.noFollowSoc = null;
     if (this.noFollowError) {
       this.noFollowError = null;
       await this.updateWarning();
@@ -699,6 +700,7 @@ class BatDevice extends GenericDevice {
     const setW = this.lastSetpointW;
     const f = BatteryControl.noFollow({
       since: this.noFollowSince,
+      startSoc: this.noFollowSoc,
       setW,
       actW: Number(this.getCapabilityValue('measure_watt_avg')),
       socPct: this.soc,
@@ -706,9 +708,12 @@ class BatDevice extends GenericDevice {
       now,
     });
     this.noFollowSince = f.since;
-    if (f.stuck === !!this.noFollowError) return;
-    this.noFollowError = f.stuck ? this.homey.__('bat_no_follow', { name: this.sourceDevice.name }) : null;
-    this.log(`[Bat Control] ${f.stuck ? `${this.sourceDevice.name} does not respond to ${setW} W` : 'responds again'}`);
+    this.noFollowSoc = f.startSoc;
+    const key = f.cause ? `bat_opposite_${f.cause}` : 'bat_no_follow';
+    const error = f.stuck ? this.homey.__(key, { name: this.sourceDevice.name }) : null;
+    if (error === this.noFollowError) return;
+    this.noFollowError = error;
+    this.log(`[Bat Control] ${f.stuck ? `${this.sourceDevice.name} does not respond to ${setW} W${f.cause ? ` (opposite, ${f.cause})` : ''}` : 'responds again'}`);
     await this.updateWarning(now);
   }
 

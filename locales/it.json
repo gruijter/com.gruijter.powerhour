@@ -233,6 +233,9 @@
   "error_peak_steps": "Fasce di prezzo: usa ad es. 2:190; 5:300.",
   "bat_control_failed": "__name__ rifiuta: __error__",
   "bat_no_follow": "__name__ non fa ciò che viene richiesto",
+  "bat_opposite_setpoint": "__name__ fa il contrario: in Ripara > Controllo cambia il segno del setpoint",
+  "bat_opposite_power": "__name__ mostra la carica come scarica: in Ripara > Dispositivo sorgente cambia il segno della potenza",
+  "bat_opposite_sign": "__name__ fa il contrario: in Ripara controlla il segno della potenza e del setpoint",
   "chart_legend": {
     "xom": "Obiettivo rete",
     "hold": "Accumulo",

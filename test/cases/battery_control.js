@@ -313,7 +313,9 @@ test('noFollow: asked power, nothing done for 10 min mid SoC; full/empty, low as
     since: null, setW: 2500, actW: 0, socPct: 50, minW: 160,
   };
   let f = C.noFollow({ ...o, now: t0 });
-  assert.deepStrictEqual(f, { since: t0, stuck: false }, 'starts counting');
+  assert.deepStrictEqual(f, {
+    since: t0, startSoc: 50, stuck: false, cause: null,
+  }, 'starts counting');
   f = C.noFollow({ ...o, since: f.since, now: t0 + (9 * 60000) });
   assert.strictEqual(f.stuck, false, '9 min: not yet');
   f = C.noFollow({ ...o, since: f.since, now: t0 + (10 * 60000) });
@@ -496,3 +498,15 @@ test('NomXom: no flip-flopping at the efficient power', () => {
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exitCode = failed ? 1 : 0;
+
+test('noFollow: opposite direction names the cause from the SoC trend', () => {
+  const t0 = 1e9;
+  const o = {
+    since: t0, startSoc: 50, setW: 2000, actW: -1500, minW: 160, now: t0 + (10 * 60000),
+  };
+  assert.strictEqual(C.noFollow({ ...o, socPct: 47 }).cause, 'setpoint', 'SoC falls on a charge ask: setpoint sign');
+  assert.strictEqual(C.noFollow({ ...o, socPct: 53 }).cause, 'power', 'SoC rises: measured power sign');
+  assert.strictEqual(C.noFollow({ ...o, socPct: 50 }).cause, 'sign', 'SoC flat: either sign');
+  assert.strictEqual(C.noFollow({ ...o, socPct: 47, actW: 0 }).cause, null, 'nothing done: no sign cause');
+  assert.strictEqual(C.noFollow({ ...o, socPct: 47, now: t0 + 60000 }).cause, null, 'not stuck yet');
+});

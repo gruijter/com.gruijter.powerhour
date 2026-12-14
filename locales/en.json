@@ -233,6 +233,9 @@
   "error_peak_steps": "Price steps: use e.g. 2:190; 5:300.",
   "bat_control_failed": "__name__ refuses: __error__",
   "bat_no_follow": "__name__ does not do what is asked",
+  "bat_opposite_setpoint": "__name__ does the opposite: in Repair > Control, change the setpoint sign",
+  "bat_opposite_power": "__name__ shows charging as discharging: in Repair > Source device, change the power sign",
+  "bat_opposite_sign": "__name__ does the opposite: in Repair, check the power sign and setpoint sign",
   "chart_legend": {
     "xom": "Grid target",
     "hold": "Save up",
