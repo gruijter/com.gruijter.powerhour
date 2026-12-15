@@ -308,7 +308,7 @@
     "name_water": "Vannpris",
     "step_advanced": "Avansert",
     "show_advanced": "Innstillinger for eksperter",
-    "show_advanced_hint": "Egen priskilde, API-nøkkel eller formel. Trengs sjelden.",
+    "show_advanced_hint": "Egen priskilde, API-nøkkel, formel eller prisdesimaler. Trengs sjelden.",
     "error_bonus_windows": "Ugyldige bonustider.",
     "bonus_until": "til",
     "error_volume": "Ugyldige måneder eller volumtrinn.",

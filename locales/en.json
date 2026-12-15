@@ -308,7 +308,7 @@
     "name_water": "Water price",
     "step_advanced": "Advanced",
     "show_advanced": "Expert settings",
-    "show_advanced_hint": "Own price source, API key or formula. Rarely needed.",
+    "show_advanced_hint": "Own price source, API key, formula or price decimals. Rarely needed.",
     "error_bonus_windows": "Invalid bonus times.",
     "bonus_until": "until",
     "error_volume": "Invalid months or volume tiers.",

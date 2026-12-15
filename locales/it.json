@@ -308,7 +308,7 @@
     "name_water": "Prezzo dell'acqua",
     "step_advanced": "Avanzate",
     "show_advanced": "Impostazioni per esperti",
-    "show_advanced_hint": "Fonte prezzi, chiave API o formula propria. Raramente necessario.",
+    "show_advanced_hint": "Fonte prezzi, chiave API o formula propria, o decimali del prezzo. Raramente necessario.",
     "error_bonus_windows": "Orari del bonus non validi.",
     "bonus_until": "a",
     "error_volume": "Mesi o fasce di volume non validi.",

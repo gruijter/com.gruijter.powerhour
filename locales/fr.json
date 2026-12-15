@@ -308,7 +308,7 @@
     "name_water": "Prix de l'eau",
     "step_advanced": "Avancé",
     "show_advanced": "Réglages pour experts",
-    "show_advanced_hint": "Source de prix, clé API ou formule propre. Rarement utile.",
+    "show_advanced_hint": "Source de prix, clé API ou formule propre, ou décimales du prix. Rarement utile.",
     "error_bonus_windows": "Horaires de bonus invalides.",
     "bonus_until": "à",
     "error_volume": "Mois ou paliers de volume invalides.",

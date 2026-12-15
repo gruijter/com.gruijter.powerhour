@@ -308,7 +308,7 @@
     "name_water": "수도 요금",
     "step_advanced": "고급",
     "show_advanced": "전문가 설정",
-    "show_advanced_hint": "자체 가격 소스, API 키 또는 수식. 거의 필요 없음.",
+    "show_advanced_hint": "자체 가격 소스, API 키, 수식 또는 가격 소수 자릿수. 거의 필요 없음.",
     "error_bonus_windows": "잘못된 보너스 시간입니다.",
     "bonus_until": "~",
     "error_volume": "잘못된 달 또는 사용량 구간입니다.",

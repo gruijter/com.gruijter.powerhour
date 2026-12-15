@@ -308,7 +308,7 @@
     "name_water": "Cena wody",
     "step_advanced": "Zaawansowane",
     "show_advanced": "Ustawienia dla ekspertów",
-    "show_advanced_hint": "Własne źródło cen, klucz API lub formuła. Rzadko potrzebne.",
+    "show_advanced_hint": "Własne źródło cen, klucz API, formuła lub miejsca dziesiętne ceny. Rzadko potrzebne.",
     "error_bonus_windows": "Nieprawidłowe godziny premii.",
     "bonus_until": "do",
     "error_volume": "Nieprawidłowe miesiące lub progi ilości.",

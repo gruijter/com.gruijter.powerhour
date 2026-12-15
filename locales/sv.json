@@ -308,7 +308,7 @@
     "name_water": "Vattenpris",
     "step_advanced": "Avancerat",
     "show_advanced": "Inställningar för experter",
-    "show_advanced_hint": "Egen priskälla, API-nyckel eller formel. Behövs sällan.",
+    "show_advanced_hint": "Egen priskälla, API-nyckel, formel eller prisdecimaler. Behövs sällan.",
     "error_bonus_windows": "Ogiltiga bonustider.",
     "bonus_until": "till",
     "error_volume": "Ogiltiga månader eller volymsteg.",

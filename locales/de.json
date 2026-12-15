@@ -308,7 +308,7 @@
     "name_water": "Wasserpreis",
     "step_advanced": "Erweitert",
     "show_advanced": "Einstellungen für Experten",
-    "show_advanced_hint": "Eigene Preisquelle, API-Schlüssel oder Formel. Selten nötig.",
+    "show_advanced_hint": "Eigene Preisquelle, API-Schlüssel, Formel oder Preis-Dezimalstellen. Selten nötig.",
     "error_bonus_windows": "Ungültige Bonuszeiten.",
     "bonus_until": "bis",
     "error_volume": "Ungültige Monate oder Mengenstufen.",
