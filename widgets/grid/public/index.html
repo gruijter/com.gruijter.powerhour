@@ -196,7 +196,8 @@
           var i = document.createElement('i');
           if (it[1] === 'line') i.className = 'line';
           else i.style.opacity = it[1];
-          if (it[2]) i.style.background = 'var(' + it[2] + ')';
+          if (Array.isArray(it[2])) i.style.background = 'linear-gradient(90deg, var(' + it[2][0] + ') 50%, var(' + it[2][1] + ') 50%)';
+          else if (it[2]) i.style.background = 'var(' + it[2] + ')';
           s.appendChild(i);
           s.appendChild(document.createTextNode(it[0].charAt(0).toUpperCase() + it[0].slice(1)));
           legend.appendChild(s);
@@ -327,7 +328,7 @@
         var items = [];
         if (hasIn) items.push([cap(t('import')), FILL, '--c-use']);
         if (hasOut) items.push([cap(t('export')), FILL, '--c-export']);
-        if (bars.in || bars.out) items.push([t('expected'), PALE, '--c-use']);
+        if (bars.in || bars.out) items.push([t('expected'), PALE, bars.in && bars.out ? ['--c-use', '--c-export'] : (bars.in ? '--c-use' : '--c-export')]);
         drawLegend(items);
         chart = {
           n: n, sw: sw, bottom: bottom, sel: el('g', {}, svg), nowIdx: nowIdx,
@@ -345,7 +346,8 @@
         var y0 = y(0);
         gridLines(r.lo, r.hi, r.step, y, X1, function (g) { return fmt[g < 1 && g > 0 ? 1 : 0].format(g) + ' kWh'; });
         var monthFmt = new Intl.DateTimeFormat(lang, { month: 'narrow', timeZone: 'UTC' });
-        var hasEst = false;
+        var estIn = false;
+        var estOut = false;
         list.forEach(function (b, i) {
           var x = X0 + i * sw + sw * 0.15;
           var bw = sw * 0.7;
@@ -353,13 +355,14 @@
           var anchor = i === n - 1 && d.day === 'weeks' ? 'end' : 'middle';
           if (label) el('text', { x: anchor === 'end' ? X0 + (i + 1) * sw : X0 + (i + 0.5) * sw, y: bottom + 11, 'text-anchor': anchor, class: 'tick' }, svg, label);
           if (!b || typeof b.imported !== 'number') return;
-          if (b.est) hasEst = true;
+          if (b.est && b.imported > 0) estIn = true;
+          if (b.est && b.exported > 0) estOut = true;
           var op = b.est ? PALE : 1;
           if (b.imported > 0) el('rect', { x: x, y: y(b.imported), width: bw, height: y0 - y(b.imported), fill: 'var(--c-use)', opacity: op }, svg);
           if (b.exported > 0) el('rect', { x: x, y: y0, width: bw, height: y(-b.exported) - y0, fill: 'var(--c-export)', opacity: op }, svg);
         });
         var items = [[cap(t('import')), 1, '--c-use'], [cap(t('export')), 1, '--c-export']];
-        if (hasEst) items.push([t('estimated'), PALE, '--c-use']);
+        if (estIn || estOut) items.push([t('estimated'), PALE, estIn && estOut ? ['--c-use', '--c-export'] : (estIn ? '--c-use' : '--c-export')]);
         drawLegend(items);
         chart = {
           n: n, sw: sw, bottom: bottom, sel: el('g', {}, svg), nowIdx: -1,
