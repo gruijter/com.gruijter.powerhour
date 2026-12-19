@@ -2006,6 +2006,26 @@
         "ko": "주말 마크업에 부가세 포함"
       }
     },
+    "weekendOn": {
+      "id": "weekendOn",
+      "type": "checkbox",
+      "value": false,
+      "label": {
+        "en": "Weekend price",
+        "nl": "Weekendtarief",
+        "de": "Wochenendtarif",
+        "fr": "Tarif week-end",
+        "it": "Tariffa weekend",
+        "sv": "Helgpris",
+        "no": "Helgepris",
+        "es": "Tarifa de fin de semana",
+        "da": "Weekendpris",
+        "pl": "Taryfa weekendowa",
+        "ru": "Тариф выходного дня",
+        "ar": "سعر نهاية الأسبوع",
+        "ko": "주말 요금"
+      }
+    },
     "fixedMarkupTODMonths": {
       "id": "fixedMarkupTODMonths",
       "type": "text",
@@ -2597,6 +2617,26 @@
         "ru": "Надбавка выходного дня включает НДС",
         "ar": "إضافة نهاية الأسبوع يشمل الضريبة",
         "ko": "주말 마크업에 부가세 포함"
+      }
+    },
+    "export_weekendOn": {
+      "id": "export_weekendOn",
+      "type": "checkbox",
+      "value": false,
+      "label": {
+        "en": "Weekend price",
+        "nl": "Weekendtarief",
+        "de": "Wochenendtarif",
+        "fr": "Tarif week-end",
+        "it": "Tariffa weekend",
+        "sv": "Helgpris",
+        "no": "Helgepris",
+        "es": "Tarifa de fin de semana",
+        "da": "Weekendpris",
+        "pl": "Taryfa weekendowa",
+        "ru": "Тариф выходного дня",
+        "ar": "سعر نهاية الأسبوع",
+        "ko": "주말 요금"
       }
     },
     "export_fixedMarkupTODMonths": {

@@ -471,6 +471,11 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.exchangeRate, 11.5);
     assert.strictEqual(device.settings.priceProvider, 'ENTSOE');
     await assert.rejects(s.handlers.setup_set({ ...form, formula: 'market +* 2' }), /error_formula_/);
+    assert.strictEqual(data.defs.weekendOn.value, false);
+    const weekend = await s.handlers.setup_set({ ...form, weekendOn: true, fixedMarkupWeekend: '0', export_weekendOn: false });
+    assert.strictEqual(weekend.device.settings.weekendOn, true);
+    assert.strictEqual(weekend.device.settings.fixedMarkupWeekend, 0);
+    assert.strictEqual(weekend.device.settings.export_weekendOn, false);
   });
 
   await test('battery repair: device values only when the source changes, control needs a setpoint', async () => {

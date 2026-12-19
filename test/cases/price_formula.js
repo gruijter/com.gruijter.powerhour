@@ -62,6 +62,21 @@ Object.entries(cases).forEach(([name, extra]) => {
   });
 });
 
+test('weekend price 0 replaces the time of day markup when weekendOn, old settings keep amount rule', () => {
+  const tod = { ...base, fixedMarkupTOD: '0:0.01;7:0.05' };
+  const at = (prices, i) => prices[i].muPrice;
+  const on = PriceFormula.applyPrices(market, { ...tod, weekendOn: true }, 'Europe/Amsterdam');
+  const off = PriceFormula.applyPrices(market, { ...tod, weekendOn: false, fixedMarkupWeekend: 0.03 }, 'Europe/Amsterdam');
+  const legacy = PriceFormula.applyPrices(market, tod, 'Europe/Amsterdam');
+  const plain = PriceFormula.applyPrices(market, base, 'Europe/Amsterdam');
+  near(at(on, 10), at(plain, 10), 'Saturday 10:00 on');
+  near(at(on, 58), at(plain, 58) + 0.05, 'Monday 10:00 on');
+  near(at(off, 10), at(plain, 10) + 0.05, 'Saturday 10:00 off');
+  near(at(legacy, 10), at(plain, 10) + 0.05, 'Saturday 10:00 legacy');
+  assert.strictEqual(PriceFormula.weekendOn({ fixedMarkupWeekend: 0.02 }), true);
+  assert.strictEqual(PriceFormula.weekendOn({ export_fixedMarkupWeekend: 0.02, export_weekendOn: false }, 'export_'), false);
+});
+
 test('take over of an old dap (incl. VAT, VAT 0, ignored export market = -100%) equals PriceCalculator', () => {
   const old = {
     ...base, ...cases.weekend, variableMarkup: 21, fixedMarkup: 0.15, export_ignore_market_price: true, export_fixedMarkup: 0.07,

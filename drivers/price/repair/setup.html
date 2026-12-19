@@ -334,10 +334,13 @@
 			const reset = (id) => {
 				if (data.defs[id]) values[id] = defaultOf(id);
 			};
+			const weekend = QUESTIONS.find((q) => q.key === 'weekend');
+			['', 'export_'].forEach((prefix) => {
+				if (data.defs[`${prefix}weekendOn`]) values[`${prefix}weekendOn`] = qOn(weekend, prefix);
+			});
 			['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
 				if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
 			}));
-			const weekend = QUESTIONS.find((q) => q.key === 'weekend');
 			if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
 			const mode = exportMode();
 			if (mode === 'same') {
@@ -546,7 +549,7 @@
 		const QUESTIONS = [
 			{ key: 'pct', ids: ['variableMarkup'] },
 			{ key: 'tod', ids: ['fixedMarkupTOD', 'seasonOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason'] },
-			{ key: 'weekend', ids: ['fixedMarkupWeekend', 'holidaysAsWeekend'] },
+			{ key: 'weekend', ids: ['fixedMarkupWeekend', 'weekendOn', 'holidaysAsWeekend'] },
 			{ key: 'volume', ids: ['volumeTiers', 'volumePeriod'] },
 		];
 		const qIds = (q, prefix) => q.ids.filter((id) => !(prefix && id === 'holidaysAsWeekend'))
@@ -609,7 +612,7 @@
 		});
 
 		const SAME = ['vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
-			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
+			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'weekendOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
 		let exportModeTouched = false;
 		const startExportMode = () => {
 			const v = data.values;

@@ -38,7 +38,7 @@ const FORMULA_KEYS = ['formula', 'export_formula'];
 const MARKET_KEYS = ['commodity', 'tariffType', 'biddingZone', 'priceInterval'];
 const PROFILE_KEYS = ['commodity', 'tariffType', 'biddingZone', 'currency', 'fetchExchangeRate'];
 const PRICE_KEYS = [
-  'tax', 'vat', 'fixedMarkupInclVat', 'taxInclVat', 'fixedMarkupTODInclVat', 'fixedMarkupWeekendInclVat', 'formula',
+  'tax', 'vat', 'fixedMarkupInclVat', 'taxInclVat', 'fixedMarkupTODInclVat', 'fixedMarkupWeekendInclVat', 'weekendOn', 'formula',
   'fixedMarkupTODSeason', 'fixedMarkupTODMonths', 'volumeTiers', 'volumePeriod', 'volumeTiersInclVat',
 ].flatMap((id) => [id, `export_${id}`]).concat(['export_bonus', 'export_bonusPercent', 'export_bonusMarkup', 'export_bonusMax', 'export_bonusKwh', 'export_bonusWindows',
   'holidaysAsWeekend']);
