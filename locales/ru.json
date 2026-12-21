@@ -156,6 +156,7 @@
     "step_battery": "Ваша батарея",
     "step_price": "Цена энергии",
     "step_tariff": "Цена",
+    "step_fixed": "Фиксированные расходы",
     "step_plan": "План зарядки",
     "step_grid_limits": "Пределы сети",
     "step_control": "Управление",

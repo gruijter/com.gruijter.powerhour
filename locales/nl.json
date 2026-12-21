@@ -156,6 +156,7 @@
     "step_battery": "Je batterij",
     "step_price": "Energieprijs",
     "step_tariff": "Prijs",
+    "step_fixed": "Vaste kosten",
     "step_plan": "Laadplan",
     "step_grid_limits": "Netgrenzen",
     "step_control": "Aansturing",

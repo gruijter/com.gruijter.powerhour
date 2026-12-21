@@ -156,6 +156,7 @@
     "step_battery": "La tua batteria",
     "step_price": "Prezzo dell'energia",
     "step_tariff": "Prezzo",
+    "step_fixed": "Costi fissi",
     "step_plan": "Piano di carica",
     "step_grid_limits": "Limiti di rete",
     "step_control": "Controllo",

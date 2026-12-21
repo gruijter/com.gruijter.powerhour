@@ -156,6 +156,7 @@
     "step_battery": "내 배터리",
     "step_price": "에너지 가격",
     "step_tariff": "가격",
+    "step_fixed": "고정 비용",
     "step_plan": "충전 계획",
     "step_grid_limits": "전력망 한도",
     "step_control": "제어",

@@ -31,9 +31,12 @@ const STEPS = [
   {
     id: 'price',
     title: 'step_tariff',
-    ids: ['source_unit', 'tariff', 'tariff_volume', 'currency', ...MARKUP_IDS, 'start_date'],
-    repairOnlyIds: ['tariff_volume', ...MARKUP_IDS, 'start_date'],
+    ids: ['source_unit', 'tariff', 'tariff_volume', 'currency', 'start_date'],
+    repairOnlyIds: ['tariff_volume', 'start_date'],
     plan: true,
+  },
+  {
+    id: 'fixed', ids: MARKUP_IDS, repairOnly: true, plan: true,
   },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['decimals_meter'], repairOnly: true },

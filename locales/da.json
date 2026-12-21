@@ -156,6 +156,7 @@
     "step_battery": "Dit batteri",
     "step_price": "Energipris",
     "step_tariff": "Pris",
+    "step_fixed": "Faste omkostninger",
     "step_plan": "Opladningsplan",
     "step_grid_limits": "Netgrænser",
     "step_control": "Styring",
