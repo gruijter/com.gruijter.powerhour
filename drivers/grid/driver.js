@@ -33,7 +33,7 @@ const STEPS = [
   {
     id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
   },
-  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW'], repairOnly: true },
+  { id: 'connection', ids: ['connectionPhases', 'connectionAmps', 'connectionVoltage', 'fuseMarginPct', 'peakHardLimitW', 'exportLimit', 'maxExportW', 'exportMarginW'], repairOnly: true },
   {
     id: 'peak', ids: PEAK_IDS, repairOnlyIds: PEAK_IDS.filter((id) => id !== 'peakPreset'), repairOnly: (driver) => !driver.peakCountry(), plan: true,
   },

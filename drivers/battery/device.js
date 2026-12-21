@@ -446,7 +446,8 @@ class BatDevice extends GenericDevice {
     const grid = GridConnection.gridDevice(this.homey);
     const headroomW = grid ? grid.getImportHeadroomW({ tariff: shave, hard: protect }) : null;
     const hardHeadroomW = grid && protect ? grid.getImportHeadroomW({ tariff: false, hard: true }) : null;
-    const exportHeadroomW = grid && protect ? grid.getExportHeadroomW() : null;
+    const capRoomW = grid && typeof grid.getExportCapRoomW === 'function' ? grid.getExportCapRoomW() : null;
+    const exportHeadroomW = lowest(grid && protect ? grid.getExportHeadroomW() : null, capRoomW);
     const phase = grid && protect ? this.phaseBounds(grid, now, importBaseW, exportBaseW, phaseShare) : {};
     const stale = !!grid && protect && grid.isGridPowerStale(now);
     if (stale !== !!this.gridStale) {
@@ -1272,7 +1273,7 @@ class BatDevice extends GenericDevice {
         usableDeficitW: homeW >= minDischargeW ? Math.round(homeW) : 0,
         limitW: null,
         penaltyPerKw: null,
-        exportLimitW: protect && peak && peak.exportLimitW > 0 ? peak.exportLimitW : null,
+        exportLimitW: lowest(protect && peak && peak.exportLimitW > 0 ? peak.exportLimitW : null, peak && peak.exportCapW >= 0 ? peak.exportCapW : null),
       };
       const peakSlots = peak && Array.isArray(peak.slots) ? qs.map((q) => peak.slots[q]).filter(Boolean) : [];
       const tariffLimits = peak && peak.active && shave

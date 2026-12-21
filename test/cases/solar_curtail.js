@@ -38,6 +38,33 @@ test('rule: export headroom from the setting, default when missing', () => {
   assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, headroomW: -5 }).allowedW, S.HEADROOM_W);
 });
 
+test('rule: max. export from the grid caps export at any price', () => {
+  const r = S.rule({
+    importPrice: 0.1, exportPrice: 0.05, fuseLimitW: 8000, maxExportW: 0,
+  });
+  assert.strictEqual(r.allowedW, 0);
+  assert.strictEqual(r.reason, 'limit');
+  assert.strictEqual(S.rule({
+    importPrice: 0.1, exportPrice: 0.05, fuseLimitW: null, maxExportW: 500,
+  }).allowedW, 500);
+  assert.strictEqual(S.rule({
+    importPrice: 0.1, exportPrice: -0.05, maxExportW: 500, headroomW: 100,
+  }).allowedW, 100);
+  assert.strictEqual(S.rule({
+    importPrice: 0.1, exportPrice: 0.05, fuseLimitW: 8000, maxExportW: null,
+  }).reason, 'fuse');
+});
+
+test('power: max. export 0 → solar follows own use after the fast delay', () => {
+  const st = {};
+  const base = {
+    solarW: 3000, totalSolarW: 3000, gridW: -1000, maxW: 4000, importPrice: 0.2, exportPrice: 0.05, maxExportW: 0,
+  };
+  assert.strictEqual(S.decidePower({ ...base, now: 1000 }, st).limitW, null);
+  const r = S.decidePower({ ...base, now: 1000 + S.FUSE_ENGAGE_MS }, st);
+  assert.strictEqual(r.limitW, 2000);
+});
+
 test('power: positive prices, export under the fuse → nothing', () => {
   const st = {};
   assert.strictEqual(S.decidePower(base, st).limitW, null);

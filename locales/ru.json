@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "Импорт приносит деньги",
   "solar_curtail_export": "Экспорт стоит денег",
-  "solar_curtail_fuse": "Главный предохранитель"
+  "solar_curtail_fuse": "Главный предохранитель",
+  "solar_curtail_limit": "Макс. экспорт"
 }

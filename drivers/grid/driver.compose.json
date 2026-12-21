@@ -1862,6 +1862,111 @@
             "ar": "القدرة المتعاقد عليها، لا تُتجاوز أبدًا. 0 = المصهر الرئيسي.",
             "ko": "계약 전력, 초과하지 않음. 0 = 메인 퓨즈."
           }
+        },
+        {
+          "id": "view_exportLimit",
+          "type": "label",
+          "label": {
+            "en": "Limit export",
+            "nl": "Export begrenzen",
+            "de": "Export begrenzen",
+            "fr": "Limiter l'export",
+            "it": "Limita l'esportazione",
+            "sv": "Begränsa export",
+            "no": "Begrens eksport",
+            "es": "Limitar la exportación",
+            "da": "Begræns eksport",
+            "pl": "Ograniczaj eksport",
+            "ru": "Ограничивать экспорт",
+            "ar": "تقييد التصدير",
+            "ko": "송전 제한"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Never export more than the maximum, e.g. when your grid operator requires it.",
+            "nl": "Nooit meer exporteren dan het maximum, bijv. als je netbeheerder dat eist.",
+            "de": "Nie mehr als das Maximum exportieren, z. B. wenn Ihr Netzbetreiber das verlangt.",
+            "fr": "Ne jamais exporter plus que le maximum, p. ex. si votre gestionnaire de réseau l'exige.",
+            "it": "Mai esportare più del massimo, ad es. se il gestore di rete lo richiede.",
+            "sv": "Exportera aldrig mer än maximum, t.ex. om nätägaren kräver det.",
+            "no": "Aldri eksporter mer enn maksimum, f.eks. hvis nettselskapet krever det.",
+            "es": "Nunca exportar más del máximo, p. ej. si tu distribuidora lo exige.",
+            "da": "Eksporter aldrig mere end maksimum, f.eks. hvis netselskabet kræver det.",
+            "pl": "Nigdy nie eksportuj więcej niż maksimum, np. gdy wymaga tego operator sieci.",
+            "ru": "Никогда не экспортировать больше максимума, например если этого требует сетевая компания.",
+            "ar": "لا تصدّر أبدًا أكثر من الحد الأقصى، مثلًا إذا طلب مشغّل الشبكة ذلك.",
+            "ko": "최대값보다 많이 송전하지 않습니다. 예: 배전사업자가 요구할 때."
+          }
+        },
+        {
+          "id": "view_maxExportW",
+          "type": "label",
+          "label": {
+            "en": "Max. export (W)",
+            "nl": "Max. export (W)",
+            "de": "Max. Export (W)",
+            "fr": "Export max. (W)",
+            "it": "Esportazione max. (W)",
+            "sv": "Max. export (W)",
+            "no": "Maks. eksport (W)",
+            "es": "Exportación máx. (W)",
+            "da": "Maks. eksport (W)",
+            "pl": "Maks. eksport (W)",
+            "ru": "Макс. экспорт (Вт)",
+            "ar": "الحد الأقصى للتصدير (واط)",
+            "ko": "최대 송전 (W)"
+          },
+          "value": "-",
+          "hint": {
+            "en": "0 = no export.",
+            "nl": "0 = geen export.",
+            "de": "0 = kein Export.",
+            "fr": "0 = pas d'export.",
+            "it": "0 = nessuna esportazione.",
+            "sv": "0 = ingen export.",
+            "no": "0 = ingen eksport.",
+            "es": "0 = sin exportación.",
+            "da": "0 = ingen eksport.",
+            "pl": "0 = brak eksportu.",
+            "ru": "0 = без экспорта.",
+            "ar": "0 = بلا تصدير.",
+            "ko": "0 = 송전 없음."
+          }
+        },
+        {
+          "id": "view_exportMarginW",
+          "type": "label",
+          "label": {
+            "en": "Export at a negative price (W)",
+            "nl": "Export bij negatieve prijs (W)",
+            "de": "Export bei negativem Preis (W)",
+            "fr": "Export à prix négatif (W)",
+            "it": "Esportazione a prezzo negativo (W)",
+            "sv": "Export vid negativt pris (W)",
+            "no": "Eksport ved negativ pris (W)",
+            "es": "Exportación a precio negativo (W)",
+            "da": "Eksport ved negativ pris (W)",
+            "pl": "Eksport przy ujemnej cenie (W)",
+            "ru": "Экспорт при отрицательной цене (Вт)",
+            "ar": "التصدير عند سعر سالب (واط)",
+            "ko": "마이너스 가격 시 송전 (W)"
+          },
+          "value": "-",
+          "hint": {
+            "en": "When solar panels are limited. Margin against brief import; batteries and the car charge from it.",
+            "nl": "Als zonnepanelen begrensd worden. Marge tegen kortstondige import; accu's en auto laden hiervan.",
+            "de": "Wenn Solarmodule begrenzt werden. Puffer gegen kurzen Import; Batterien und Auto laden daraus.",
+            "fr": "Quand les panneaux solaires sont limités. Marge contre un bref import ; batteries et voiture s'y chargent.",
+            "it": "Quando i pannelli solari sono limitati. Margine contro una breve importazione; batterie e auto si caricano da qui.",
+            "sv": "När solpaneler begränsas. Marginal mot kort import; batterier och bil laddar från den.",
+            "no": "Når solcellepaneler begrenses. Margin mot kort import; batterier og bil lader fra den.",
+            "es": "Cuando se limitan los paneles solares. Margen contra una breve importación; baterías y coche cargan de él.",
+            "da": "Når solpaneler begrænses. Margen mod kort import; batterier og bil lader fra den.",
+            "pl": "Gdy panele słoneczne są ograniczane. Zapas przed krótkim importem; baterie i auto ładują się z niego.",
+            "ru": "Когда солнечные панели ограничиваются. Запас против короткого импорта; батареи и машина заряжаются от него.",
+            "ar": "عند تقييد الألواح الشمسية. هامش ضد الاستيراد القصير؛ تشحن منه البطاريات والسيارة.",
+            "ko": "태양광 패널을 제한할 때. 짧은 수전을 막는 여유분; 배터리와 차량이 이것으로 충전합니다."
+          }
         }
       ]
     },

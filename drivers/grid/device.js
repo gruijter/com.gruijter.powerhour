@@ -1241,6 +1241,24 @@ class GridDevice extends GenericDevice {
     return fuse;
   }
 
+  getMaxExportW() {
+    const s = this.getSettings();
+    if (s.exportLimit !== true) return null;
+    const w = Number(s.maxExportW);
+    return Number.isFinite(w) && w >= 0 ? w : null;
+  }
+
+  getExportMarginW() {
+    const w = Number(this.getSettings().exportMarginW);
+    return Number.isFinite(w) && w >= 0 ? w : null;
+  }
+
+  getExportCapRoomW() {
+    const cap = this.getMaxExportW();
+    if (cap === null) return null;
+    return Math.round(cap - Math.max(0, -(this.getCapabilityValue('measure_watt_grid') || 0)));
+  }
+
   getExportHeadroomW() {
     const fuse = this.getFuseLimitW();
     if (!fuse) return null;
@@ -1562,7 +1580,7 @@ class GridDevice extends GenericDevice {
       slots.push({ limitW, penaltyPerKw: state.penaltyPerKw, stepJump: state.stepJump });
     }
     return {
-      active: PeakTariff.isActive(cfg), windowMin: cfg.windowMin, hardLimitW: this.getHardLimitW(), exportLimitW: this.getFuseLimitW(), slots,
+      active: PeakTariff.isActive(cfg), windowMin: cfg.windowMin, hardLimitW: this.getHardLimitW(), exportLimitW: this.getFuseLimitW(), exportCapW: this.getMaxExportW(), slots,
     };
   }
 

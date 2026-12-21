@@ -1,0 +1,1 @@
+{"driver":"grid","mode":"repair","lang":"nl","height":700,"preset":{"only":"connection"},"expect":["Max. export (W)","Export bij negatieve prijs (W)"],"steps":[{"walk":"all"}]}

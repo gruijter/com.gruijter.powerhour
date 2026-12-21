@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "الاستيراد يدرّ مالًا",
   "solar_curtail_export": "التصدير يكلّف مالًا",
-  "solar_curtail_fuse": "المصهر الرئيسي"
+  "solar_curtail_fuse": "المصهر الرئيسي",
+  "solar_curtail_limit": "الحد الأقصى للتصدير"
 }

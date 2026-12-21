@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "La importación paga",
   "solar_curtail_export": "La exportación cuesta",
-  "solar_curtail_fuse": "Fusible principal"
+  "solar_curtail_fuse": "Fusible principal",
+  "solar_curtail_limit": "Exportación máx."
 }

@@ -61,6 +61,8 @@
 - **Grid connection:** phases, main fuse, voltage, fuse margin.
 - **Per phase:** with a 3-phase meter each phase is guarded. A notice when the phase setting does not match the meter.
 - **Max. import (W):** contracted power, never exceeded.
+- **Limit export / Max. export (W):** never export more, e.g. when your grid operator requires it (0 = no export). Batteries and solar panels follow it.
+- **Export at a negative price (W):** margin when solar panels are limited (default 200 W).
 - **Export above the fuse:** the Solar Monitor limits the panels, with **Limit solar panels** on.
 - **Fuse log:** seconds above the fuse limit today; in the settings the last time, the response and the last 30 days.
 - **Presets:** Flanders, Norway, Sweden, or custom.

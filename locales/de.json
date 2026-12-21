@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "Import bringt Geld",
   "solar_curtail_export": "Export kostet Geld",
-  "solar_curtail_fuse": "Hauptsicherung"
+  "solar_curtail_fuse": "Hauptsicherung",
+  "solar_curtail_limit": "Max. Export"
 }

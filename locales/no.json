@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "Import gir penger",
   "solar_curtail_export": "Eksport koster penger",
-  "solar_curtail_fuse": "Hovedsikring"
+  "solar_curtail_fuse": "Hovedsikring",
+  "solar_curtail_limit": "Maks. eksport"
 }

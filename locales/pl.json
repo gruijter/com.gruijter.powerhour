@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "Import się opłaca",
   "solar_curtail_export": "Eksport kosztuje",
-  "solar_curtail_fuse": "Bezpiecznik główny"
+  "solar_curtail_fuse": "Bezpiecznik główny",
+  "solar_curtail_limit": "Maks. eksport"
 }

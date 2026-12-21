@@ -494,5 +494,6 @@
   },
   "solar_curtail_import": "Import pays",
   "solar_curtail_export": "Export costs money",
-  "solar_curtail_fuse": "Main fuse"
+  "solar_curtail_fuse": "Main fuse",
+  "solar_curtail_limit": "Max. export"
 }
