@@ -24,7 +24,9 @@
 - **Meter per day:** some apps only give the use of today. Tick **Has daily reset**.
 - **Virtual meter:** pair `VIRTUAL_VIA_FLOW`, send readings with **Send reading**.
 - **Water volume (m³):** picked up from the meter if it has one. Pay per m³ too? Set the price per m³ in **Repair**.
+- **Yearly fee:** enter it as fixed monthly costs (÷ 12) in **Repair** → **Fixed costs**.
 - **Repair:** other source, unit, price per m³, fixed costs, contract start, budget, fix totals.
+- **Tariff change from a date:** in Repair choose **From a date**; the new price starts at midnight on that date.
 
 ---
 
@@ -40,4 +42,4 @@
 
 ## Widgets
 
-**Energy** and **Flows** show heat next to gas, both into Climate (setting **Show heat**).
+**Energy** and **Flows** show heat next to gas, both into Climate (setting **Show district heating**).
