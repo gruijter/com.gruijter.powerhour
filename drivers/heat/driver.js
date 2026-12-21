@@ -29,7 +29,11 @@ const HEAT_HINT = /heat|warmte|varme|värme|wärme|chaleur|calor|ciep|тепл|�
 const STEPS = [
   { id: 'meter', ids: ['homey_device_daily_reset'], roles: true },
   {
-    id: 'price', title: 'step_tariff', ids: ['source_unit', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
+    id: 'price',
+    title: 'step_tariff',
+    ids: ['source_unit', 'tariff', 'tariff_volume', 'currency', ...MARKUP_IDS, 'start_date'],
+    repairOnlyIds: ['tariff_volume', ...MARKUP_IDS, 'start_date'],
+    plan: true,
   },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['decimals_meter'], repairOnly: true },
@@ -53,7 +57,9 @@ const driverSpecifics = {
   setup: {
     settings: STEPS.flatMap((st) => st.ids),
     steps: STEPS,
-    roles: [{ key: 'p1', kind: 'heatMeter', label: 'meter' }],
+    roles: [{ key: 'p1', kind: 'heatMeter', label: 'meter' }, {
+      key: 'vol', kind: 'm3', label: 'volume', optional: true,
+    }],
     prices: 'heat',
   },
 };
@@ -80,9 +86,15 @@ class HeatDriver extends GenericDriver {
 
   autoSourceCapGroup(sourceDevice) {
     const [heat] = SourceCaps.capsOfKind(sourceDevice, 'heat');
-    return heat ? {
-      p1: heat, p2: null, n1: null, n2: null,
+    const [vol] = SourceCaps.capsOfKind(sourceDevice, 'm3');
+    return heat || vol ? {
+      p1: heat || null, p2: null, n1: null, n2: null, vol: vol || null,
     } : null;
+  }
+
+  sourceCapGroupFor(sourceDevice, stored) {
+    const group = super.sourceCapGroupFor(sourceDevice, stored);
+    return group && group.p1 ? group : null;
   }
 
   getDeviceSettings(homeyDevice) {

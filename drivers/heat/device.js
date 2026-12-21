@@ -21,6 +21,8 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 
 const GenericDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
 
+const VOLUME_CAP = 'meter_heat_volume';
+
 const deviceSpecifics = {
   cmap: {
     this_hour: 'meter_kwh_this_hour',
@@ -77,6 +79,58 @@ class HeatDevice extends GenericDevice {
       const v = await at(ms);
       return typeof v === 'number' ? ownNow - (ownNow - v) * k : v;
     };
+  }
+
+  wantedCapabilities() {
+    const caps = super.wantedCapabilities();
+    return this.getStoreValue('volumeOn') ? [...caps, VOLUME_CAP] : caps;
+  }
+
+  async updateGroupMeter() {
+    if (this.lastGroupMeterReady && this.sourceCapGroup && this.sourceCapGroup.vol) {
+      await this.updateVolume(this.lastGroupMeter.vol, this.sourceCapGroup.vol).catch(this.error);
+    }
+    return super.updateGroupMeter();
+  }
+
+  async send_volume(args) {
+    if (this.getSettings().source_device_type !== 'virtual via flow') throw Error(this.homey.__('error_device_not_found'));
+    await this.updateVolume(args.value, 'flow');
+  }
+
+  async updateVolume(value, from) {
+    if (!Number.isFinite(value) || !this.migrated) return;
+    this.volumeNow = { value, from };
+    if (!this.hasCapability(VOLUME_CAP)) {
+      await this.setStoreValue('volumeOn', true);
+      await this.addCapability(VOLUME_CAP);
+    }
+    if (value !== this.getCapabilityValue(VOLUME_CAP)) await this.setCapability(VOLUME_CAP, value);
+  }
+
+  async updateMoney(reading, periods) {
+    await super.updateMoney(reading, periods);
+    await this.bookVolume().catch(this.error);
+  }
+
+  async bookVolume() {
+    const now = this.volumeNow;
+    if (!now || !this.meterMoney) return;
+    const base = this.getStoreValue('volumeBase');
+    if (base && base.from === now.from && base.value === now.value) return;
+    await this.setStoreValue('volumeBase', now);
+    if (!base || base.from !== now.from || now.value < base.value) return;
+    const money = (now.value - base.value) * (Number(this.getSettings().tariff_volume) || 0);
+    if (!money) return;
+    const m = this.meterMoney;
+    ['hour', 'day', 'month', 'year', 'contract'].filter((key) => typeof m[key] === 'number').forEach((key) => {
+      m[key] += money;
+    });
+    await this.setCapability('meter_money_this_hour', m.hour);
+    await this.setCapability('meter_money_this_day', m.day);
+    await this.setCapability('meter_money_this_month', m.month);
+    await this.setCapability('meter_money_this_year', m.year);
+    if (typeof m.contract === 'number') await this.setCapability('meter_money_this_contract', m.contract);
   }
 
   shouldUpdateCurrencyOnAdd() {

@@ -1,0 +1,73 @@
+{
+  "title": {
+    "en": "Send water volume",
+    "nl": "Stuur watervolume",
+    "de": "Wasservolumen senden",
+    "fr": "Envoyer le volume d’eau",
+    "it": "Invia volume d’acqua",
+    "sv": "Skicka vattenvolym",
+    "no": "Send vannvolum",
+    "es": "Enviar volumen de agua",
+    "da": "Send vandmængde",
+    "pl": "Wyślij objętość wody",
+    "ru": "Отправить объём воды",
+    "ar": "إرسال حجم الماء",
+    "ko": "물 사용량 보내기"
+  },
+  "titleFormatted": {
+    "en": "Send water volume [[value]] m³",
+    "nl": "Stuur watervolume [[value]] m³",
+    "de": "Wasservolumen [[value]] m³ senden",
+    "fr": "Envoyer le volume d’eau [[value]] m³",
+    "it": "Invia volume d’acqua [[value]] m³",
+    "sv": "Skicka vattenvolym [[value]] m³",
+    "no": "Send vannvolum [[value]] m³",
+    "es": "Enviar volumen de agua [[value]] m³",
+    "da": "Send vandmængde [[value]] m³",
+    "pl": "Wyślij objętość wody [[value]] m³",
+    "ru": "Отправить объём воды [[value]] м³",
+    "ar": "إرسال حجم الماء [[value]] م³",
+    "ko": "물 사용량 [[value]] m³ 보내기"
+  },
+  "hint": {
+    "en": "The meter total in m³.",
+    "nl": "Het totaal van de meter in m³.",
+    "de": "Die Zählersumme in m³.",
+    "fr": "Le total du compteur en m³.",
+    "it": "Il totale del contatore in m³.",
+    "sv": "Mätarens totalsumma i m³.",
+    "no": "Målerens totalsum i m³.",
+    "es": "El total del contador en m³.",
+    "da": "Målerens total i m³.",
+    "pl": "Suma licznika w m³.",
+    "ru": "Итог счётчика в м³.",
+    "ar": "إجمالي العداد بالمتر المكعب.",
+    "ko": "계량기 합계(m³)."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=heat&capabilities=virtual_meter"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "placeholder": {
+        "en": "m³",
+        "nl": "m³",
+        "de": "m³",
+        "fr": "m³",
+        "it": "m³",
+        "sv": "m³",
+        "no": "m³",
+        "es": "m³",
+        "da": "m³",
+        "pl": "m³",
+        "ru": "m³",
+        "ar": "m³",
+        "ko": "m³"
+      }
+    }
+  ]
+}

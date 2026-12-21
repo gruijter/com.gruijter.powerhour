@@ -91,6 +91,7 @@
     "setup_caps_text": "Quali valori usare; di solito 'Automatico' va bene.",
     "setup_map_manually": "associa manualmente",
     "setup_role_meter": "Contatore",
+    "setup_role_volume": "Volume d’acqua (m³)",
     "setup_role_p1": "Contatore importazione",
     "setup_role_n1": "Contatore esportazione",
     "setup_role_soc": "Stato di carica",

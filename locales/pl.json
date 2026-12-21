@@ -91,6 +91,7 @@
     "setup_caps_text": "Których wartości użyć; zwykle 'Automatycznie' jest dobrze.",
     "setup_map_manually": "przypisz ręcznie",
     "setup_role_meter": "Licznik",
+    "setup_role_volume": "Objętość wody (m³)",
     "setup_role_p1": "Licznik importu",
     "setup_role_n1": "Licznik eksportu",
     "setup_role_soc": "Stan naładowania",

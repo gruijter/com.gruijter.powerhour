@@ -91,6 +91,7 @@
     "setup_caps_text": "Which values to use; Automatic is usually right.",
     "setup_map_manually": "map manually",
     "setup_role_meter": "Meter",
+    "setup_role_volume": "Water volume (m³)",
     "setup_role_p1": "Import meter",
     "setup_role_n1": "Export meter",
     "setup_role_soc": "State of charge",

@@ -448,6 +448,41 @@
           }
         },
         {
+          "id": "view_tariff_volume",
+          "type": "label",
+          "label": {
+            "en": "Price per m³",
+            "nl": "Prijs per m³",
+            "de": "Preis pro m³",
+            "fr": "Prix par m³",
+            "it": "Prezzo per m³",
+            "sv": "Pris per m³",
+            "no": "Pris per m³",
+            "es": "Precio por m³",
+            "da": "Pris pr. m³",
+            "pl": "Cena za m³",
+            "ru": "Цена за м³",
+            "ar": "السعر لكل م³",
+            "ko": "m³당 가격"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Only if you also pay for the water volume.",
+            "nl": "Alleen als je ook voor het watervolume betaalt.",
+            "de": "Nur wenn Sie auch für das Wasservolumen zahlen.",
+            "fr": "Seulement si vous payez aussi le volume d’eau.",
+            "it": "Solo se paghi anche il volume d’acqua.",
+            "sv": "Bara om du också betalar för vattenvolymen.",
+            "no": "Bare hvis du også betaler for vannvolumet.",
+            "es": "Solo si también pagas por el volumen de agua.",
+            "da": "Kun hvis du også betaler for vandmængden.",
+            "pl": "Tylko jeśli płacisz też za objętość wody.",
+            "ru": "Только если вы также платите за объём воды.",
+            "ar": "فقط إذا كنت تدفع أيضًا مقابل حجم الماء.",
+            "ko": "물 사용량에도 요금을 낸다면 입력하세요."
+          }
+        },
+        {
           "id": "view_markup_month",
           "type": "label",
           "label": {

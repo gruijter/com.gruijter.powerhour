@@ -405,6 +405,65 @@ const manifestIds = (driverId) => {
     assert.strictEqual(await at(0), -990);
   });
 
+  await test('heat: water volume role from the source, price per m³ only in repair, no volume role without m³', async () => {
+    const driver = await fakeDriver(HeatDriver);
+    delete driver.setupRoles;
+    driver._setupSourceDevice = async () => ({
+      id: 'src', name: 'Src', capabilities: ['meter_heat', 'meter_water'], capabilitiesObj: { meter_heat: { type: 'number', units: 'GJ' }, meter_water: { type: 'number', units: 'm³' } },
+    });
+    const { view } = await pairView(driver, { source_device_type: 'Homey device' });
+    assert.ok(view.roles.items.some((item) => item.key === 'vol' && item.auto));
+    assert.ok(!byId(view, 'tariff_volume') || view.steps.find((st) => st.id === byId(view, 'tariff_volume').step).hidden);
+    driver._setupSourceDevice = async () => ({
+      id: 'src', name: 'Src', capabilities: ['meter_heat'], capabilitiesObj: { meter_heat: { type: 'number', units: 'GJ' } },
+    });
+    const plain = await pairView(driver, { source_device_type: 'Homey device' });
+    assert.ok(!plain.view.roles.items.some((item) => item.key === 'vol'));
+    const src = { capabilities: ['meter_heat', 'meter_water'] };
+    assert.strictEqual(driver.sourceCapGroupFor({ ...src, capabilitiesObj: { meter_water: { type: 'number', units: 'm³' } }, capabilities: ['meter_water'] }, null), null);
+  });
+
+  await test('heat: water volume booked at the price per m³ with the energy money, new source or lower value not', async () => {
+    const store = {};
+    const caps = {};
+    const device = Object.create(HeatDevice.prototype);
+    Object.assign(device, {
+      migrated: true,
+      meterMoney: {
+        hour: 1, day: 1, month: 1, year: 1,
+      },
+      getSettings: () => ({ tariff_volume: 2 }),
+      getStoreValue: (k) => store[k],
+      setStoreValue: async (k, v) => {
+        store[k] = v;
+      },
+      hasCapability: (c) => c in caps,
+      addCapability: async (c) => {
+        caps[c] = null;
+      },
+      getCapabilityValue: (c) => caps[c],
+      setCapability: async (c, v) => {
+        caps[c] = v;
+      },
+      error: (e) => {
+        throw e;
+      },
+    });
+    const { updateMoney } = SumDevice.prototype;
+    SumDevice.prototype.updateMoney = async () => {};
+    await device.updateVolume(10, 'flow');
+    await device.updateMoney();
+    await device.updateVolume(10.5, 'flow');
+    await device.updateMoney();
+    await device.updateVolume(3, 'meter_water');
+    await device.updateMoney();
+    await device.updateVolume(2, 'meter_water');
+    await device.updateMoney();
+    SumDevice.prototype.updateMoney = updateMoney;
+    assert.deepStrictEqual([caps.meter_heat_volume, caps.meter_money_this_day, store.volumeOn], [2, 2, true]);
+    assert.ok(device.wantedCapabilities.toString().includes('volumeOn'));
+  });
+
   await test('grid: pairing in the Netherlands asks only the price', async () => {
     const { view, handlers } = await pairView(await fakeDriver(GridDriver), { source_device_type: 'Homey device' });
     assert.deepStrictEqual(view.steps.filter((s) => !s.hidden && !s.roles).map((s) => s.id), ['price']);
@@ -543,7 +602,9 @@ const manifestIds = (driverId) => {
     assert.strictEqual(device.settings.priceProvider, 'ENTSOE');
     await assert.rejects(s.handlers.setup_set({ ...form, formula: 'market +* 2' }), /error_formula_/);
     assert.strictEqual(data.defs.weekendOn.value, false);
-    const weekend = await s.handlers.setup_set({ ...form, weekendOn: true, fixedMarkupWeekend: '0', export_weekendOn: false });
+    const weekend = await s.handlers.setup_set({
+      ...form, weekendOn: true, fixedMarkupWeekend: '0', export_weekendOn: false,
+    });
     assert.strictEqual(weekend.device.settings.weekendOn, true);
     assert.strictEqual(weekend.device.settings.fixedMarkupWeekend, 0);
     assert.strictEqual(weekend.device.settings.export_weekendOn, false);

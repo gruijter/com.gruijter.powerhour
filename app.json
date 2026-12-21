@@ -17593,6 +17593,80 @@
       },
       {
         "title": {
+          "en": "Send water volume",
+          "nl": "Stuur watervolume",
+          "de": "Wasservolumen senden",
+          "fr": "Envoyer le volume d’eau",
+          "it": "Invia volume d’acqua",
+          "sv": "Skicka vattenvolym",
+          "no": "Send vannvolum",
+          "es": "Enviar volumen de agua",
+          "da": "Send vandmængde",
+          "pl": "Wyślij objętość wody",
+          "ru": "Отправить объём воды",
+          "ar": "إرسال حجم الماء",
+          "ko": "물 사용량 보내기"
+        },
+        "titleFormatted": {
+          "en": "Send water volume [[value]] m³",
+          "nl": "Stuur watervolume [[value]] m³",
+          "de": "Wasservolumen [[value]] m³ senden",
+          "fr": "Envoyer le volume d’eau [[value]] m³",
+          "it": "Invia volume d’acqua [[value]] m³",
+          "sv": "Skicka vattenvolym [[value]] m³",
+          "no": "Send vannvolum [[value]] m³",
+          "es": "Enviar volumen de agua [[value]] m³",
+          "da": "Send vandmængde [[value]] m³",
+          "pl": "Wyślij objętość wody [[value]] m³",
+          "ru": "Отправить объём воды [[value]] м³",
+          "ar": "إرسال حجم الماء [[value]] م³",
+          "ko": "물 사용량 [[value]] m³ 보내기"
+        },
+        "hint": {
+          "en": "The meter total in m³.",
+          "nl": "Het totaal van de meter in m³.",
+          "de": "Die Zählersumme in m³.",
+          "fr": "Le total du compteur en m³.",
+          "it": "Il totale del contatore in m³.",
+          "sv": "Mätarens totalsumma i m³.",
+          "no": "Målerens totalsum i m³.",
+          "es": "El total del contador en m³.",
+          "da": "Målerens total i m³.",
+          "pl": "Suma licznika w m³.",
+          "ru": "Итог счётчика в м³.",
+          "ar": "إجمالي العداد بالمتر المكعب.",
+          "ko": "계량기 합계(m³)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=heat&capabilities=virtual_meter"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "placeholder": {
+              "en": "m³",
+              "nl": "m³",
+              "de": "m³",
+              "fr": "m³",
+              "it": "m³",
+              "sv": "m³",
+              "no": "m³",
+              "es": "m³",
+              "da": "m³",
+              "pl": "m³",
+              "ru": "m³",
+              "ar": "m³",
+              "ko": "m³"
+            }
+          }
+        ],
+        "id": "send_volume"
+      },
+      {
+        "title": {
           "en": "Set battery cost",
           "nl": "Stel batterijkosten in",
           "de": "Batteriekosten einstellen",
@@ -33057,6 +33131,41 @@
               }
             },
             {
+              "id": "view_tariff_volume",
+              "type": "label",
+              "label": {
+                "en": "Price per m³",
+                "nl": "Prijs per m³",
+                "de": "Preis pro m³",
+                "fr": "Prix par m³",
+                "it": "Prezzo per m³",
+                "sv": "Pris per m³",
+                "no": "Pris per m³",
+                "es": "Precio por m³",
+                "da": "Pris pr. m³",
+                "pl": "Cena za m³",
+                "ru": "Цена за м³",
+                "ar": "السعر لكل م³",
+                "ko": "m³당 가격"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Only if you also pay for the water volume.",
+                "nl": "Alleen als je ook voor het watervolume betaalt.",
+                "de": "Nur wenn Sie auch für das Wasservolumen zahlen.",
+                "fr": "Seulement si vous payez aussi le volume d’eau.",
+                "it": "Solo se paghi anche il volume d’acqua.",
+                "sv": "Bara om du också betalar för vattenvolymen.",
+                "no": "Bare hvis du også betaler for vannvolumet.",
+                "es": "Solo si también pagas por el volumen de agua.",
+                "da": "Kun hvis du også betaler for vandmængden.",
+                "pl": "Tylko jeśli płacisz też za objętość wody.",
+                "ru": "Только если вы также платите за объём воды.",
+                "ar": "فقط إذا كنت تدفع أيضًا مقابل حجم الماء.",
+                "ko": "물 사용량에도 요금을 낸다면 입력하세요."
+              }
+            },
+            {
               "id": "view_markup_month",
               "type": "label",
               "label": {
@@ -43157,6 +43266,46 @@
         "ko": "kWh"
       },
       "decimals": 4
+    },
+    "meter_heat_volume": {
+      "type": "number",
+      "title": {
+        "en": "Water volume",
+        "nl": "Watervolume",
+        "de": "Wasservolumen",
+        "fr": "Volume d’eau",
+        "it": "Volume d’acqua",
+        "sv": "Vattenvolym",
+        "no": "Vannvolum",
+        "es": "Volumen de agua",
+        "da": "Vandmængde",
+        "pl": "Objętość wody",
+        "ru": "Объём воды",
+        "ar": "حجم الماء",
+        "ko": "물 사용량"
+      },
+      "units": {
+        "en": "m³",
+        "nl": "m³",
+        "de": "m³",
+        "fr": "m³",
+        "it": "m³",
+        "sv": "m³",
+        "no": "m³",
+        "es": "m³",
+        "da": "m³",
+        "pl": "m³",
+        "ru": "m³",
+        "ar": "m³",
+        "ko": "m³"
+      },
+      "decimals": 3,
+      "chartType": "spline",
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/m3_c.svg",
+      "insights": true
     },
     "meter_kwh_charging": {
       "type": "number",

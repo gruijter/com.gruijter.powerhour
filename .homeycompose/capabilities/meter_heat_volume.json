@@ -1,0 +1,40 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Water volume",
+    "nl": "Watervolume",
+    "de": "Wasservolumen",
+    "fr": "Volume d’eau",
+    "it": "Volume d’acqua",
+    "sv": "Vattenvolym",
+    "no": "Vannvolum",
+    "es": "Volumen de agua",
+    "da": "Vandmængde",
+    "pl": "Objętość wody",
+    "ru": "Объём воды",
+    "ar": "حجم الماء",
+    "ko": "물 사용량"
+  },
+  "units": {
+    "en": "m³",
+    "nl": "m³",
+    "de": "m³",
+    "fr": "m³",
+    "it": "m³",
+    "sv": "m³",
+    "no": "m³",
+    "es": "m³",
+    "da": "m³",
+    "pl": "m³",
+    "ru": "m³",
+    "ar": "m³",
+    "ko": "m³"
+  },
+  "decimals": 3,
+  "chartType": "spline",
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/m3_c.svg",
+  "insights": true
+}
