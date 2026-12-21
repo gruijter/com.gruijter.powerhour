@@ -34921,41 +34921,6 @@
               }
             },
             {
-              "id": "view_moneyDecimals",
-              "type": "label",
-              "label": {
-                "en": "Decimals of money totals",
-                "nl": "Decimalen van geldtotalen",
-                "de": "Dezimalstellen der Geldsummen",
-                "fr": "Décimales des totaux monétaires",
-                "it": "Decimali dei totali monetari",
-                "sv": "Decimaler för penningtotaler",
-                "no": "Desimaler for pengetotaler",
-                "es": "Decimales de los totales monetarios",
-                "da": "Decimaler for pengetotaler",
-                "pl": "Miejsca dziesiętne sum pieniężnych",
-                "ru": "Знаки после запятой у денежных итогов",
-                "ar": "الخانات العشرية لإجماليات المبالغ",
-                "ko": "금액 합계 소수 자릿수"
-              },
-              "value": "-",
-              "hint": {
-                "en": "Of the money totals of other devices in this tariff group. Set from the currency.",
-                "nl": "Van de geldtotalen van andere apparaten in deze tariefgroep. Volgt uit de valuta.",
-                "de": "Der Geldsummen anderer Geräte in dieser Tarifgruppe. Ergibt sich aus der Währung.",
-                "fr": "Des totaux monétaires des autres appareils de ce groupe tarifaire. Déduit de la devise.",
-                "it": "Dei totali monetari degli altri dispositivi di questo gruppo tariffario. Deriva dalla valuta.",
-                "sv": "För penningtotalerna hos andra enheter i denna tariffgrupp. Följer av valutan.",
-                "no": "For pengetotalene til andre enheter i denne tariffgruppen. Følger av valutaen.",
-                "es": "De los totales monetarios de otros dispositivos de este grupo de tarifa. Según la moneda.",
-                "da": "For pengetotalerne på andre enheder i denne tarifgruppe. Følger af valutaen.",
-                "pl": "Sum pieniężnych innych urządzeń w tej grupie taryfowej. Wynika z waluty.",
-                "ru": "Денежных итогов других устройств этой тарифной группы. Следует из валюты.",
-                "ar": "لإجماليات المبالغ في الأجهزة الأخرى ضمن مجموعة التعرفة هذه. تتبع العملة.",
-                "ko": "이 요금 그룹의 다른 기기 금액 합계. 통화에 따라 정해집니다."
-              }
-            },
-            {
               "id": "view_forecastEnable",
               "type": "label",
               "label": {

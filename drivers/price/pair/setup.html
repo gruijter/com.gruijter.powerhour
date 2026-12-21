@@ -275,7 +275,6 @@
 			if (!cur || isGas()) return;
 			input('currency').value = cur.symbol;
 			input('fetchExchangeRate').value = cur.code;
-			input('moneyDecimals').value = cur.decimals;
 			selectCurrency();
 		};
 
@@ -291,7 +290,6 @@
 			showField('currency', other);
 			showField('fetchExchangeRate', other && !isFixed());
 			showField('exchangeRate', other && !isFixed() && input('fetchExchangeRate').value === 'NONE');
-			showField('moneyDecimals', other);
 		};
 
 		const showAdvancedFields = () => {
@@ -312,8 +310,6 @@
 				const [symbol, code] = value.split('|');
 				input('currency').value = symbol;
 				input('fetchExchangeRate').value = code;
-				const chosen = data.currencyList.find((c) => currencyKey(c) === value);
-				if (chosen) input('moneyDecimals').value = chosen.decimals;
 			}
 			showCurrencyFields();
 		};
@@ -985,7 +981,6 @@
 			field('market', 'currency', { noHint: true });
 			field('market', 'fetchExchangeRate', { noHint: true });
 			field('market', 'exchangeRate');
-			field('market', 'moneyDecimals');
 			field('market', 'forecastEnable');
 			['', 'export_'].forEach((prefix) => PRICE_FIELDS.filter((id) => !id.endsWith('InclVat')).forEach((id) => {
 				field(prefix ? 'export' : 'import', `${prefix}${id}`, AMOUNTS.includes(id) ? { vat: `${prefix}${id}InclVat` } : {});
