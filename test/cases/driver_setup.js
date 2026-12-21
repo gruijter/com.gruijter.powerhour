@@ -26,6 +26,9 @@ const BatteryDevice = require('../../drivers/battery/device');
 const EvDriver = require('../../drivers/evCharger/driver');
 const SolarDriver = require('../../drivers/solar/driver');
 const GasDriver = require('../../drivers/gas/driver');
+const HeatDriver = require('../../drivers/heat/driver');
+const HeatDevice = require('../../drivers/heat/device');
+const SumDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
 const GridDriver = require('../../drivers/grid/driver');
 const PowerDriver = require('../../drivers/power/driver');
 const PriceDriver = require('../../drivers/price/driver');
@@ -332,6 +335,73 @@ const manifestIds = (driverId) => {
     assert.ok(device.capabilities.includes('meter_m3_this_contract'));
     const plain = await handlers.setup_set(values(view, { show_year: false }));
     assert.ok(!plain.device.capabilities.some((cap) => cap.includes('_contract')));
+  });
+
+  await test('heat: fixed tariff per kWh, unit from the source, preset budget in kWh', async () => {
+    const driver = await fakeDriver(HeatDriver);
+    driver._setupSourceDevice = async () => ({
+      id: 'src', capabilities: ['meter_heat', 'meter_water'], capabilitiesObj: { meter_heat: { type: 'number', units: 'GJ' }, meter_water: { type: 'number', units: 'm³' } },
+    });
+    const { view, handlers } = await pairView(driver, { source_device_type: 'Homey device', tariff_update_group: 1 });
+    assert.ok(!byId(view, 'tariff_update_group'));
+    assert.deepStrictEqual([byId(view, 'tariff').showIf, byId(view, 'tariff').info], [undefined, 'repair.setup_heat_tariff_info']);
+    assert.strictEqual(byId(view, 'source_unit').value, 'GJ');
+    const { device } = await handlers.setup_set(values(view, { tariff: '0.17' }));
+    assert.deepStrictEqual([device.settings.tariff_update_group, device.settings.tariff, device.settings.source_unit, device.settings.budget],
+      [0, 0.17, 'GJ', '10000']);
+    assert.ok(device.settings.currency);
+    assert.ok(device.capabilities.includes('meter_heat') && device.capabilities.includes('meter_kwh_this_contract') === false);
+  });
+
+  await test('heat: sources with GJ/MWh or a heat meter listed, kWh only to map by hand', async () => {
+    const driver = await fakeDriver(HeatDriver);
+    const dev = (caps) => ({ capabilities: Object.keys(caps), capabilitiesObj: Object.fromEntries(Object.entries(caps).map(([id, units]) => [id, { type: 'number', units }])) });
+    assert.deepStrictEqual(driver.checkDeviceCompatibility(dev({ meter_heat: 'MWh' })), { found: true, useMeasureSource: false });
+    assert.ok(driver.checkDeviceCompatibility(dev({ meter_power: 'kWh' })).needsMapping);
+    assert.ok(!driver.checkDeviceCompatibility(dev({ meter_gas: 'm³' })).found);
+    assert.strictEqual(driver.autoSourceCapGroup(dev({ measure_temperature: '°C', 'meter_energy.heat': 'GJ' })).p1, 'meter_energy.heat');
+    assert.strictEqual(driver.autoSourceCapGroup(dev({ meter_power: 'kWh' })), null);
+  });
+
+  await test('heat: readings from the source in kWh, flow values too, own value not again', async () => {
+    const seen = [];
+    const { updateMeter } = SumDevice.prototype;
+    SumDevice.prototype.updateMeter = async (v) => seen.push(v);
+    const device = Object.create(HeatDevice.prototype);
+    device.driver = { constructor: HeatDriver };
+    device.getSettings = () => ({ source_unit: 'GJ' });
+    await device.updateMeter(1.8);
+    await device.updateMeter(500, { selfPoll: true });
+    device.getSettings = () => ({ source_unit: 'MWh' });
+    await device.updateMeter(2);
+    device.getSettings = () => ({});
+    await device.updateMeter(7);
+    SumDevice.prototype.updateMeter = updateMeter;
+    assert.deepStrictEqual(seen.map((v) => Math.round(v * 1000) / 1000), [500, 500, 2000, 7]);
+  });
+
+  await test('heat: tariff per meter unit, money per kWh, price info in the meter unit', async () => {
+    const device = Object.create(HeatDevice.prototype);
+    device.driver = { constructor: HeatDriver };
+    device.settings = { source_unit: 'GJ', tariff: 50 };
+    device.getSettings = () => device.settings;
+    assert.strictEqual(Math.round(device.fixedTariff() * 1e4) / 1e4, 0.18);
+    assert.strictEqual(device.tariffUnit(), 'GJ');
+    device.settings = { tariff: 0.2 };
+    assert.deepStrictEqual([device.fixedTariff(), device.tariffUnit()], [0.2, 'kWh']);
+  });
+
+  await test('heat: history from the source growth scaled to kWh', async () => {
+    const { sourceMeterAt } = SumDevice.prototype;
+    SumDevice.prototype.sourceMeterAt = async () => async () => 9;
+    const device = Object.create(HeatDevice.prototype);
+    device.ds = { cmap: { meter_source: 'meter_heat' } };
+    device.driver = { constructor: HeatDriver };
+    device.getSettings = () => ({ source_unit: 'MWh' });
+    device.getCapabilityValue = () => 10;
+    const at = await device.sourceMeterAt();
+    SumDevice.prototype.sourceMeterAt = sourceMeterAt;
+    assert.strictEqual(await at(0), -990);
   });
 
   await test('grid: pairing in the Netherlands asks only the price', async () => {

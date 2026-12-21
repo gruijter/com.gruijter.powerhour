@@ -5,7 +5,7 @@
 const DEVICES = require('./devices');
 
 const SOURCE = {
-  grid: 'P1 meter', power: 'Washing machine plug', gas: 'Gas meter', water: 'Water meter', solar: 'Inverter', battery: 'Home battery', evCharger: 'Wallbox (Kia)', appliance: 'Dishwasher',
+  grid: 'P1 meter', power: 'Washing machine plug', gas: 'Gas meter', water: 'Water meter', heat: 'Heat meter', solar: 'Inverter', battery: 'Home battery', evCharger: 'Wallbox (Kia)', appliance: 'Dishwasher',
 };
 
 const priceDevice = (commodity, group, name) => ({

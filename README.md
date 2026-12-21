@@ -55,6 +55,7 @@ Lowest energy costs, most self-consumption. Set up from your phone.
 | 🧺 Smart Appliance | Starts a smart washer, dryer or dishwasher at the cheapest time when remote start is on | [appliance](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.appliance.md) |
 | 🛢️ Gas Monitor | Gas use and costs | [gas](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.gas.md) |
 | 💧 Water Monitor | Water use, costs, leak check | [water](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.water.md) |
+| ♨️ District Heating Monitor | District heating use and costs | [heat](https://github.com/gruijter/com.gruijter.powerhour/blob/master/manual/README.heat.md) |
 
 ---
 
@@ -82,7 +83,7 @@ Add them to a Homey dashboard. [Guide](https://github.com/gruijter/com.gruijter.
 1. Add an **Energy Price** device: zone and contract, tariff group `1`. Only a fixed price? Skip this and choose **Fixed tariff** in each meter.
 2. Add a **Grid Monitor**: pick your P1 or main meter.
 3. Add a **Solar Monitor**: pick your inverter.
-4. Optional: battery, EV charger, appliances, gas, water.
+4. Optional: battery, EV charger, appliances, gas, water, district heating.
 5. Done. Prices, forecasts and plans run by themselves; flows are optional.
 
 **Good to know**

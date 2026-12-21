@@ -16,6 +16,9 @@
       id: 'gas', row: 'top', color: '--c-gas', to: 'climate',
     },
     {
+      id: 'heat', row: 'top', color: '--c-heat', to: 'climate',
+    },
+    {
       id: 'export', icon: 'grid', row: 'mid', x: 40, color: '--c-export',
     },
     {
@@ -33,7 +36,7 @@
     },
   ];
   const SPREAD = {
-    1: [160], 2: [80, 240], 3: [40, 160, 280], 4: [40, 120, 200, 280],
+    1: [160], 2: [80, 240], 3: [40, 160, 280], 4: [40, 120, 200, 280], 5: [32, 96, 160, 224, 288],
   };
   const BETWEEN = { 1: [160], 2: [120, 200] };
   const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
@@ -93,7 +96,7 @@
         cx: p.x, cy: p.y, r: 22, class: 'ring', stroke: color,
       }, n.group);
       n.icon = window.PBTH_PLACE_ICON(n.group, def.icon || def.id, p.x, p.y, 28, color);
-      n.values = [0, 1].map(() => el('text', { x: p.x, 'text-anchor': 'middle', class: 'value' }, n.group));
+      n.values = [0, 1, 2].map(() => el('text', { x: p.x, 'text-anchor': 'middle', class: 'value' }, n.group));
       n.label = el('text', { x: p.x, 'text-anchor': 'middle', class: 'label' }, n.group);
       byId[def.id] = n;
     });
@@ -104,15 +107,16 @@
     const values = s.values || [];
     const colors = s.colors || [];
     const lines = values.length + 1;
-    const first = n.above ? n.y - 30 - (lines - 1) * 14 : n.y + 38;
+    const step = lines > 3 ? 13 : 14;
+    const first = n.above ? n.y - 30 - (lines - 1) * step : n.y + (lines > 3 ? 34 : 38);
     n.values.forEach((e, i) => {
       const v = values[i];
       const text = v && typeof v === 'object' ? `${n[v.dir]} ${v.text}` : v;
       e.textContent = text || '';
-      e.setAttribute('y', first + i * 14);
+      e.setAttribute('y', first + i * step);
       e.style.fill = colors[i] || '';
     });
-    n.label.setAttribute('y', first + values.length * 14);
+    n.label.setAttribute('y', first + values.length * step);
     n.label.textContent = s.label;
     n.values.concat(n.label).forEach((e) => {
       const half = e.getComputedTextLength() / 2;

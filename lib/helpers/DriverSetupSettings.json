@@ -4969,5 +4969,98 @@
         "ko": "'시작할 시간'에 Homey가 시작 명령도 보냅니다."
       }
     }
+  },
+  "heat": {
+    "source_unit": {
+      "id": "source_unit",
+      "type": "dropdown",
+      "value": "kWh",
+      "label": {
+        "en": "Unit of the heat meter",
+        "nl": "Eenheid van de warmtemeter",
+        "de": "Einheit des Wärmezählers",
+        "fr": "Unité du compteur de chaleur",
+        "it": "Unità del contatore di calore",
+        "sv": "Värmemätarens enhet",
+        "no": "Varmemålerens enhet",
+        "es": "Unidad del contador de calor",
+        "da": "Varmemålerens enhed",
+        "pl": "Jednostka licznika ciepła",
+        "ru": "Единица теплосчётчика",
+        "ar": "وحدة عداد الحرارة",
+        "ko": "열량계 단위"
+      },
+      "info": {
+        "en": "Readings are converted to kWh.",
+        "nl": "Standen worden omgerekend naar kWh.",
+        "de": "Zählerstände werden in kWh umgerechnet.",
+        "fr": "Les relevés sont convertis en kWh.",
+        "it": "Le letture sono convertite in kWh.",
+        "sv": "Mätarställningar räknas om till kWh.",
+        "no": "Avlesninger regnes om til kWh.",
+        "es": "Las lecturas se convierten a kWh.",
+        "da": "Aflæsninger omregnes til kWh.",
+        "pl": "Odczyty są przeliczane na kWh.",
+        "ru": "Показания пересчитываются в кВт·ч.",
+        "ar": "تُحوَّل القراءات إلى كيلوواط ساعة.",
+        "ko": "검침값은 kWh로 환산됩니다."
+      },
+      "values": [
+        {
+          "id": "kWh",
+          "label": {
+            "en": "kWh",
+            "nl": "kWh",
+            "de": "kWh",
+            "fr": "kWh",
+            "it": "kWh",
+            "sv": "kWh",
+            "no": "kWh",
+            "es": "kWh",
+            "da": "kWh",
+            "pl": "kWh",
+            "ru": "kWh",
+            "ar": "kWh",
+            "ko": "kWh"
+          }
+        },
+        {
+          "id": "MWh",
+          "label": {
+            "en": "MWh",
+            "nl": "MWh",
+            "de": "MWh",
+            "fr": "MWh",
+            "it": "MWh",
+            "sv": "MWh",
+            "no": "MWh",
+            "es": "MWh",
+            "da": "MWh",
+            "pl": "MWh",
+            "ru": "MWh",
+            "ar": "MWh",
+            "ko": "MWh"
+          }
+        },
+        {
+          "id": "GJ",
+          "label": {
+            "en": "GJ",
+            "nl": "GJ",
+            "de": "GJ",
+            "fr": "GJ",
+            "it": "GJ",
+            "sv": "GJ",
+            "no": "GJ",
+            "es": "GJ",
+            "da": "GJ",
+            "pl": "GJ",
+            "ru": "GJ",
+            "ar": "GJ",
+            "ko": "GJ"
+          }
+        }
+      ]
+    }
   }
 }

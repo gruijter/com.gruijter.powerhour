@@ -207,7 +207,8 @@
     "smart_running": "Draait",
     "smart_timeLeft": "Resterende tijd",
     "step_smart_text": "Staat op afstand starten aan, dan plant Homey de goedkoopste start.",
-    "setup_time_add": "+ Tijd toevoegen"
+    "setup_time_add": "+ Tijd toevoegen",
+    "setup_heat_tariff_info": "Prijs per eenheid van de warmtemeter (kWh, MWh of GJ)."
   },
   "load_forecast_accuracy": "Gem. afwijking __mae__ W (__pct__%), bias __bias__ W, __days__ dagen",
   "load_forecast_accuracy_collecting": "Gegevens verzamelen",
@@ -428,6 +429,7 @@
     "ev": "EV",
     "no_grid": "Voeg eerst een Netmonitor toe.",
     "gas": "Gas",
+    "heat": "Warmte",
     "hour": "Uur",
     "day": "Dag",
     "month": "Maand",

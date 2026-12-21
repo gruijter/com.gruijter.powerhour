@@ -207,7 +207,8 @@
     "smart_running": "Kjører",
     "smart_timeLeft": "Gjenstående tid",
     "step_smart_text": "Når fjernstart er på, planlegger Homey den billigste starten.",
-    "setup_time_add": "+ Legg til tid"
+    "setup_time_add": "+ Legg til tid",
+    "setup_heat_tariff_info": "Pris per enhet for varmemåleren (kWh, MWh eller GJ)."
   },
   "load_forecast_accuracy": "Gj.sn. avvik __mae__ W (__pct__%), bias __bias__ W, __days__ dager",
   "load_forecast_accuracy_collecting": "Samler inn data",
@@ -428,6 +429,7 @@
     "ev": "Elbil",
     "no_grid": "Legg først til en Strømnettmonitor.",
     "gas": "Gass",
+    "heat": "Varme",
     "hour": "Time",
     "day": "Dag",
     "month": "Måned",

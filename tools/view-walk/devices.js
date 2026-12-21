@@ -33,6 +33,20 @@ module.exports = {
     driverId: 'homey:app:com.homewizard:energy',
     capabilitiesObj: { meter_gas: cap(4567.89, 'm³', 'Gas') },
   },
+  heat: {
+    id: 'dev-heat',
+    name: 'Heat meter',
+    class: 'sensor',
+    driverId: 'homey:app:com.cyclone-software.smartgateways:kamstir',
+    capabilitiesObj: { meter_heat: cap(123.456, 'GJ', 'Heat'), meter_water: cap(456.7, 'm³', 'Water'), measure_temperature: cap(65, '°C', 'Supply') },
+  },
+  heatkwh: {
+    id: 'dev-heatkwh',
+    name: 'District heating DK',
+    class: 'sensor',
+    driverId: 'homey:app:com.example.fjernvarme:meter',
+    capabilitiesObj: { fjernvarme_kwh_day: cap(42.5, 'kWh', 'Today'), meter_water: cap(12.3, 'm³', 'Water'), measure_temperature: cap(40, '°C', 'Return') },
+  },
   water: {
     id: 'dev-water',
     name: 'Water meter',

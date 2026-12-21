@@ -207,7 +207,8 @@
     "smart_running": "قيد التشغيل",
     "smart_timeLeft": "الوقت المتبقي",
     "step_smart_text": "عندما يكون التشغيل عن بُعد مفعّلًا، يخطط Homey لأرخص بدء.",
-    "setup_time_add": "+ إضافة وقت"
+    "setup_time_add": "+ إضافة وقت",
+    "setup_heat_tariff_info": "السعر لكل وحدة من عداد الحرارة (كيلوواط ساعة أو ميجاواط ساعة أو جيجاجول)."
   },
   "load_forecast_accuracy": "متوسط الخطأ __mae__ واط (__pct__%)، الانحياز __bias__ واط، __days__ أيام",
   "load_forecast_accuracy_collecting": "جمع البيانات",
@@ -428,6 +429,7 @@
     "ev": "السيارة",
     "no_grid": "أضف مراقب الشبكة أولاً.",
     "gas": "غاز",
+    "heat": "حرارة",
     "hour": "ساعة",
     "day": "يوم",
     "month": "شهر",

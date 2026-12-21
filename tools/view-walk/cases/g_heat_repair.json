@@ -1,0 +1,1 @@
+{"driver":"heat","mode":"repair","view":"setup","lang":"nl","height":850,"preset":{"only":"price","settings":{"source_unit":"GJ","tariff_update_group":0,"tariff":0.17}},"steps":[{"dump":1},{"walk":true}]}

@@ -1,0 +1,1 @@
+{"driver":"heat","mode":"repair","view":"budget","lang":"nl","height":850,"preset":{"settings":{"budget":"9000","distribution":"local"}},"expect":["(kWh)"],"steps":[{"dump":1},{"walk":true}]}

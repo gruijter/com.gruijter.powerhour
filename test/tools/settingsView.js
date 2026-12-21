@@ -74,6 +74,7 @@ const LAYOUT = {
   solar: { status: [{ group: 'Solar panels', ids: ['training_status', 'peakPowerAllTime'] }], source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   gas: { source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   water: { source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
+  heat: { source: ['homey_device_id', 'homey_device_name', 'source_capability'] },
   price: {},
 };
 // Group titles of the Energy Price device's steps.

@@ -59,6 +59,26 @@
       "max": 15
     },
     {
+      "id": "heat",
+      "type": "checkbox",
+      "title": {
+        "en": "Show heat",
+        "nl": "Warmte tonen",
+        "de": "Wärme anzeigen",
+        "fr": "Afficher la chaleur",
+        "it": "Mostra calore",
+        "sv": "Visa värme",
+        "no": "Vis varme",
+        "es": "Mostrar calor",
+        "da": "Vis varme",
+        "pl": "Pokaż ciepło",
+        "ru": "Показать тепло",
+        "ar": "إظهار الحرارة",
+        "ko": "열 표시"
+      },
+      "value": true
+    },
+    {
       "id": "water",
       "type": "checkbox",
       "title": {

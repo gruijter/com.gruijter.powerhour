@@ -1,0 +1,39 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Heat meter",
+    "nl": "Warmtemeter",
+    "de": "Wärmezähler",
+    "fr": "Compteur de chaleur",
+    "it": "Contatore di calore",
+    "sv": "Värmemätare",
+    "no": "Varmemåler",
+    "es": "Contador de calor",
+    "da": "Varmemåler",
+    "pl": "Licznik ciepła",
+    "ru": "Теплосчётчик",
+    "ar": "عداد الحرارة",
+    "ko": "열량계"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/heat.svg",
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "units": {
+    "en": "kWh",
+    "nl": "kWh",
+    "de": "kWh",
+    "fr": "kWh",
+    "it": "kWh",
+    "sv": "kWh",
+    "no": "kWh",
+    "es": "kWh",
+    "da": "kWh",
+    "pl": "kWh",
+    "ru": "kWh",
+    "ar": "kWh",
+    "ko": "kWh"
+  },
+  "decimals": 4
+}

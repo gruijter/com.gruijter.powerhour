@@ -11,6 +11,7 @@ const SOURCES = {
   ev: 'drivers/evCharger/assets/icon.svg',
   gas: 'drivers/gas/assets/icon.svg',
   water: 'drivers/water/assets/icon.svg',
+  heat: 'drivers/heat/assets/icon.svg',
   home: 'assets/measure_watt_home.svg',
   price: 'drivers/price/assets/icon.svg',
   appliance: 'drivers/power/assets/icon.svg',

@@ -219,6 +219,19 @@ test('flows: climate summarizers apart, chosen users in the chosen order, none c
   assert.strictEqual(order.live, false);
 });
 
+test('heat: own source next to gas, kWh and money per period, no heat device gives null', () => {
+  const { homey, drivers } = makeRig();
+  assert.strictEqual(WidgetData.getEnergy(homey, 'day').heatKwh, null);
+  drivers.power = [];
+  drivers.heat = [capDevice({ meter_kwh_this_day: 25, meter_money_this_day: 4.25, measure_watt_avg: 1800.4 })];
+  const e = WidgetData.getEnergy(homey, 'day');
+  assert.deepStrictEqual([e.heatKwh, e.money.heat, e.gasM3], [25, 4.25, 3]);
+  const flows = WidgetData.getFlows(homey, 'day', []);
+  assert.deepStrictEqual([flows.heat, flows.gas, flows.money.heat], [25, 3, 4.25]);
+  assert.strictEqual(flows.money.home, 0.75);
+  assert.strictEqual(WidgetData.getFlow(homey).heatW, 1800);
+});
+
 test('flows: a summarizer on the solar source is no user', () => {
   const { homey, drivers } = makeRig();
   const pv = capDevice({ meter_kwh_this_day: 3 });

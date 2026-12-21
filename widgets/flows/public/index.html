@@ -58,7 +58,7 @@
     var MAX_LABEL = 134;
     var NS = 'http://www.w3.org/2000/svg';
     var COLORS = {
-      grid: '--c-grid', solar: '--c-solar', battery: '--c-battery', ev: '--c-ev', home: '--c-home', gas: '--c-gas', zone: '--c-zone', export: '--c-export',
+      grid: '--c-grid', solar: '--c-solar', battery: '--c-battery', ev: '--c-ev', home: '--c-home', gas: '--c-gas', heat: '--c-heat', zone: '--c-zone', export: '--c-export',
       power: '--c-appliance', climate: '--c-climate', other: '--muted', more: '--muted',
     };
 
@@ -227,22 +227,27 @@
         var on = function (x) { return x.value > 0; };
         var perM3 = Number(settings.gas_kwh) || 9.77;
         var gas = settings.gas !== false && typeof d.gas === 'number' ? d.gas * (live ? 60 * perM3 : perM3) : 0;
+        var heat = settings.heat !== false && typeof d.heat === 'number' ? d.heat : 0;
 
         var srcMoney = function (k) { return mo && typeof mo[k] === 'number' ? mo[k] : null; };
-        var gasMoney = srcMoney('gas');
+        var fuels = [{ kind: 'gas', value: gas }, { kind: 'heat', value: heat }]
+          .filter(function (f) { return f.value > 0; })
+          .map(function (f) { return { name: t(f.kind), kind: f.kind, value: f.value, money: srcMoney(f.kind) }; });
+        var fuelIn = fuels.reduce(function (a, f) { return a + f.value; }, 0);
+        var isFuel = function (kind) { return kind === 'gas' || kind === 'heat'; };
         var srcs = d.sources.filter(on).map(function (x) {
           return {
             name: t(x.key), kind: x.key, value: x.value, money: srcMoney(x.key),
           };
         });
-        if (gas > 0) {
+        fuels.forEach(function (f) {
           srcs.push({
-            name: t('gas'), kind: 'gas', value: gas, gas: true, money: gasMoney,
+            name: f.name, kind: f.kind, value: f.value, fuel: true, money: f.money,
           });
-        }
-        var srcTotal = srcs.reduce(function (a, x) { return a + (x.gas ? 0 : x.value); }, 0);
-        srcs = srcs.filter(function (x) { return x.gas || x.value >= srcTotal * MIN_SHARE; });
-        var ORDER = ['solar', 'battery', 'ev', 'grid', 'gas'];
+        });
+        var srcTotal = srcs.reduce(function (a, x) { return a + (x.fuel ? 0 : x.value); }, 0);
+        srcs = srcs.filter(function (x) { return x.fuel || x.value >= srcTotal * MIN_SHARE; });
+        var ORDER = ['solar', 'battery', 'ev', 'grid', 'gas', 'heat'];
         srcs.sort(function (a, b) { return ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind); });
 
         var evs = d.evs.map(nm).filter(on);
@@ -256,7 +261,7 @@
           users = users.filter(function (x) { return x !== worst; });
         }
         var measured = sum(users);
-        var total0 = srcs.reduce(function (a, x) { return a + (x.gas ? 0 : x.value); }, 0);
+        var total0 = srcs.reduce(function (a, x) { return a + (x.fuel ? 0 : x.value); }, 0);
         var top = users.filter(function (u) { return u.value >= total0 * MIN_SHARE; })
           .sort(function (a, b) { return b.value - a.value; }).slice(0, MAX_USERS);
         var big = users.filter(function (u) { return top.indexOf(u) >= 0; });
@@ -312,7 +317,7 @@
             });
           }
           homeNodes = [{
-            name: t(clim.length || gas ? 'home_other' : 'home'), kind: 'home', value: d.home, money: mo ? mo.home : null, kids: homeKids,
+            name: t(clim.length || fuelIn ? 'home_other' : 'home'), kind: 'home', value: d.home, money: mo ? mo.home : null, kids: homeKids,
           }];
         }
         var middle = [
@@ -341,25 +346,27 @@
           {
             name: t('climate'),
             kind: 'climate',
-            value: climEl + gas,
-            gasIn: gas,
+            value: climEl + fuelIn,
+            fuelIn: fuelIn,
             money: costSum(clim),
-            gasMoney: gas > 0 ? gasMoney : null,
+            fuels: fuels.length ? fuels : undefined,
             kids: kids(clim.map(function (x) {
               return {
                 name: x.name, kind: 'climate', value: x.value, money: x.money,
               };
             })
-              .concat(gas > 0 ? [{
-                name: t('gas'), kind: 'gas', value: gas, money: gasMoney,
-              }] : [])),
+              .concat(fuels.map(function (f) {
+                return {
+                  name: f.name, kind: f.kind, value: f.value, money: f.money,
+                };
+              }))),
           },
         ]).filter(function (m) { return m.value > 0 && m.value >= total0 * MIN_SHARE; });
-        middle.forEach(function (m) { if (m.el === undefined) m.el = m.value - (m.gasIn || 0); m.kids = m.kids || []; });
+        middle.forEach(function (m) { if (m.el === undefined) m.el = m.value - (m.fuelIn || 0); m.kids = m.kids || []; });
 
-        var elSrc = srcs.filter(function (x) { return !x.gas; }).reduce(function (a, x) { return a + x.value; }, 0);
+        var elSrc = srcs.filter(function (x) { return !x.fuel; }).reduce(function (a, x) { return a + x.value; }, 0);
         var elDst = middle.reduce(function (a, m) { return a + m.el; }, 0);
-        middle.forEach(function (m) { m.flow = (elDst > 0 ? elSrc * m.el / elDst : 0) + (m.gasIn || 0); });
+        middle.forEach(function (m) { m.flow = (elDst > 0 ? elSrc * m.el / elDst : 0) + (m.fuelIn || 0); });
         var right = [];
         middle.forEach(function (m) {
           var sum = m.kids.reduce(function (a, x) { return a + x.value; }, 0);
@@ -417,18 +424,18 @@
         var col = function (n) { return 'var(' + COLORS[n.kind] + ')'; };
 
         var inAt = middle.map(function (m) { m.mix = []; return m.y0; });
-        var need = middle.map(function (m) { return m.flow - (m.gasIn || 0); });
+        var need = middle.map(function (m) { return m.flow - (m.fuelIn || 0); });
         var NEVER = { battery: 'battery', ev: 'ev', grid: 'export' };
         srcs.forEach(function (x) {
           x.out = x.y0;
           x.left = x.value;
-          if (!x.gas) return;
+          if (!x.fuel) return;
           middle.forEach(function (m, j) {
-            if (!m.gasIn) return;
-            link(XL + BAR, x.out, xm, inAt[j], m.gasIn * k, col(x), m.gasIn);
-            m.mix.push({ color: col(x), v: m.gasIn, gas: true });
-            x.out += m.gasIn * k;
-            inAt[j] += m.gasIn * k;
+            if (!m.fuelIn) return;
+            link(XL + BAR, x.out, xm, inAt[j], x.value * k, col(x), x.value);
+            m.mix.push({ color: col(x), v: x.value, fuel: x.kind });
+            x.out += x.value * k;
+            inAt[j] += x.value * k;
           });
           x.left = 0;
         });
@@ -454,7 +461,7 @@
         };
         var byShare = function () {
           srcs.forEach(function (x, i) {
-            if (x.gas || !pairs[x.kind]) return;
+            if (x.fuel || !pairs[x.kind]) return;
             for (var it = 0; it < 4 && x.left > 1e-9; it += 1) {
               var w = middle.map(function (m, j) {
                 if (need[j] <= 1e-9 || NEVER[x.kind] === m.kind || !(share(x, m) > 0)) return 0;
@@ -477,7 +484,7 @@
           srcs.forEach(function (x, i) {
             middle.forEach(function (m, j) {
               if (x.left <= 1e-9 || NEVER[x.kind] === m.kind) return;
-              if (pairs && !x.gas && paired(m) && !(share(x, m) > 0)) return;
+              if (pairs && !x.fuel && paired(m) && !(share(x, m) > 0)) return;
               give(i, j, Math.min(x.left, need[j], pass === 'pairs' ? want[j] * share(x, m) : Infinity));
             });
           });
@@ -495,7 +502,7 @@
         middle.forEach(function (m) {
           var from = m.y0;
           m.kids.forEach(function (c) {
-            var mix = m.mix.filter(function (x) { return !!x.gas === (c.kind === 'gas'); });
+            var mix = m.mix.filter(function (x) { return (x.fuel || null) === (isFuel(c.kind) ? c.kind : null); });
             var mixSum = mix.reduce(function (a, x) { return a + x.v; }, 0);
             var w = c.flow * k;
             var at = c.y0;
@@ -522,11 +529,16 @@
           text.appendChild(nameEl);
           if (!mo) el('tspan', { class: 'val' }, text, value(l.n.value, live));
           else {
-            if (!clim.length && l.n.gasMoney !== undefined) {
-              el('tspan', { class: 'val', style: 'fill:var(--c-gas)' }, text, moneyText(l.n.gasMoney, mo));
+            var fuelMoney = (l.n.fuels || []).filter(function (f) { return typeof f.money === 'number'; });
+            if (!clim.length && l.n.fuels) {
+              fuelMoney.forEach(function (f, i) {
+                el('tspan', { class: 'val', style: 'fill:var(' + COLORS[f.kind] + ')' }, text, (i ? ' ' : '') + moneyText(f.money, mo));
+              });
             } else {
               el('tspan', { class: 'val' }, text, moneyText(l.n.money, mo));
-              if (typeof l.n.gasMoney === 'number') el('tspan', { class: 'val', style: 'fill:var(--c-gas)' }, text, ' ' + moneyText(l.n.gasMoney, mo));
+              fuelMoney.forEach(function (f) {
+                el('tspan', { class: 'val', style: 'fill:var(' + COLORS[f.kind] + ')' }, text, ' ' + moneyText(f.money, mo));
+              });
             }
           }
           while (name.length > 3 && text.getComputedTextLength() > maxW) {

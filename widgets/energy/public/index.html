@@ -149,18 +149,21 @@
 
       function powerStates(d) {
         var gasW = shown('gas') && typeof d.gasLpm === 'number' ? d.gasLpm * 60 * (Number(settings.gas_kwh) || 9.77) : null;
+        var heatW = shown('heat') && typeof d.heatW === 'number' ? d.heatW : null;
         var climate = powerNode(d.climate, false, null, 'climate');
-        if (gasW !== null) {
-          var gasOnly = !climate;
-          climate = climate || { values: [], label: label('climate'), line: false, flow: null };
-          climate.values.push(power(gasW));
-          climate.colors = gasOnly ? ['var(--c-gas)'] : ['', 'var(--c-gas)'];
-        }
+        [['gas', gasW], ['heat', heatW]].forEach(function (f) {
+          if (f[1] === null) return;
+          climate = climate || { values: [], colors: [], label: label('climate'), line: false, flow: null };
+          climate.colors = climate.colors || [''];
+          climate.values.push(power(f[1]));
+          climate.colors.push('var(--c-' + f[0] + ')');
+        });
         var states = {
           solar: powerNode(d.solar, true, null, 'solar'),
           grid: powerNode(Math.max(0, d.grid), true, null, 'grid'),
           export: typeof d.grid === 'number' ? powerNode(Math.max(0, -d.grid), false, null, 'export') : null,
           gas: powerNode(gasW, true, null, 'gas'),
+          heat: powerNode(heatW, true, null, 'heat'),
           water: shown('water') && typeof d.waterLpm === 'number' ? waterNode([fmt[1].format(d.waterLpm) + ' L/min']) : null,
           home: powerNode(d.home, false, null, climate ? 'home_other' : 'home'),
           climate: climate,
@@ -181,12 +184,17 @@
         s.gas = gasKwh === null ? null : {
           values: [m3(d.gasM3)], label: label('gas'), flow: flow(true, gasKwh),
         };
+        var heatKwh = shown('heat') && typeof d.heatKwh === 'number' ? d.heatKwh : null;
+        s.heat = heatKwh === null ? null : {
+          values: [kwh(heatKwh)], label: label('heat'), flow: flow(true, heatKwh),
+        };
         s.water = shown('water') && typeof d.waterM3 === 'number' ? waterNode([m3(d.waterM3)]) : null;
         var hasClimate = typeof d.climate === 'number';
         var climateValues = [];
         var colors = [];
         if (hasClimate) { climateValues.push(kwh(d.climate)); colors.push(''); }
         if (gasKwh !== null) { climateValues.push(kwh(gasKwh)); colors.push('var(--c-gas)'); }
+        if (heatKwh !== null) { climateValues.push(kwh(heatKwh)); colors.push('var(--c-heat)'); }
         s.climate = !climateValues.length ? null : {
           values: climateValues, colors: colors, label: label('climate'), line: hasClimate, flow: hasClimate ? flow(false, d.climate) : null,
         };
@@ -227,6 +235,8 @@
         var one = function (v) { return typeof v === 'number' ? [money(v)] : []; };
         var gas = s.gas && typeof m.gas === 'number' ? m.gas : null;
         if (s.gas) s.gas.values = one(gas);
+        var heat = s.heat && typeof m.heat === 'number' ? m.heat : null;
+        if (s.heat) s.heat.values = one(heat);
         var water = s.water && typeof m.water === 'number' ? m.water : null;
         if (s.water) s.water.values = one(water);
         if (s.climate) {
@@ -234,6 +244,7 @@
           s.climate.colors = [];
           if (s.climate.line !== false && typeof m.climate === 'number') { s.climate.values.push(money(m.climate)); s.climate.colors.push(''); }
           if (gas !== null) { s.climate.values.push(money(gas)); s.climate.colors.push('var(--c-gas)'); }
+          if (heat !== null) { s.climate.values.push(money(heat)); s.climate.colors.push('var(--c-heat)'); }
         }
         ['solar', 'battery'].forEach(function (id) {
           if (s[id]) s[id].values = one(m[id]);
