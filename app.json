@@ -32932,41 +32932,6 @@
               "value": "-"
             },
             {
-              "id": "view_source_unit",
-              "type": "label",
-              "label": {
-                "en": "Unit of the heat meter",
-                "nl": "Eenheid van de warmtemeter",
-                "de": "Einheit des Wärmezählers",
-                "fr": "Unité du compteur de chaleur",
-                "it": "Unità del contatore di calore",
-                "sv": "Värmemätarens enhet",
-                "no": "Varmemålerens enhet",
-                "es": "Unidad del contador de calor",
-                "da": "Varmemålerens enhed",
-                "pl": "Jednostka licznika ciepła",
-                "ru": "Единица теплосчётчика",
-                "ar": "وحدة عداد الحرارة",
-                "ko": "열량계 단위"
-              },
-              "value": "-",
-              "hint": {
-                "en": "Readings are converted to kWh.",
-                "nl": "Standen worden omgerekend naar kWh.",
-                "de": "Zählerstände werden in kWh umgerechnet.",
-                "fr": "Les relevés sont convertis en kWh.",
-                "it": "Le letture sono convertite in kWh.",
-                "sv": "Mätarställningar räknas om till kWh.",
-                "no": "Avlesninger regnes om til kWh.",
-                "es": "Las lecturas se convierten a kWh.",
-                "da": "Aflæsninger omregnes til kWh.",
-                "pl": "Odczyty są przeliczane na kWh.",
-                "ru": "Показания пересчитываются в кВт·ч.",
-                "ar": "تُحوَّل القراءات إلى كيلوواط ساعة.",
-                "ko": "검침값은 kWh로 환산됩니다."
-              }
-            },
-            {
               "id": "view_homey_device_daily_reset",
               "type": "label",
               "label": {
@@ -33021,6 +32986,41 @@
             "ko": "에너지 가격"
           },
           "children": [
+            {
+              "id": "view_source_unit",
+              "type": "label",
+              "label": {
+                "en": "Unit of the heat meter",
+                "nl": "Eenheid van de warmtemeter",
+                "de": "Einheit des Wärmezählers",
+                "fr": "Unité du compteur de chaleur",
+                "it": "Unità del contatore di calore",
+                "sv": "Värmemätarens enhet",
+                "no": "Varmemålerens enhet",
+                "es": "Unidad del contador de calor",
+                "da": "Varmemålerens enhed",
+                "pl": "Jednostka licznika ciepła",
+                "ru": "Единица теплосчётчика",
+                "ar": "وحدة عداد الحرارة",
+                "ko": "열량계 단위"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Readings are converted to kWh.",
+                "nl": "Standen worden omgerekend naar kWh.",
+                "de": "Zählerstände werden in kWh umgerechnet.",
+                "fr": "Les relevés sont convertis en kWh.",
+                "it": "Le letture sono convertite in kWh.",
+                "sv": "Mätarställningar räknas om till kWh.",
+                "no": "Avlesninger regnes om til kWh.",
+                "es": "Las lecturas se convierten a kWh.",
+                "da": "Aflæsninger omregnes til kWh.",
+                "pl": "Odczyty są przeliczane na kWh.",
+                "ru": "Показания пересчитываются в кВт·ч.",
+                "ar": "تُحوَّل القراءات إلى كيلوواط ساعة.",
+                "ko": "검침값은 kWh로 환산됩니다."
+              }
+            },
             {
               "id": "price_info",
               "type": "label",

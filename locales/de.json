@@ -208,7 +208,7 @@
     "smart_timeLeft": "Restzeit",
     "step_smart_text": "Ist der Fernstart an, plant Homey den günstigsten Start.",
     "setup_time_add": "+ Zeit hinzufügen",
-    "setup_heat_tariff_info": "Preis pro Einheit des Wärmezählers (kWh, MWh oder GJ)."
+    "setup_heat_tariff_info": "Preis pro oben gewählter Einheit."
   },
   "load_forecast_accuracy": "Mittl. Fehler __mae__ W (__pct__%), Bias __bias__ W, __days__ Tage",
   "load_forecast_accuracy_collecting": "Daten werden gesammelt",

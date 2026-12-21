@@ -208,7 +208,7 @@
     "smart_timeLeft": "Оставшееся время",
     "step_smart_text": "Когда удалённый запуск включён, Homey планирует самый дешёвый запуск.",
     "setup_time_add": "+ Добавить время",
-    "setup_heat_tariff_info": "Цена за единицу теплосчётчика (кВт·ч, МВт·ч или ГДж)."
+    "setup_heat_tariff_info": "Цена за единицу, выбранную выше."
   },
   "load_forecast_accuracy": "Ср. ошибка __mae__ Вт (__pct__%), смещение __bias__ Вт, __days__ дн.",
   "load_forecast_accuracy_collecting": "Сбор данных",

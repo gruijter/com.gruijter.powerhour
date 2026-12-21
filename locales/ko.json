@@ -208,7 +208,7 @@
     "smart_timeLeft": "남은 시간",
     "step_smart_text": "원격 시작이 켜져 있으면 Homey가 가장 저렴한 시작을 계획합니다.",
     "setup_time_add": "+ 시각 추가",
-    "setup_heat_tariff_info": "열량계 단위당 가격 (kWh, MWh 또는 GJ)."
+    "setup_heat_tariff_info": "위에서 선택한 단위당 가격."
   },
   "load_forecast_accuracy": "평균 오차 __mae__ W (__pct__%), 편향 __bias__ W, __days__일",
   "load_forecast_accuracy_collecting": "데이터 수집 중",

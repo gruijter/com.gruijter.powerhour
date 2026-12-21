@@ -208,7 +208,7 @@
     "smart_timeLeft": "Tiempo restante",
     "step_smart_text": "Cuando el inicio remoto está activado, Homey planifica el inicio más barato.",
     "setup_time_add": "+ Añadir hora",
-    "setup_heat_tariff_info": "Precio por unidad del contador de calor (kWh, MWh o GJ)."
+    "setup_heat_tariff_info": "Precio por la unidad elegida arriba."
   },
   "load_forecast_accuracy": "Error medio __mae__ W (__pct__%), sesgo __bias__ W, __days__ días",
   "load_forecast_accuracy_collecting": "Recopilando datos",

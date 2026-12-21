@@ -208,7 +208,7 @@
     "smart_timeLeft": "Temps restant",
     "step_smart_text": "Quand le démarrage à distance est activé, Homey planifie le départ le moins cher.",
     "setup_time_add": "+ Ajouter une heure",
-    "setup_heat_tariff_info": "Prix par unité du compteur de chaleur (kWh, MWh ou GJ)."
+    "setup_heat_tariff_info": "Prix par unité choisie ci-dessus."
   },
   "load_forecast_accuracy": "Écart moyen __mae__ W (__pct__%), biais __bias__ W, __days__ jours",
   "load_forecast_accuracy_collecting": "Collecte des données",

@@ -1,1 +1,1 @@
-{"driver":"heat","lang":"nl","height":700,"expect":["Prijs per eenheid van de warmtemeter"],"steps":[{"dump":1},{"shot":1},{"walk":true}]}
+{"driver":"heat","lang":"nl","height":700,"expect":["Prijs per eenheid hierboven"],"steps":[{"dump":1},{"shot":1},{"walk":true}]}

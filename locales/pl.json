@@ -208,7 +208,7 @@
     "smart_timeLeft": "Pozostały czas",
     "step_smart_text": "Gdy zdalny start jest włączony, Homey planuje najtańszy start.",
     "setup_time_add": "+ Dodaj godzinę",
-    "setup_heat_tariff_info": "Cena za jednostkę licznika ciepła (kWh, MWh lub GJ)."
+    "setup_heat_tariff_info": "Cena za jednostkę wybraną powyżej."
   },
   "load_forecast_accuracy": "Śr. błąd __mae__ W (__pct__%), odchylenie __bias__ W, __days__ dni",
   "load_forecast_accuracy_collecting": "Zbieranie danych",

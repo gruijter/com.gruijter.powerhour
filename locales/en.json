@@ -208,7 +208,7 @@
     "smart_timeLeft": "Time left",
     "step_smart_text": "Homey plans the cheapest start when remote start is on.",
     "setup_time_add": "+ Add time",
-    "setup_heat_tariff_info": "Price per unit of the heat meter (kWh, MWh or GJ)."
+    "setup_heat_tariff_info": "Price per unit chosen above."
   },
   "load_forecast_accuracy": "Avg error __mae__ W (__pct__%), bias __bias__ W, __days__ days",
   "load_forecast_accuracy_collecting": "Collecting data",

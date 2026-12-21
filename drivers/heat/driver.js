@@ -24,11 +24,12 @@ const SourceCaps = require('../../lib/helpers/SourceCaps');
 
 const MARKUP_IDS = ['markup_month', 'markup_day', 'markup_hour'];
 const KWH_PER_UNIT = { kWh: 1, MWh: 1000, GJ: 1000 / 3.6 };
+const HEAT_HINT = /heat|warmte|varme|värme|wärme|chaleur|calor|ciep|тепл|난방|تدفئة/i;
 
 const STEPS = [
-  { id: 'meter', ids: ['source_unit', 'homey_device_daily_reset'], roles: true },
+  { id: 'meter', ids: ['homey_device_daily_reset'], roles: true },
   {
-    id: 'price', title: 'step_tariff', ids: ['tariff', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
+    id: 'price', title: 'step_tariff', ids: ['source_unit', 'tariff', 'currency', ...MARKUP_IDS, 'start_date'], repairOnlyIds: [...MARKUP_IDS, 'start_date'], plan: true,
   },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['decimals_meter'], repairOnly: true },
@@ -70,7 +71,10 @@ class HeatDriver extends GenericDriver {
 
   checkDeviceCompatibility(homeyDevice) {
     if (SourceCaps.hasKind(homeyDevice, 'heat')) return { found: true, useMeasureSource: false };
-    if (SourceCaps.hasKind(homeyDevice, 'kwh')) return { found: true, useMeasureSource: false, needsMapping: true };
+    const objs = homeyDevice.capabilitiesObj || {};
+    const hinted = HEAT_HINT.test(homeyDevice.driverId || '')
+      || SourceCaps.capsOfKind(homeyDevice, 'kwh').some((id) => HEAT_HINT.test(`${id} ${(objs[id] && objs[id].title) || ''}`));
+    if (hinted) return { found: true, useMeasureSource: false, needsMapping: true };
     return { found: false };
   }
 

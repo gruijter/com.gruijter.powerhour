@@ -353,11 +353,12 @@ const manifestIds = (driverId) => {
     assert.ok(device.capabilities.includes('meter_heat') && device.capabilities.includes('meter_kwh_this_contract') === false);
   });
 
-  await test('heat: sources with GJ/MWh or a heat meter listed, kWh only to map by hand', async () => {
+  await test('heat: sources with GJ/MWh or a heat meter listed, kWh only with a heat hint, to map by hand', async () => {
     const driver = await fakeDriver(HeatDriver);
     const dev = (caps) => ({ capabilities: Object.keys(caps), capabilitiesObj: Object.fromEntries(Object.entries(caps).map(([id, units]) => [id, { type: 'number', units }])) });
     assert.deepStrictEqual(driver.checkDeviceCompatibility(dev({ meter_heat: 'MWh' })), { found: true, useMeasureSource: false });
-    assert.ok(driver.checkDeviceCompatibility(dev({ meter_power: 'kWh' })).needsMapping);
+    assert.ok(!driver.checkDeviceCompatibility(dev({ meter_power: 'kWh' })).found);
+    assert.ok(driver.checkDeviceCompatibility(dev({ fjernvarme_kwh_day: 'kWh' })).needsMapping);
     assert.ok(!driver.checkDeviceCompatibility(dev({ meter_gas: 'm³' })).found);
     assert.strictEqual(driver.autoSourceCapGroup(dev({ measure_temperature: '°C', 'meter_energy.heat': 'GJ' })).p1, 'meter_energy.heat');
     assert.strictEqual(driver.autoSourceCapGroup(dev({ meter_power: 'kWh' })), null);
