@@ -26,7 +26,7 @@ const SolarHistory = require('../../lib/helpers/SolarHistory');
 
 const STEPS = [
   { id: 'meter', ids: ['use_measure_source', 'homey_device_daily_reset'], roles: true },
-  { id: 'panels', ids: ['peakPower', 'curtailControl'] },
+  { id: 'panels', ids: ['peakPower', 'curtailControl', 'curtailExportW'] },
   { id: 'price', ids: ['tariff_update_group', 'tariff', 'tariff_export', 'currency'] },
   { id: 'year', ids: [], repairOnly: true },
   { id: 'advanced', ids: ['tariff_type', 'lat', 'lon', 'decimals_meter', 'chartScale', 'chartMax'], repairOnly: true },

@@ -36518,6 +36518,41 @@
                 "ar": "فقط عندما يكلّف التصدير مالًا أو يدرّ الاستيراد مالًا أو يُحمَّل المصهر الرئيسي فوق طاقته، بعد البطاريات والسيارة.",
                 "ko": "송전에 비용이 들거나 수전이 이익이거나 메인 퓨즈가 과부하일 때만, 배터리와 차량 다음에."
               }
+            },
+            {
+              "id": "view_curtailExportW",
+              "type": "label",
+              "label": {
+                "en": "Export at a negative price (W)",
+                "nl": "Export bij negatieve prijs (W)",
+                "de": "Export bei negativem Preis (W)",
+                "fr": "Export à prix négatif (W)",
+                "it": "Esportazione a prezzo negativo (W)",
+                "sv": "Export vid negativt pris (W)",
+                "no": "Eksport ved negativ pris (W)",
+                "es": "Exportación a precio negativo (W)",
+                "da": "Eksport ved negativ pris (W)",
+                "pl": "Eksport przy ujemnej cenie (W)",
+                "ru": "Экспорт при отрицательной цене (Вт)",
+                "ar": "التصدير عند سعر سالب (واط)",
+                "ko": "마이너스 가격 시 송전 (W)"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Margin against brief import; batteries and the car charge from it.",
+                "nl": "Marge tegen kortstondige import; accu's en auto laden hiervan.",
+                "de": "Puffer gegen kurzen Import; Batterien und Auto laden daraus.",
+                "fr": "Marge contre un bref import ; batteries et voiture s'y chargent.",
+                "it": "Margine contro una breve importazione; batterie e auto si caricano da qui.",
+                "sv": "Marginal mot kort import; batterier och bil laddar från den.",
+                "no": "Margin mot kort import; batterier og bil lader fra den.",
+                "es": "Margen contra una breve importación; baterías y coche cargan de él.",
+                "da": "Margen mod kort import; batterier og bil lader fra den.",
+                "pl": "Zapas przed krótkim importem; baterie i auto ładują się z niego.",
+                "ru": "Запас против короткого импорта; батареи и машина заряжаются от него.",
+                "ar": "هامش ضد الاستيراد القصير؛ تشحن منه البطاريات والسيارة.",
+                "ko": "짧은 수전을 막는 여유분; 배터리와 차량이 이것으로 충전합니다."
+              }
             }
           ]
         },

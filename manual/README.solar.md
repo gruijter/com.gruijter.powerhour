@@ -57,7 +57,7 @@
 
 **Limit solar panels** (setup, repair): last resort, after the batteries and the car.
 - **Import price below 0:** panels off; you earn on import.
-- **Export price below 0:** no export, the panels cover only your own use.
+- **Export price below 0:** the panels cover your own use plus a small export margin (*Export at a negative price*, default 200 W). The margin prevents brief import, and batteries and the car charge from it.
 - **Export above the main fuse:** limited to the fuse (needs the Grid Monitor).
 - **Automatic:** via the inverter's power limit, else on/off (e.g. the plug of your panels).
 - **Via flow:** you limit them yourself with the trigger *Solar limit changed*.

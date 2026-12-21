@@ -31,6 +31,13 @@ test('rule: import < 0 → zero, export < 0 → headroom, else fuse', () => {
   assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: 0.01, fuseLimitW: null }).allowedW, Infinity);
 });
 
+test('rule: export headroom from the setting, default when missing', () => {
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, headroomW: 0 }).allowedW, 0);
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, headroomW: 50 }).allowedW, 50);
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, headroomW: NaN }).allowedW, S.HEADROOM_W);
+  assert.strictEqual(S.rule({ importPrice: 0.1, exportPrice: -0.01, headroomW: -5 }).allowedW, S.HEADROOM_W);
+});
+
 test('power: positive prices, export under the fuse → nothing', () => {
   const st = {};
   assert.strictEqual(S.decidePower(base, st).limitW, null);
