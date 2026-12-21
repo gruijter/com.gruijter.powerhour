@@ -36186,6 +36186,41 @@
               }
             },
             {
+              "id": "view_export_bonusFixed",
+              "type": "label",
+              "label": {
+                "en": "Fixed bonus per kWh",
+                "nl": "Vaste bonus per kWh",
+                "de": "Fester Bonus pro kWh",
+                "fr": "Bonus fixe par kWh",
+                "it": "Bonus fisso per kWh",
+                "sv": "Fast bonus per kWh",
+                "no": "Fast bonus per kWh",
+                "es": "Bonificación fija por kWh",
+                "da": "Fast bonus pr. kWh",
+                "pl": "Stała premia za kWh",
+                "ru": "Фиксированный бонус за кВт·ч",
+                "ar": "مكافأة ثابتة لكل kWh",
+                "ko": "kWh당 고정 보너스"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Incl. export VAT. On top of the %.",
+                "nl": "Incl. btw op export. Bovenop het %.",
+                "de": "Inkl. Export-MwSt. Zusätzlich zum %.",
+                "fr": "TVA d'export incluse. En plus du %.",
+                "it": "IVA di esportazione inclusa. In aggiunta alla %.",
+                "sv": "Inkl. exportmoms. Utöver procenten.",
+                "no": "Inkl. eksportmva. I tillegg til prosenten.",
+                "es": "IVA de exportación incluido. Además del %.",
+                "da": "Inkl. eksportmoms. Oven i procenten.",
+                "pl": "Z VAT eksportu. Oprócz %.",
+                "ru": "С НДС на экспорт. Сверх %.",
+                "ar": "شامل ضريبة التصدير. إضافة إلى النسبة %.",
+                "ko": "송전 부가세 포함. % 보너스에 더해집니다."
+              }
+            },
+            {
               "id": "view_export_bonusMax",
               "type": "label",
               "label": {
