@@ -98,6 +98,7 @@
       n.icon = window.PBTH_PLACE_ICON(n.group, def.icon || def.id, p.x, p.y, 28, color);
       n.values = [0, 1, 2].map(() => el('text', { x: p.x, 'text-anchor': 'middle', class: 'value' }, n.group));
       n.label = el('text', { x: p.x, 'text-anchor': 'middle', class: 'label' }, n.group);
+      n.label2 = el('text', { x: p.x, 'text-anchor': 'middle', class: 'label' }, n.group);
       byId[def.id] = n;
     });
     return byId;
@@ -106,7 +107,14 @@
   function setText(n, s) {
     const values = s.values || [];
     const colors = s.colors || [];
-    const lines = values.length + 1;
+    const label = String(s.label || '');
+    let parts = [label];
+    if (n.split && label.includes(' ')) {
+      const spaces = [...label].map((c, i) => (c === ' ' ? i : -1)).filter((i) => i > 0);
+      const at = spaces.reduce((b, i) => (Math.abs(i - label.length / 2) < Math.abs(b - label.length / 2) ? i : b), spaces[0]);
+      parts = [label.slice(0, at), label.slice(at + 1)];
+    }
+    const lines = values.length + parts.length;
     const step = lines > 3 ? 13 : 14;
     const first = n.above ? n.y - 30 - (lines - 1) * step : n.y + (lines > 3 ? 34 : 38);
     n.values.forEach((e, i) => {
@@ -117,8 +125,10 @@
       e.style.fill = colors[i] || '';
     });
     n.label.setAttribute('y', first + values.length * step);
-    n.label.textContent = s.label;
-    n.values.concat(n.label).forEach((e) => {
+    n.label.textContent = parts[0];
+    n.label2.setAttribute('y', first + (values.length + 1) * step);
+    n.label2.textContent = parts[1] || '';
+    n.values.concat(n.label, n.label2).forEach((e) => {
       const half = e.getComputedTextLength() / 2;
       e.setAttribute('x', Math.min(Math.max(n.x, half + 2), W - half - 2));
     });
@@ -146,7 +156,26 @@
       svg.pbthNodes = build(svg, ids);
       svg.pbthKey = key;
     }
+    const nodes = ids.map((id) => svg.pbthNodes[id]);
+    nodes.forEach((n) => {
+      n.split = false;
+    });
     ids.forEach((id) => set(svg.pbthNodes[id], states[id]));
+    const span = (n) => {
+      const half = n.label.getComputedTextLength() / 2;
+      const x = Number(n.label.getAttribute('x'));
+      return [x - half, x + half];
+    };
+    const crowded = nodes.filter((n) => nodes.some((m) => {
+      if (m === n || m.y !== n.y) return false;
+      const [a, b] = span(n);
+      const [c, d] = span(m);
+      return a < d + 4 && c < b + 4;
+    }));
+    crowded.forEach((n) => {
+      n.split = true;
+    });
+    crowded.forEach((n) => setText(n, states[n.id]));
   }
 
   function contentHeight() {
