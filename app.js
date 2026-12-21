@@ -31,8 +31,6 @@ const CrashNotice = require('./lib/helpers/CrashNotice');
 class MyApp extends Homey.App {
 
   async onInit() {
-    // eslint-disable-next-line global-require, node/no-unsupported-features/node-builtins
-    if (Homey.env.PBTH_INSPECT === '1') require('inspector').open(9222, '0.0.0.0', false);
     if (Homey.env.PBTH_MEMLOG === '1') {
       this.memLog = new MemLog(this);
       this.memLog.start();
