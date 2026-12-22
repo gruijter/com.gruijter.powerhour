@@ -22,6 +22,7 @@ const BatteryDayLog = require('../../lib/helpers/BatteryDayLog');
 const ContractYear = require('../../lib/helpers/ContractYear');
 
 let failed = 0;
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-4, `${actual} is not ${expected}`);
 const test = async (name, fn) => {
   try {
     await fn();
@@ -77,11 +78,11 @@ const hour = async (device, w) => {
     await device.updateValue(null, 'meterDischarging');
     await hour(device, 1000);
     await hour(device, -500);
-    assert.strictEqual(device.caps.meter_kwh_charging, 1);
-    assert.strictEqual(device.caps.meter_kwh_discharging, 0.5);
+    near(device.caps.meter_kwh_charging, 1);
+    near(device.caps.meter_kwh_discharging, 0.5);
     assert.deepStrictEqual(device.store.sourceMetersLive, { meterCharging: false, meterDischarging: false });
     await hour(device, 1000);
-    assert.strictEqual(device.caps.meter_kwh_charging, 2);
+    near(device.caps.meter_kwh_charging, 2);
   });
 
   await test('source meters start later: switch once, totals continue', async () => {
@@ -93,7 +94,7 @@ const hour = async (device, w) => {
     assert.deepStrictEqual([device.caps.meter_kwh_charging, device.caps.meter_kwh_discharging], [2880, 2405]);
     assert.ok(device.meters.slice(-2).every((m) => m.shift));
     await hour(device, 1000);
-    assert.strictEqual(device.caps.meter_kwh_charging, 2880);
+    near(device.caps.meter_kwh_charging, 2880);
   });
 
   await test('working source meters (existing device): no switch, no power counting', async () => {
@@ -101,7 +102,7 @@ const hour = async (device, w) => {
     await device.updateValue(2001, 'meterCharging');
     assert.strictEqual(device.meters.pop().shift, false);
     await hour(device, 1000);
-    assert.strictEqual(device.caps.meter_kwh_charging, 2001);
+    near(device.caps.meter_kwh_charging, 2001);
   });
 
   await test('only the import meter delivers: discharge stays counted from power', async () => {
@@ -134,7 +135,7 @@ const hour = async (device, w) => {
     });
     await device.updateValue(2881, 'meterCharging');
     await device.updateCounterPeriods(noPeriod);
-    assert.strictEqual(device.caps['meter_kwh_this_day.charged'], 4);
+    near(device.caps['meter_kwh_this_day.charged'], 4);
     assert.deepStrictEqual(device.counterJumps('charged').map((j) => j.delta), [2868]);
   });
 

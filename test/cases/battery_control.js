@@ -414,6 +414,30 @@ test('xomStep: short spikes left to the grid, less at once, small changes by GAI
   assert.strictEqual(C.xomStep({ prevW: -800, targetW: 150, now: t }).w, 75, 'other way, small: GAIN from 0');
 });
 
+test('pendingErrW: a cut on its way is not made twice, more export still counts', () => {
+  const t = 1e9;
+  const falls = C.trackFall([], { beforeW: -3300, afterW: -2000, now: t });
+  assert.deepStrictEqual(falls, [{ tm: t, w: 1300 }]);
+  const err = (errW, s, leadW = 1300) => C.pendingErrW(falls, {
+    errW, leadW, gridMs: 5000, now: t + (s * 1000),
+  });
+  assert.strictEqual(err(-1290, 5), 0, 'same export');
+  assert.strictEqual(err(-2000, 5), -700, 'more export: only the extra');
+  assert.strictEqual(err(300, 5), 300, 'import: unchanged');
+  assert.strictEqual(err(-1290, 5, 0), 0, 'battery reports it before the meter');
+  assert.strictEqual(err(-1290, 12, 0), -1290, 'battery done and still export');
+  assert.strictEqual(err(-1290, 20), -1290, 'after 20 s: no longer on its way');
+});
+
+test('trackFall: also for charging, a rise clears it', () => {
+  const t = 1e9;
+  const falls = C.trackFall([], { beforeW: 2000, afterW: 500, now: t });
+  assert.strictEqual(C.pendingErrW(falls, { errW: 1500, leadW: -1500, now: t + 1000 }), 0);
+  assert.deepStrictEqual(C.trackFall(falls, { beforeW: 500, afterW: 900, now: t + 5000 }), []);
+  assert.strictEqual(C.trackFall(falls, { beforeW: 500, afterW: 500, now: t + 5000 }).length, 1);
+  assert.strictEqual(C.trackFall(falls, { beforeW: 500, afterW: 500, now: t + 20000 }).length, 0);
+});
+
 test('actionFor: one word per block, refill and no control', () => {
   assert.deepStrictEqual(['xom', 'hold', 'idle', 'charge', 'discharge'].map((block) => C.actionFor({ block })), ['xom', 'hold', 'idle', 'charge', 'discharge']);
   assert.strictEqual(C.actionFor({ block: 'xom', refill: true }), 'refill');

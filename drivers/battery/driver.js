@@ -338,14 +338,21 @@ class BatteryDriver extends GenericDriver {
       devices: views, cumulativePower, x, minLoad: BUILTIN_MIN_LOAD_W, strategy: this.splitStrategy(active),
     }) : []);
     const planCapOf = (d) => (typeof d.planDischargeW === 'number' ? { dir: -1, w: d.planDischargeW } : null);
+    if (!this.falls) this.falls = {};
+    const leadW = (list) => list.reduce((a, d) => a + d.controlCommandW() - (Number(d.getCapabilityValue('measure_watt_avg')) || 0), 0);
+    const settledGridW = (key, list, w, x) => x + BatteryControl.pendingErrW(this.falls[key], {
+      errW: w - x, leadW: leadW(list), gridMs: (grid && grid.gridIntervalMs) || 0, now,
+    });
     const cappedGridW = gridW - active.filter((d) => !capped.includes(d)).reduce((a, d) => a + d.controlCommandW(), 0);
-    const cappedSplits = splitFor(capped.map((d) => view(d, planCapOf(d))), cappedGridW, -exportCapW);
+    const cappedSplits = splitFor(capped.map((d) => view(d, planCapOf(d))), settledGridW('capped', capped, cappedGridW, -exportCapW), -exportCapW);
     const otherW = gridW - forcedW;
     const candidates = active.filter(isXom);
     const xomW = this.xomAimW(candidates, otherW, (d) => d.integratorW());
     const cappedW = cappedSplits.reduce((a, b) => a + Math.max(0, -b.target), 0);
     const deficitW = otherW - xomW - candidates.reduce((a, d) => a + d.integratorW(), 0);
-    const xomGridW = otherW - Math.min(Math.max(0, deficitW), cappedW);
+    const restW = otherW - Math.min(Math.max(0, deficitW), cappedW);
+    const settle = (exportCapW !== null && xomW <= -exportCapW) || this.fastGrid(grid);
+    const xomGridW = settle ? settledGridW('xom', candidates, restW, xomW) : restW;
     const charging = candidates.reduce((a, d) => a + d.controlCommandW(), 0) - (xomGridW - xomW) > 0;
     const xomDevices = candidates.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
     const capOf = (d) => {
@@ -355,7 +362,6 @@ class BatteryDriver extends GenericDriver {
       return { dir: -1, w: planW };
     };
     const splits = [...cappedSplits, ...splitFor(xomDevices.map((d) => view(d, capOf(d))), xomGridW, xomW)];
-    const settle = (exportCapW !== null && xomW <= -exportCapW) || this.fastGrid(grid);
     const weight = (d) => Math.max(1, Number(d.getSettings().chargePower) || 0);
     const total = active.reduce((a, d) => a + weight(d), 0);
     const trust = !grid || typeof grid.trustsLearnedPhases !== 'function' || grid.trustsLearnedPhases(now);
@@ -365,6 +371,9 @@ class BatteryDriver extends GenericDriver {
     const before = new Map(active.map((d) => [d, {
       actW: Number(d.getCapabilityValue('measure_watt_avg')), idleMs: d.lastActiveTm ? now - d.lastActiveTm : null,
     }]));
+    const commandW = (list) => list.reduce((a, d) => a + d.controlCommandW(), 0);
+    const groups = { capped, xom: candidates };
+    const beforeW = { capped: commandW(capped), xom: commandW(candidates) };
     await Promise.all(active.map((d) => {
       let xom = { targetW: 0, needW: 0 };
       const split = splits.find((info) => info.id === d.getData().id);
@@ -381,6 +390,9 @@ class BatteryDriver extends GenericDriver {
       }
       return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d), capped.includes(d)).catch((err) => d.error(err));
     }));
+    Object.entries(groups).forEach(([key, list]) => {
+      this.falls[key] = BatteryControl.trackFall(this.falls[key], { beforeW: beforeW[key], afterW: commandW(list), now });
+    });
     this.trackGridResponse(active, before, gridW, now);
   }
 

@@ -36,6 +36,13 @@ const sim = async (plant, over) => {
       assert.ok(step.maxExportW <= 20, `export ${step.maxExportW}`);
       assert.ok(step.trace.slice(170).every((x) => Math.abs(x.gridW) <= 60), 'not on zero 50 s after the jump');
     });
+    const drop = await sim(plant, { loadW: (s) => (s < 120 ? 3600 : 400) });
+    test(`${name} batteries: after a drop in use the power stops at the home use, not below it`, () => {
+      const after = drop.trace.slice(122);
+      assert.ok(Math.max(...after.map((x) => x.gridW)) <= 80, `import ${Math.max(...after.map((x) => x.gridW))}`);
+      assert.ok(after.slice(25).every((x) => Math.abs(x.gridW) <= 60), 'not on zero 27 s after the drop');
+      assert.ok(after.every((x) => x.batW <= 0), 'charged');
+    });
     const spike = await sim(plant, { loadW: (s) => 500 + (s >= 100 && s < 112 ? 2200 : 0) });
     test(`${name} batteries: a short spike stays on the grid`, () => {
       assert.ok(spike.trace.every((x) => x.batW > -600), 'followed the spike');
