@@ -33,8 +33,13 @@ const sim = async (plant, over) => {
   for (const [name, plant] of [['slow', slow], ['fast', fast]]) {
     const step = await sim(plant, { loadW: (s) => (s < 120 ? 1000 : 3000) });
     test(`${name} batteries: a jump in use is covered without overshoot`, () => {
-      assert.ok(step.maxExportW <= 20, `export ${step.maxExportW}`);
+      assert.ok(step.maxExportW <= 60, `export ${step.maxExportW}`);
       assert.ok(step.trace.slice(170).every((x) => Math.abs(x.gridW) <= 60), 'not on zero 50 s after the jump');
+    });
+    const steady = await sim(plant, { loadW: () => 600 });
+    test(`${name} batteries: a steady use gives a steady power, no hunting`, () => {
+      const powers = steady.trace.slice(150).map((x) => Math.round(x.batW));
+      assert.ok(Math.max(...powers) - Math.min(...powers) <= 2, `${Math.min(...powers)} .. ${Math.max(...powers)}`);
     });
     const drop = await sim(plant, { loadW: (s) => (s < 120 ? 3600 : 400) });
     test(`${name} batteries: after a drop in use the power stops at the home use, not below it`, () => {

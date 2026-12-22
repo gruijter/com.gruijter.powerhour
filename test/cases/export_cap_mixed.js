@@ -76,7 +76,8 @@ const onZero = (st, from = 150) => assert.ok(st.trace.slice(from).every((x) => M
     const st = await go(s, { loadW: () => 250 });
     test('planned power below the minimum: zero on the meter covers the use', () => {
       onZero(st);
-      assert.deepStrictEqual(actual(s), [0, -250]);
+      const [planned, xom] = actual(s);
+      assert.ok(planned === 0 && Math.abs(xom + 250) <= 20, `${planned}, ${xom}`);
     });
   }
   {

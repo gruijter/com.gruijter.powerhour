@@ -28,9 +28,11 @@ const capped = (w, over = {}) => decide({
   capped: true, xomStepW: w, xomNeedW: w, capMinW: 170, ...over,
 });
 
-test('xomStep settle: a rise waits for the previous one to show, then goes to the target at once', () => {
+test('xomStep settle: a rise waits for the previous one to show, then goes to the target at once; 30-100 W follows by half', () => {
   const step = (o) => BatteryControl.xomStep({ settle: true, ...o });
-  assert.deepStrictEqual(step({ prevW: -400, targetW: -500, now: NOW }), { w: -400, riseSince: NOW });
+  assert.deepStrictEqual(step({ prevW: -400, targetW: -550, now: NOW }), { w: -400, riseSince: NOW });
+  assert.deepStrictEqual(step({ prevW: -400, targetW: -500, now: NOW }), { w: -450, riseSince: null });
+  assert.deepStrictEqual(step({ prevW: -400, targetW: -430, now: NOW }), { w: -400, riseSince: NOW });
   assert.deepStrictEqual(step({
     prevW: -400, targetW: -900, riseSince: NOW, now: NOW + 20000,
   }), { w: -900, riseSince: null });
