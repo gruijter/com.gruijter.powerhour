@@ -76,7 +76,8 @@ WIDGETS.forEach((w) => {
   const dir = path.join(ROOT, 'widgets', w, 'public');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'icons.js'), js);
-  ['colors.css', ...(DIAGRAM.includes(w) ? ['flow.js', 'flow.css'] : []), ...(PERIOD_TABS.includes(w) ? ['periodcache.js'] : []), ...(CHARTS.includes(w) ? ['chart.js'] : [])].forEach((f) => {
+  ['colors.css', 'haptic.js', ...(DIAGRAM.includes(w) ? ['flow.js', 'flow.css'] : []), ...(PERIOD_TABS.includes(w) ? ['periodcache.js'] : []),
+    ...(CHARTS.includes(w) ? ['chart.js'] : [])].forEach((f) => {
     const note = f.endsWith('.css') ? '/* Copy of tools/widget-shared/' : '// Copy of tools/widget-shared/';
     const end = f.endsWith('.css') ? ' - edit there, run gen.js. */' : ' - edit there, run gen.js.';
     let src = fs.readFileSync(path.join(__dirname, f), 'utf8');
@@ -94,4 +95,4 @@ WIDGETS.forEach((w) => {
   }
 });
 // eslint-disable-next-line no-console
-console.log('icons.js, colors.css, flow.js, flow.css, periodcache.js, chart.js, charge pages written for', WIDGETS.join(', '));
+console.log('icons.js, colors.css, haptic.js, flow.js, flow.css, periodcache.js, chart.js, charge pages written for', WIDGETS.join(', '));

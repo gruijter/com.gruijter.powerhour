@@ -38,6 +38,7 @@
     <div id="empty"></div>
   </div>
   <div class="legend" id="legend"></div>
+  <script src="haptic.js"></script>
   <script>
     var started = false;
     var KIND = 'ev';
@@ -116,7 +117,7 @@
         b.textContent = t(id);
         b.dataset.id = id;
         b.addEventListener('click', function () {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           tab = id;
           try { localStorage.setItem(key, id); } catch (e) { /* not kept */ }
           sel = null;
@@ -481,7 +482,7 @@
           sel = null;
           drawSelection();
         }
-        if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+        window.PbthHaptic(Homey);
       });
       svg.addEventListener('pointermove', function (evt) {
         if (!dragging || !chart) return;

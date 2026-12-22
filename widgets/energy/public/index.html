@@ -26,6 +26,7 @@
     <svg id="flow" viewBox="0 0 320 322" role="img"></svg>
     <div id="empty"></div>
   </div>
+  <script src="haptic.js"></script>
   <script>
     var started = false;
     var PERIODS = ['now', 'hour', 'day', 'month', 'year'];
@@ -93,7 +94,7 @@
         b.textContent = text;
         b.dataset.id = id;
         b.addEventListener('click', function () {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           onClick(id);
           try {
             localStorage.setItem(key, period);

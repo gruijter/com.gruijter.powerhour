@@ -30,6 +30,7 @@
     <svg id="plan" viewBox="0 0 320 280"></svg>
     <div id="empty"></div>
   </div>
+  <script src="haptic.js"></script>
   <script>
     var W = 320;
     var X0 = 78;
@@ -76,7 +77,7 @@
         b.textContent = t(id);
         b.dataset.id = id;
         b.addEventListener('click', function () {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           tab = id;
           try { localStorage.setItem(key, id); } catch (e) { /* not kept */ }
           selectedMs = null;
@@ -446,7 +447,7 @@
           selectedMs = null;
           drawSelection();
         }
-        if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+        window.PbthHaptic(Homey);
       });
       svg.addEventListener('pointermove', function (evt) { if (dragging) select(evt.clientX); });
       ['pointerup', 'pointercancel'].forEach(function (type) {

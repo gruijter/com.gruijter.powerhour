@@ -36,6 +36,7 @@
     <div id="empty"></div>
     <div id="detail"></div>
   </div>
+  <script src="haptic.js"></script>
   <script>
     var started = false;
     var PERIODS = ['now', 'hour', 'day', 'month', 'year'];
@@ -119,7 +120,7 @@
         b.textContent = t(p);
         b.dataset.id = p;
         b.addEventListener('click', function () {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           period = p;
           try { localStorage.setItem(key, p); } catch (e) { /* not kept */ }
           markTabs();
@@ -136,7 +137,7 @@
         b.textContent = u === 'kwh' ? 'kWh' : '€';
         b.dataset.id = u;
         b.addEventListener('click', function () {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           unit = u;
           try { localStorage.setItem(key + '-unit', u); } catch (e) { /* not kept */ }
           markTabs();
@@ -172,7 +173,7 @@
         var r = svg.getBoundingClientRect();
         var next = Math.max(0, Math.min(DETAIL.length - 1, level + (ev.clientX - r.left > r.width / 2 ? 1 : -1)));
         if (next !== level) {
-          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          window.PbthHaptic(Homey);
           levels[period] = next;
           useLevel();
           try { localStorage.setItem(key + '-detail-' + period, String(next)); } catch (e) { /* not kept */ }
