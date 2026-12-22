@@ -55,13 +55,14 @@ test('rule: max. export from the grid caps export at any price', () => {
   }).reason, 'fuse');
 });
 
-test('power: max. export 0 → solar follows own use after the fast delay', () => {
+test('power: max. export 0 → solar follows own use, only after 60 s (batteries first)', () => {
   const st = {};
   const base = {
     solarW: 3000, totalSolarW: 3000, gridW: -1000, maxW: 4000, importPrice: 0.2, exportPrice: 0.05, maxExportW: 0,
   };
   assert.strictEqual(S.decidePower({ ...base, now: 1000 }, st).limitW, null);
-  const r = S.decidePower({ ...base, now: 1000 + S.FUSE_ENGAGE_MS }, st);
+  assert.strictEqual(S.decidePower({ ...base, now: 60000 }, st).limitW, null);
+  const r = S.decidePower({ ...base, now: 1000 + S.PRICE_ENGAGE_MS }, st);
   assert.strictEqual(r.limitW, 2000);
 });
 
@@ -177,15 +178,32 @@ test('power: allowed export 0, load rises: the limit follows the import', () => 
   assert.strictEqual(S.decidePower({ ...inp, totalSolarW: 1000 }, two).limitW, 1000, 'two inverters share the import');
 });
 
+test('max. export: export over the main fuse still engages after 10 s', () => {
+  const input = { ...base, maxExportW: 0, gridW: -9000 };
+  const p = {};
+  S.decidePower(input, p);
+  assert.strictEqual(S.decidePower({ ...input, now: t0 + S.FUSE_ENGAGE_MS }, p).started, true);
+  const s = {};
+  S.decideSwitch(input, s);
+  assert.strictEqual(S.decideSwitch({ ...input, now: t0 + S.FUSE_ENGAGE_MS }, s).on, false);
+});
+
+test('switch: max. export waits 60 s, a short export switches nothing off', () => {
+  const st = {};
+  const input = { ...base, maxExportW: 0 };
+  const at = (s, gridW = -3000) => S.decideSwitch({ ...input, gridW, now: t0 + (s * 1000) }, st).on;
+  assert.deepStrictEqual([at(0), at(40), at(45, 100), at(50), at(105), at(110)], [true, true, true, true, true, false]);
+});
+
 test('switch: max. export gives reason limit, the fuse gives fuse', () => {
-  const run = (extra) => {
+  const run = (extra, ms) => {
     const st = {};
     S.decideSwitch({ ...base, ...extra }, st);
-    S.decideSwitch({ ...base, ...extra, now: t0 + S.FUSE_ENGAGE_MS }, st);
+    S.decideSwitch({ ...base, ...extra, now: t0 + ms }, st);
     return st.reason;
   };
-  assert.strictEqual(run({ maxExportW: 0 }), 'limit');
-  assert.strictEqual(run({ gridW: -9000 }), 'fuse');
+  assert.strictEqual(run({ maxExportW: 0 }, S.PRICE_ENGAGE_MS), 'limit');
+  assert.strictEqual(run({ gridW: -9000 }, S.FUSE_ENGAGE_MS), 'fuse');
 });
 
 test('write step: small changes skipped, 0 and max always written', () => {
