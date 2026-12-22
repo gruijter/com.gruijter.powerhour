@@ -315,7 +315,6 @@ class BatteryDriver extends GenericDriver {
     const active = [...preps.keys()];
     if (!active.length) return;
     const isXom = (d) => ['xom', 'hold'].includes(preps.get(d).block) && !preps.get(d).refill;
-    const forcedW = active.filter((d) => !isXom(d)).reduce((a, d) => a + d.controlCommandW(), 0);
     // eslint-disable-next-line global-require
     const grid = require('../../lib/helpers/GridConnection').gridDevice(this.homey);
     const stale = !!grid && typeof grid.isGridPowerStale === 'function' && grid.isGridPowerStale(now);
@@ -327,9 +326,11 @@ class BatteryDriver extends GenericDriver {
       getSettings: () => d.getSettings(),
       batterySettings: () => d.batterySettings(),
       getCapabilityValue: (cap) => d.getCapabilityValue(cap),
-      soc: d.soc,
+      soc: preps.get(d).calibrate === 'empty' ? Math.max(1, d.soc) : d.soc,
       reservePct: () => d.reservePct(),
       xomTargetPower: d.integratorW(),
+      use: d.use,
+      pricesNextHours: d.pricesNextHours,
       capW,
     });
     // eslint-disable-next-line global-require
@@ -343,25 +344,73 @@ class BatteryDriver extends GenericDriver {
     const settledGridW = (key, list, w, x) => x + BatteryControl.pendingErrW(this.falls[key], {
       errW: w - x, leadW: leadW(list), gridMs: (grid && grid.gridIntervalMs) || 0, now,
     });
-    const cappedGridW = gridW - active.filter((d) => !capped.includes(d)).reduce((a, d) => a + d.controlCommandW(), 0);
-    const cappedSplits = splitFor(capped.map((d) => view(d, planCapOf(d))), settledGridW('capped', capped, cappedGridW, -exportCapW), -exportCapW);
-    const otherW = gridW - forcedW;
+    const commandW = (list) => list.reduce((a, d) => a + d.controlCommandW(), 0);
+    const actualW = (d) => Number(d.getCapabilityValue('measure_watt_avg')) || 0;
     const candidates = active.filter(isXom);
-    const xomW = this.xomAimW(candidates, otherW, (d) => d.integratorW());
-    const cappedW = cappedSplits.reduce((a, b) => a + Math.max(0, -b.target), 0);
-    const deficitW = otherW - xomW - candidates.reduce((a, d) => a + d.integratorW(), 0);
-    const restW = otherW - Math.min(Math.max(0, deficitW), cappedW);
-    const settle = (exportCapW !== null && xomW <= -exportCapW) || this.fastGrid(grid);
-    const xomGridW = settle ? settledGridW('xom', candidates, restW, xomW) : restW;
-    const charging = candidates.reduce((a, d) => a + d.controlCommandW(), 0) - (xomGridW - xomW) > 0;
-    const xomDevices = candidates.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
-    const capOf = (d) => {
-      const follow = d.followCapW || null;
-      const planW = !charging && preps.get(d).homeCapW;
-      if (!planW || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
-      return { dir: -1, w: planW };
+    const emptying = capped.filter((d) => preps.get(d).calibrate === 'empty');
+    const groups = { emptying, capped: capped.filter((d) => !emptying.includes(d)), xom: candidates };
+    const isEmpty = (d) => emptying.includes(d) && d.soc <= 0;
+    const without = (list) => gridW - active.filter((d) => !list.includes(d))
+      .reduce((a, d) => a + (isEmpty(d) ? actualW(d) : d.controlCommandW()), 0);
+    const xomW = this.xomAimW(candidates, without(candidates), (d) => d.integratorW());
+    const aimW = { emptying: -exportCapW, capped: -exportCapW, xom: xomW };
+    const settles = { emptying: true, capped: true, xom: (exportCapW !== null && xomW <= -exportCapW) || this.fastGrid(grid) };
+    const needW = without([]) - (candidates.length || exportCapW === null ? xomW : -exportCapW);
+    const steps = new Map();
+    const stepFor = (d, split, settle) => {
+      const step = BatteryControl.xomStep({
+        prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now, settle,
+      });
+      return {
+        riseSince: step.riseSince, targetW: Math.max(-split.maxDischarge, Math.min(split.maxCharge, step.w)), needW: split.target,
+      };
     };
-    const splits = [...cappedSplits, ...splitFor(xomDevices.map((d) => view(d, capOf(d))), xomGridW, xomW)];
+    const deliversW = (d) => {
+      if (isEmpty(d)) return Math.max(0, -actualW(d));
+      const step = steps.get(d);
+      if (!step) return 0;
+      const minW = Number(d.batterySettings().minDischargeW) || 0;
+      const avgW = BatteryControl.average(d.xomAvgW, step.needW, now - (d.xomAvgTm || now));
+      const on = (d.controlState && d.controlState.dischargeOn) || -avgW >= minW;
+      return on && -step.targetW >= minW ? Math.max(0, -step.targetW) : 0;
+    };
+    const takesW = (d) => {
+      const step = steps.get(d);
+      return Math.max(0, step ? step.needW : d.controlCommandW());
+    };
+    const sumW = (list, f) => list.reduce((a, d) => a + f(d), 0);
+    const fixed = active.filter((d) => !capped.includes(d) && !candidates.includes(d));
+    const order = needW > 0 ? ['emptying', 'capped', 'xom'] : ['xom', 'capped', 'emptying'];
+    const done = [];
+    order.forEach((key) => {
+      const list = groups[key];
+      if (!list.length) return;
+      const ownGridW = without(list);
+      const deficitW = ownGridW - aimW[key] - sumW(list, (d) => d.integratorW());
+      const othersTakeW = sumW(key === 'xom' ? done : [...done, ...fixed], takesW);
+      const restW = deficitW > 0
+        ? ownGridW - Math.min(deficitW, sumW(done, deliversW))
+        : ownGridW + Math.min(-deficitW, othersTakeW);
+      const groupGridW = settles[key] ? settledGridW(key, list, restW, aimW[key]) : restW;
+      let members = list;
+      let capOf = planCapOf;
+      if (key === 'xom') {
+        const charging = commandW(list) - (groupGridW - xomW) > 0;
+        members = list.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
+        capOf = (d) => {
+          const follow = d.followCapW || null;
+          const planW = !charging && preps.get(d).homeCapW;
+          if (!planW || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
+          return { dir: -1, w: planW };
+        };
+      }
+      const splits = splitFor(members.map((d) => view(d, capOf(d))), groupGridW, aimW[key]);
+      members.forEach((d) => {
+        const split = splits.find((info) => info.id === d.getData().id);
+        if (split) steps.set(d, stepFor(d, split, settles[key]));
+      });
+      done.push(...list);
+    });
     const weight = (d) => Math.max(1, Number(d.getSettings().chargePower) || 0);
     const total = active.reduce((a, d) => a + weight(d), 0);
     const trust = !grid || typeof grid.trustsLearnedPhases !== 'function' || grid.trustsLearnedPhases(now);
@@ -371,23 +420,12 @@ class BatteryDriver extends GenericDriver {
     const before = new Map(active.map((d) => [d, {
       actW: Number(d.getCapabilityValue('measure_watt_avg')), idleMs: d.lastActiveTm ? now - d.lastActiveTm : null,
     }]));
-    const commandW = (list) => list.reduce((a, d) => a + d.controlCommandW(), 0);
-    const groups = { capped, xom: candidates };
-    const beforeW = { capped: commandW(capped), xom: commandW(candidates) };
+    const beforeW = Object.fromEntries(Object.entries(groups).map(([key, list]) => [key, commandW(list)]));
     await Promise.all(active.map((d) => {
-      let xom = { targetW: 0, needW: 0 };
-      const split = splits.find((info) => info.id === d.getData().id);
-      if (split) {
-        const step = BatteryControl.xomStep({
-          prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now, settle: capped.includes(d) || settle,
-        });
-        d.xomRiseSince = step.riseSince;
-        d.xomTargetW = Math.max(-split.maxDischarge, Math.min(split.maxCharge, step.w));
-        xom = { targetW: d.xomTargetW, needW: split.target };
-      } else {
-        d.xomTargetW = null;
-        d.xomRiseSince = null;
-      }
+      const step = steps.get(d);
+      d.xomTargetW = step ? step.targetW : null;
+      d.xomRiseSince = step ? step.riseSince : null;
+      const xom = { targetW: step ? step.targetW : 0, needW: step ? step.needW : 0 };
       return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d), capped.includes(d)).catch((err) => d.error(err));
     }));
     Object.entries(groups).forEach(([key, list]) => {
