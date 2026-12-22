@@ -1,6 +1,6 @@
 {
   "9.2.0": {
-    "en": "New: District Heating Monitor, also shown in the energy and flows widgets. Grid: maximum export setting for solar and batteries. Solar bonus: fixed amount per kWh. Weekend price can be 0. Battery: energy counted from power when the source has no kWh values. Fixes."
+    "en": "New: District Heating Monitor, also shown in the energy and flows widgets. Grid: maximum export setting for solar and batteries. Solar bonus: fixed amount per kWh. Weekend price can be 0. Battery: zero on the meter follows your use better, energy counted from power when the source has no kWh values. Widgets work with mouse and keyboard on web dashboards. Price: money decimals follow the currency. Fixes."
   },
   "9.1.4": {
     "en": "Battery: power sign detected at setup. EV charger: support for chargers that switch phases themselves. Price triggers give import and export price. Fixes."
