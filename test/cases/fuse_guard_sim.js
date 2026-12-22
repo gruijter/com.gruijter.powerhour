@@ -370,7 +370,7 @@ const show = (name, st, sim) => {
     + `notifications ${sim.notifications.length}`);
 };
 
-(async () => {
+const main = async () => {
   // 1. The user's case: 2 Sessy's charging at full power, EV on/off 3680 W, washer + dryer, then
   //    the washer's heater and the Quooker.
   {
@@ -884,6 +884,24 @@ const show = (name, st, sim) => {
       });
     }
     {
+      const sim = capSim({ block: 'xom', mode: 'xom' });
+      const st = await run(sim, { ...p1, seconds: 500, loadW: (s) => (s < 120 ? 1000 : (s < 300 && 3000) || 600) });
+      show('cap 0, zero on the meter, home 1000 -> 3000 -> 600 W', st, sim);
+      test('22i: zero on the meter: no charging on the short export after a drop in use', () => {
+        assert.ok(setpoints(sim).every((w) => w <= 0), `charged ${Math.max(...setpoints(sim))}`);
+        assert.ok(Math.abs(st.trace[499].gridW) <= 60, `t=499 ${st.trace[499].gridW}`);
+      });
+    }
+    {
+      const sim = capSim({ block: 'xom', mode: 'xom' });
+      const st = await run(sim, {
+        ...p1, seconds: 300, loadW: () => 300, solarW: () => 1800,
+      });
+      test('22j: zero on the meter: lasting solar surplus is taken', () => {
+        assert.ok(exportS(st, 90, 300, 100) === 0, `${exportS(st, 90, 300, 100)} s export`);
+      });
+    }
+    {
       const sim = capSim({ block: 'xom', mode: 'xom', xomTarget: -500 });
       const st = await run(sim, { ...p1, seconds: 300, loadW: () => 1000 });
       show('cap 0, meter target -500 W', st, sim);
@@ -896,7 +914,13 @@ const show = (name, st, sim) => {
   if (errorCount) console.log(`${errorCount} errors logged by the devices`);
   console.log(failed ? `\n${failed} failed` : '\nall passed');
   process.exitCode = failed || errorCount ? 1 : 0;
-})().catch((err) => {
-  console.log(err);
-  process.exitCode = 1;
-});
+};
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.log(err);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { build, run };

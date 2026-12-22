@@ -73,6 +73,17 @@ test('decide: export only charges the battery after 30 s without discharge', () 
   assert.strictEqual(r.powerW, 0, 'still discharging: an overshoot');
 });
 
+test('decide: zero on the meter takes export above the cap after 30 s, an idle battery at once', () => {
+  const xom = (over) => full({
+    mode: 'xom', xomStepW: 0, xomNeedW: 0, capMinW: 300, ...over,
+  });
+  const r = xom({});
+  assert.strictEqual(r.powerW, 0);
+  assert.strictEqual(xom({ now: NOW + 25000, state: r.state }).powerW, 0);
+  assert.strictEqual(xom({ now: NOW + 30000, state: r.state }).powerW, 300);
+  assert.strictEqual(xom({ now: NOW + 30000, batteryW: -500, state: r.state }).powerW, 0, 'still discharging');
+});
+
 test('decide: an idle battery takes export above the cap, as before', () => {
   assert.strictEqual(decide({ mode: 'idle', capMinW: 300 }), 300);
   assert.strictEqual(decide({ mode: 'idle', capMinW: -300 }), 0);
