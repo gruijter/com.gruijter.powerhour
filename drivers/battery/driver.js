@@ -298,6 +298,10 @@ class BatteryDriver extends GenericDriver {
     for (const d of devices) await d.replan(reason).catch((err) => d.error(err));
   }
 
+  fastGrid(grid) {
+    return !!grid && grid.gridIntervalMs > 0 && grid.gridIntervalMs <= BatteryControl.RISE_HOLD_MS;
+  }
+
   async controlTick(devices, gridW) {
     const now = Date.now();
     await this.calibrationTick(devices, now);
@@ -351,6 +355,7 @@ class BatteryDriver extends GenericDriver {
       return { dir: -1, w: planW };
     };
     const splits = [...cappedSplits, ...splitFor(xomDevices.map((d) => view(d, capOf(d))), xomGridW, xomW)];
+    const settle = (exportCapW !== null && xomW <= -exportCapW) || this.fastGrid(grid);
     const weight = (d) => Math.max(1, Number(d.getSettings().chargePower) || 0);
     const total = active.reduce((a, d) => a + weight(d), 0);
     const trust = !grid || typeof grid.trustsLearnedPhases !== 'function' || grid.trustsLearnedPhases(now);
@@ -365,7 +370,7 @@ class BatteryDriver extends GenericDriver {
       const split = splits.find((info) => info.id === d.getData().id);
       if (split) {
         const step = BatteryControl.xomStep({
-          prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now, settle: capped.includes(d) || (exportCapW !== null && xomW <= -exportCapW),
+          prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now, settle: capped.includes(d) || settle,
         });
         d.xomRiseSince = step.riseSince;
         d.xomTargetW = Math.max(-split.maxDischarge, Math.min(split.maxCharge, step.w));
