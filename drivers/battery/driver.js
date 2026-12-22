@@ -25,7 +25,6 @@ const PairSetup = require('../../lib/helpers/PairSetup');
 const SourceCaps = require('../../lib/helpers/SourceCaps');
 const BatteryHistory = require('../../lib/helpers/BatteryHistory');
 const BatteryControl = require('../../lib/strategies/BatteryControl');
-const ExportCap = require('../../lib/strategies/ExportCap');
 const FuseGuard = require('../../lib/strategies/FuseGuard');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
 const SettingsView = require('../../lib/helpers/SettingsView');
@@ -237,29 +236,6 @@ class BatteryDriver extends GenericDriver {
     return grid && typeof grid.getMaxExportW === 'function' ? grid.getMaxExportW() : null;
   }
 
-  limitDischarge(devices, grid, now) {
-    const roomW = grid && typeof grid.getExportCapRoomW === 'function' ? grid.getExportCapRoomW() : null;
-    if (roomW === null || !devices.length) {
-      this.exportCap = null;
-      return new Map();
-    }
-    const dischargeOf = (d) => Math.max(0, -d.integratorW());
-    const state = ExportCap.step(this.exportCap, {
-      now,
-      roomW,
-      dischargeW: devices.reduce((a, d) => a + dischargeOf(d), 0),
-      chargeW: devices.reduce((a, d) => a + Math.max(0, d.controlCommandW()), 0),
-    });
-    this.exportCap = state;
-    const shares = ExportCap.allocate(state.allowedW, devices.map((d) => ({
-      id: d,
-      nowW: Math.max(0, -d.controlCommandW()),
-      maxW: Number(d.batterySettings().dischargePower) || 0,
-      minW: Number(d.batterySettings().minDischargeW) || 0,
-    })));
-    return new Map(devices.map((d) => [d, { maxDischargeW: shares.get(d) || 0, surplus: state.surplus }]));
-  }
-
   xomAimW(devices, gridW, powerOf) {
     const capW = this.exportCapW();
     const baseW = capW === null ? this.xomW() : Math.max(this.xomW(), -capW);
@@ -336,18 +312,12 @@ class BatteryDriver extends GenericDriver {
     if (!active.length) return;
     const isXom = (d) => ['xom', 'hold'].includes(preps.get(d).block) && !preps.get(d).refill;
     const forcedW = active.filter((d) => !isXom(d)).reduce((a, d) => a + d.controlCommandW(), 0);
-    const xomGridW = gridW - forcedW;
-    const candidates = active.filter(isXom);
-    const xomW = this.xomAimW(candidates, xomGridW, (d) => d.integratorW());
-    const charging = candidates.reduce((a, d) => a + d.controlCommandW(), 0) - (xomGridW - xomW) > 0;
-    const xomDevices = candidates.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
-    const capOf = (d) => {
-      const follow = d.followCapW || null;
-      const planW = !charging && preps.get(d).homeCapW;
-      if (!planW || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
-      return { dir: -1, w: planW };
-    };
-    const views = xomDevices.map((d) => ({
+    // eslint-disable-next-line global-require
+    const grid = require('../../lib/helpers/GridConnection').gridDevice(this.homey);
+    const stale = !!grid && typeof grid.isGridPowerStale === 'function' && grid.isGridPowerStale(now);
+    const exportCapW = stale ? null : this.exportCapW();
+    const capped = exportCapW === null ? [] : active.filter((d) => preps.get(d).block === 'discharge' && !preps.get(d).refill);
+    const view = (d, capW) => ({
       getData: () => d.getData(),
       getName: () => d.getName(),
       getSettings: () => d.getSettings(),
@@ -356,35 +326,46 @@ class BatteryDriver extends GenericDriver {
       soc: d.soc,
       reservePct: () => d.reservePct(),
       xomTargetPower: d.integratorW(),
-      capW: capOf(d),
-    }));
+      capW,
+    });
     // eslint-disable-next-line global-require
     const XomSplit = require('../../lib/strategies/XomSplit');
-    const splits = views.length ? XomSplit.split({
-      devices: views, cumulativePower: xomGridW, x: xomW, minLoad: BUILTIN_MIN_LOAD_W, strategy: this.splitStrategy(active),
-    }) : [];
+    const splitFor = (views, cumulativePower, x) => (views.length ? XomSplit.split({
+      devices: views, cumulativePower, x, minLoad: BUILTIN_MIN_LOAD_W, strategy: this.splitStrategy(active),
+    }) : []);
+    const planCapOf = (d) => (typeof d.planDischargeW === 'number' ? { dir: -1, w: d.planDischargeW } : null);
+    const cappedGridW = gridW - active.filter((d) => !capped.includes(d)).reduce((a, d) => a + d.controlCommandW(), 0);
+    const cappedSplits = splitFor(capped.map((d) => view(d, planCapOf(d))), cappedGridW, -exportCapW);
+    const otherW = gridW - forcedW;
+    const candidates = active.filter(isXom);
+    const xomW = this.xomAimW(candidates, otherW, (d) => d.integratorW());
+    const cappedW = cappedSplits.reduce((a, b) => a + Math.max(0, -b.target), 0);
+    const deficitW = otherW - xomW - candidates.reduce((a, d) => a + d.integratorW(), 0);
+    const xomGridW = otherW - Math.min(Math.max(0, deficitW), cappedW);
+    const charging = candidates.reduce((a, d) => a + d.controlCommandW(), 0) - (xomGridW - xomW) > 0;
+    const xomDevices = candidates.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
+    const capOf = (d) => {
+      const follow = d.followCapW || null;
+      const planW = !charging && preps.get(d).homeCapW;
+      if (!planW || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
+      return { dir: -1, w: planW };
+    };
+    const splits = [...cappedSplits, ...splitFor(xomDevices.map((d) => view(d, capOf(d))), xomGridW, xomW)];
     const weight = (d) => Math.max(1, Number(d.getSettings().chargePower) || 0);
     const total = active.reduce((a, d) => a + weight(d), 0);
-    // eslint-disable-next-line global-require
-    const grid = require('../../lib/helpers/GridConnection').gridDevice(this.homey);
     const trust = !grid || typeof grid.trustsLearnedPhases !== 'function' || grid.trustsLearnedPhases(now);
     const specs = new Map(active.map((d) => [d, typeof d.fusePhases === 'function' ? d.fusePhases(trust) : {}]));
     const phaseShare = (d) => weight(d) / active
       .filter((e) => FuseGuard.phasesOverlap(specs.get(d), specs.get(e))).reduce((a, e) => a + weight(e), 0);
-    const limited = active.filter((d) => preps.get(d).block === 'discharge' && !preps.get(d).refill);
-    const stale = !!grid && typeof grid.isGridPowerStale === 'function' && grid.isGridPowerStale(now);
-    const caps = stale ? new Map() : this.limitDischarge(limited, grid, now);
-    const dischargeW = () => limited.reduce((a, d) => a + Math.max(0, -d.controlCommandW()), 0);
-    const beforeW = dischargeW();
     const before = new Map(active.map((d) => [d, {
       actW: Number(d.getCapabilityValue('measure_watt_avg')), idleMs: d.lastActiveTm ? now - d.lastActiveTm : null,
     }]));
     await Promise.all(active.map((d) => {
       let xom = { targetW: 0, needW: 0 };
-      const split = xomDevices.includes(d) && splits.find((info) => info.id === d.getData().id);
+      const split = splits.find((info) => info.id === d.getData().id);
       if (split) {
         const step = BatteryControl.xomStep({
-          prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now,
+          prevW: d.xomTargetW, targetW: split.target, riseSince: d.xomRiseSince, now, settle: capped.includes(d) || (exportCapW !== null && xomW <= -exportCapW),
         });
         d.xomRiseSince = step.riseSince;
         d.xomTargetW = Math.max(-split.maxDischarge, Math.min(split.maxCharge, step.w));
@@ -393,9 +374,8 @@ class BatteryDriver extends GenericDriver {
         d.xomTargetW = null;
         d.xomRiseSince = null;
       }
-      return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d), caps.get(d)).catch((err) => d.error(err));
+      return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d), capped.includes(d)).catch((err) => d.error(err));
     }));
-    if (this.exportCap && caps.size) this.exportCap = ExportCap.commit(this.exportCap, { now, beforeW, afterW: dischargeW() });
     this.trackGridResponse(active, before, gridW, now);
   }
 

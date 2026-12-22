@@ -857,6 +857,33 @@ const show = (name, st, sim) => {
       });
     }
     {
+      const sim = capSim();
+      const slot = { block: 'discharge', soc: 40, endMs: T + 3600000 };
+      sim.bats.forEach((b) => {
+        b.controlPrepare = async () => ({
+          mode: 'smart', slot, block: 'discharge', noCharge: false, refill: false,
+        });
+      });
+      const st = await run(sim, { ...p1, seconds: 200, loadW: () => 2500 });
+      test('22g: never more than the planned discharge power', () => {
+        assert.ok(setpoints(sim).every((w) => w <= 0 && w >= -540), setpoints(sim).join(','));
+        assert.ok(st.trace[199].batW < -950, `${st.trace[199].batW}`);
+      });
+    }
+    {
+      const sim = capSim();
+      sim.bats[0].controlPrepare = async () => ({
+        mode: 'xom', slot: null, block: 'xom', noCharge: false, refill: false,
+      });
+      const st = await run(sim, { ...p1, seconds: 400, loadW: (s) => (s < 200 ? 800 : 2500) });
+      show('cap 0, one zero on the meter, one discharge', st, sim);
+      test('22h: zero on the meter next to a discharging battery: no fight, home use covered', () => {
+        assert.ok(exportS(st, 0, 400, 100) <= 25, `${exportS(st, 0, 400, 100)} s export`);
+        assert.ok(Math.abs(st.trace[190].gridW) <= 100, `t=190 ${st.trace[190].gridW}`);
+        assert.ok(Math.abs(st.trace[399].gridW) <= 100, `t=399 ${st.trace[399].gridW}`);
+      });
+    }
+    {
       const sim = capSim({ block: 'xom', mode: 'xom', xomTarget: -500 });
       const st = await run(sim, { ...p1, seconds: 300, loadW: () => 1000 });
       show('cap 0, meter target -500 W', st, sim);

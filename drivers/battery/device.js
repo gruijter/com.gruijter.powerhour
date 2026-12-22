@@ -422,15 +422,15 @@ class BatDevice extends GenericDevice {
     };
   }
 
-  async controlApply(prep, now, gridW, xom, share = 1, phaseShare = share, cap = null) {
+  async controlApply(prep, now, gridW, xom, share = 1, phaseShare = share, capped = false) {
     if (this.controlRun) return;
-    this.controlRun = this.applyControl(prep, now, gridW, xom, share, phaseShare, cap).finally(() => {
+    this.controlRun = this.applyControl(prep, now, gridW, xom, share, phaseShare, capped).finally(() => {
       this.controlRun = null;
     });
     await this.controlRun;
   }
 
-  async applyControl(prep, now, gridW, xom, share, phaseShare = share, cap = null) {
+  async applyControl(prep, now, gridW, xom, share, phaseShare = share, capped = false) {
     const settings = this.batterySettings();
     const batteryW = this.controlPowerW();
     const rawW = this.getCapabilityValue('measure_watt_avg');
@@ -476,7 +476,7 @@ class BatDevice extends GenericDevice {
       hardMaxW: lowest(hardHeadroomW === null ? null : importBaseW + (hardHeadroomW * share), phase.maxW),
       minW: highest(exportHeadroomW === null ? null : exportBaseW - (exportHeadroomW * share), phase.minW),
       capMinW: capRoomW === null ? null : exportBaseW - (capRoomW * share),
-      cap,
+      capped,
       stale,
       pulse: this.pulseParams(settings),
       state: this.controlState,
@@ -484,6 +484,7 @@ class BatDevice extends GenericDevice {
     if ((r.state.pulseOn || false) !== ((this.controlState && this.controlState.pulseOn) || false)) this.logPulse(r, prep, now);
     this.controlState = r.state;
     this.decidedW = r.powerW;
+    this.planDischargeW = r.planDischargeW;
     this.updateFollowCap(r.block, now, settings);
     await this.updateNoFollow(now, settings);
     if (this.isDestroyed) return;
@@ -499,7 +500,7 @@ class BatDevice extends GenericDevice {
     await this.setAction(BatteryControl.actionFor({ block: r.block, refill: prep.refill, calibrate: prep.calibrate }));
     if (this.isDestroyed) return;
     if (BatteryControl.shouldWrite({
-      powerW: r.powerW, lastW: this.lastSetpointW, lastTm: this.lastSetpointTm, now, block: r.block,
+      powerW: r.powerW, lastW: this.lastSetpointW, lastTm: this.lastSetpointTm, now, block: capped ? 'xom' : r.block,
     })) await this.writeSetpoint(r.powerW, now);
     this.checkSocDeviation(prep.slot, now);
   }
