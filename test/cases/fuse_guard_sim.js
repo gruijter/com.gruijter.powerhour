@@ -61,7 +61,9 @@ const makeBatteryPlant = ({
   reportW: 0,
   lastReport: -Infinity,
   queue: [], // [{ at, w }]: dead time
+  writes: [],
   write(w) {
+    this.writes.push(w);
     if (!stuck) this.queue.push({ at: T + (deadS * 1000), w });
   },
   step() {
@@ -100,7 +102,7 @@ const makeEvPlant = ({ maxW, variable }) => ({
 // gridSettings: overrides of the 1x35A connection, e.g. 3x25A.
 const build = ({
   batteries = 2, block = 'charge', mode = 'charge', ev = null, solarW = 0, plant = {}, stuck = [], realPrepare = false, gridSettings: gridOver = {},
-  batteryPhase = [], batteryVotes = [],
+  batteryPhase = [], batteryVotes = [], batterySettings = {}, xomTarget = 0,
 } = {}) => {
   const notifications = [];
   const logs = [];
@@ -115,7 +117,7 @@ const build = ({
       },
     },
     __: (key, tokens) => `${key} ${JSON.stringify(tokens || {})}`,
-    app: { xomSettings: { x: 0 } },
+    app: { xomSettings: { x: xomTarget } },
     settings: { get: () => null },
     clock: { getTimezone: () => 'Europe/Amsterdam' },
     i18n: { getLanguage: () => 'nl' },
@@ -178,6 +180,7 @@ const build = ({
       xomTarget: 0,
       dischargeToEv: true,
       batteryPhase: batteryPhase[i],
+      ...batterySettings,
     };
     const store = { controlTakeover: true, phaseVotes: batteryVotes[i] };
     const b = Object.create(BatDevice.prototype);
@@ -791,6 +794,76 @@ const show = (name, st, sim) => {
       assert.strictEqual(sim.notifications.filter((n) => /phase_setup_three/.test(n.excerpt)).length, 1);
       assert.strictEqual(grid.getStoreValue('phaseSetupNotified'), 'phase_setup_three');
     });
+  }
+
+  // 22. Max. export: discharge follows the home, slow Sessy-like batteries, P1 every 5 s.
+  {
+    const slow = { deadS: 8, tauS: 2, reportS: 5 };
+    const capSim = (over = {}) => build({
+      block: 'discharge', mode: 'discharge', plant: slow, gridSettings: { exportLimit: true, maxExportW: 0 }, batterySettings: { minDischargeW: 140, minChargeW: 160 }, ...over,
+    });
+    const setpoints = (sim) => sim.batPlants.flatMap((p) => p.writes);
+    const exportS = (st, from, to, w) => st.trace.slice(from, to).filter((x) => -x.gridW > w).length;
+    const p1 = { p1EveryS: 5 };
+    {
+      const sim = capSim();
+      const st = await run(sim, { ...p1, seconds: 300, loadW: (s) => 200 + (s % 3) * 5 });
+      show('cap 0, home 200 W', st, sim);
+      test('22a: max. export 0, small home use: one battery covers it, no charging, no swings', () => {
+        assert.ok(setpoints(sim).every((w) => w === 0 || w <= -140), setpoints(sim).join(','));
+        assert.ok(st.maxExportW <= 30, `export ${st.maxExportW}`);
+        assert.ok(st.trace.slice(60).every((x) => Math.abs(x.gridW) <= 60), 'not at the home use');
+        assert.strictEqual(sim.batPlants.filter((p) => p.actW < -50).length, 1);
+      });
+    }
+    {
+      const sim = capSim();
+      const st = await run(sim, { ...p1, seconds: 200, loadW: () => 100 });
+      test('22b: home use below the battery minimum: batteries stay at 0', () => {
+        assert.ok(setpoints(sim).every((w) => w === 0), setpoints(sim).join(','));
+        assert.strictEqual(st.maxExportW, 0);
+      });
+    }
+    {
+      const sim = capSim();
+      const st = await run(sim, { ...p1, seconds: 500, loadW: (s) => (s < 120 ? 1000 : (s < 300 && 3000) || 600) });
+      show('cap 0, home 1000 -> 3000 -> 600 W', st, sim);
+      test('22c: home use steps: both batteries follow, export after a drop ends within 25 s', () => {
+        assert.ok(Math.abs(st.trace[110].gridW) <= 60, `t=110 ${st.trace[110].gridW}`);
+        assert.ok(Math.abs(st.trace[290].gridW) <= 60, `t=290 ${st.trace[290].gridW}`);
+        assert.ok(exportS(st, 0, 300, 60) === 0, 'export while the use rises');
+        assert.ok(exportS(st, 300, 500, 60) <= 25, `${exportS(st, 300, 500, 60)} s export`);
+        assert.ok(Math.abs(st.trace[499].gridW) <= 60, `t=499 ${st.trace[499].gridW}`);
+        assert.ok(setpoints(sim).every((w) => w <= 0), 'charged');
+      });
+    }
+    {
+      const sim = capSim();
+      const st = await run(sim, {
+        ...p1, seconds: 400, loadW: () => 300, solarW: () => 1800,
+      });
+      show('cap 0, solar surplus 1500 W', st, sim);
+      test('22d: lasting solar surplus above the cap: batteries take it, only after 30 s', () => {
+        assert.ok(st.trace.slice(0, 30).every((x) => x.batW <= 0), 'charged at once');
+        assert.ok(exportS(st, 120, 400, 100) === 0, `${exportS(st, 120, 400, 100)} s export`);
+      });
+    }
+    {
+      const sim = capSim({ gridSettings: { exportLimit: true, maxExportW: 500 } });
+      const st = await run(sim, { ...p1, seconds: 200, loadW: () => 400 });
+      test('22e: max. export 500: discharge to home use + 500', () => {
+        assert.ok(Math.abs(st.trace[199].gridW + 500) <= 60, `${st.trace[199].gridW}`);
+        assert.ok(st.maxExportW <= 560, `${st.maxExportW}`);
+      });
+    }
+    {
+      const sim = capSim({ block: 'xom', mode: 'xom', xomTarget: -500 });
+      const st = await run(sim, { ...p1, seconds: 300, loadW: () => 1000 });
+      show('cap 0, meter target -500 W', st, sim);
+      test('22f: a zero on the meter target below the cap is held at the cap', () => {
+        assert.ok(Math.abs(st.trace[299].gridW) <= 100, `${st.trace[299].gridW}`);
+      });
+    }
   }
 
   if (errorCount) console.log(`${errorCount} errors logged by the devices`);

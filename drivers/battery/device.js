@@ -422,15 +422,15 @@ class BatDevice extends GenericDevice {
     };
   }
 
-  async controlApply(prep, now, gridW, xom, share = 1, phaseShare = share) {
+  async controlApply(prep, now, gridW, xom, share = 1, phaseShare = share, cap = null) {
     if (this.controlRun) return;
-    this.controlRun = this.applyControl(prep, now, gridW, xom, share, phaseShare).finally(() => {
+    this.controlRun = this.applyControl(prep, now, gridW, xom, share, phaseShare, cap).finally(() => {
       this.controlRun = null;
     });
     await this.controlRun;
   }
 
-  async applyControl(prep, now, gridW, xom, share, phaseShare = share) {
+  async applyControl(prep, now, gridW, xom, share, phaseShare = share, cap = null) {
     const settings = this.batterySettings();
     const batteryW = this.controlPowerW();
     const rawW = this.getCapabilityValue('measure_watt_avg');
@@ -447,7 +447,7 @@ class BatDevice extends GenericDevice {
     const headroomW = grid ? grid.getImportHeadroomW({ tariff: shave, hard: protect }) : null;
     const hardHeadroomW = grid && protect ? grid.getImportHeadroomW({ tariff: false, hard: true }) : null;
     const capRoomW = grid && typeof grid.getExportCapRoomW === 'function' ? grid.getExportCapRoomW() : null;
-    const exportHeadroomW = lowest(grid && protect ? grid.getExportHeadroomW() : null, capRoomW);
+    const exportHeadroomW = grid && protect ? grid.getExportHeadroomW() : null;
     const phase = grid && protect ? this.phaseBounds(grid, now, importBaseW, exportBaseW, phaseShare) : {};
     const stale = !!grid && protect && grid.isGridPowerStale(now);
     if (stale !== !!this.gridStale) {
@@ -475,6 +475,8 @@ class BatDevice extends GenericDevice {
       reserveForPeak: shave,
       hardMaxW: lowest(hardHeadroomW === null ? null : importBaseW + (hardHeadroomW * share), phase.maxW),
       minW: highest(exportHeadroomW === null ? null : exportBaseW - (exportHeadroomW * share), phase.minW),
+      capMinW: capRoomW === null ? null : exportBaseW - (capRoomW * share),
+      cap,
       stale,
       pulse: this.pulseParams(settings),
       state: this.controlState,

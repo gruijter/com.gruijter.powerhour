@@ -25,6 +25,7 @@ const PairSetup = require('../../lib/helpers/PairSetup');
 const SourceCaps = require('../../lib/helpers/SourceCaps');
 const BatteryHistory = require('../../lib/helpers/BatteryHistory');
 const BatteryControl = require('../../lib/strategies/BatteryControl');
+const ExportCap = require('../../lib/strategies/ExportCap');
 const FuseGuard = require('../../lib/strategies/FuseGuard');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
 const SettingsView = require('../../lib/helpers/SettingsView');
@@ -230,8 +231,38 @@ class BatteryDriver extends GenericDriver {
     return first ? Number(first.getSettings().xomTarget) || 0 : 0;
   }
 
+  exportCapW() {
+    // eslint-disable-next-line global-require
+    const grid = require('../../lib/helpers/GridConnection').gridDevice(this.homey);
+    return grid && typeof grid.getMaxExportW === 'function' ? grid.getMaxExportW() : null;
+  }
+
+  limitDischarge(devices, grid, now) {
+    const roomW = grid && typeof grid.getExportCapRoomW === 'function' ? grid.getExportCapRoomW() : null;
+    if (roomW === null || !devices.length) {
+      this.exportCap = null;
+      return new Map();
+    }
+    const dischargeOf = (d) => Math.max(0, -d.integratorW());
+    const state = ExportCap.step(this.exportCap, {
+      now,
+      roomW,
+      dischargeW: devices.reduce((a, d) => a + dischargeOf(d), 0),
+      chargeW: devices.reduce((a, d) => a + Math.max(0, d.controlCommandW()), 0),
+    });
+    this.exportCap = state;
+    const shares = ExportCap.allocate(state.allowedW, devices.map((d) => ({
+      id: d,
+      nowW: Math.max(0, -d.controlCommandW()),
+      maxW: Number(d.batterySettings().dischargePower) || 0,
+      minW: Number(d.batterySettings().minDischargeW) || 0,
+    })));
+    return new Map(devices.map((d) => [d, { maxDischargeW: shares.get(d) || 0, surplus: state.surplus }]));
+  }
+
   xomAimW(devices, gridW, powerOf) {
-    const baseW = this.xomW();
+    const capW = this.exportCapW();
+    const baseW = capW === null ? this.xomW() : Math.max(this.xomW(), -capW);
     if (!devices.length || devices.every((d) => d.getSettings().dischargeToEv !== false)) return baseW;
     let evW = 0;
     try {
@@ -340,6 +371,11 @@ class BatteryDriver extends GenericDriver {
     const specs = new Map(active.map((d) => [d, typeof d.fusePhases === 'function' ? d.fusePhases(trust) : {}]));
     const phaseShare = (d) => weight(d) / active
       .filter((e) => FuseGuard.phasesOverlap(specs.get(d), specs.get(e))).reduce((a, e) => a + weight(e), 0);
+    const limited = active.filter((d) => preps.get(d).block === 'discharge' && !preps.get(d).refill);
+    const stale = !!grid && typeof grid.isGridPowerStale === 'function' && grid.isGridPowerStale(now);
+    const caps = stale ? new Map() : this.limitDischarge(limited, grid, now);
+    const dischargeW = () => limited.reduce((a, d) => a + Math.max(0, -d.controlCommandW()), 0);
+    const beforeW = dischargeW();
     const before = new Map(active.map((d) => [d, {
       actW: Number(d.getCapabilityValue('measure_watt_avg')), idleMs: d.lastActiveTm ? now - d.lastActiveTm : null,
     }]));
@@ -357,8 +393,9 @@ class BatteryDriver extends GenericDriver {
         d.xomTargetW = null;
         d.xomRiseSince = null;
       }
-      return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d)).catch((err) => d.error(err));
+      return d.controlApply(preps.get(d), now, gridW, xom, weight(d) / total, phaseShare(d), caps.get(d)).catch((err) => d.error(err));
     }));
+    if (this.exportCap && caps.size) this.exportCap = ExportCap.commit(this.exportCap, { now, beforeW, afterW: dischargeW() });
     this.trackGridResponse(active, before, gridW, now);
   }
 
