@@ -1,0 +1,1 @@
+{"lang": "de", "height": 700, "mode": "repair", "preset": {"settings": {"commodity": "power", "tariffType": "dynamic", "biddingZone": "10YNL----------L", "fixedMarkupTOD": "7:0.05;23:0.01", "export_weekendOn": true, "export_fixedMarkupWeekend": 0.02, "holidaysAsWeekend": true, "weekendOn": true, "fixedMarkupWeekend": 0}}, "steps": [{"walk": true}], "expect": ["Feiertage"]}

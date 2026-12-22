@@ -20,8 +20,10 @@ along with com.gruijter.powerhour.  If not, see <http://www.gnu.org/licenses/>.
 'use strict';
 
 const GenericDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
+const PendingSetup = require('../../lib/helpers/PendingSetup');
 
 const VOLUME_CAP = 'meter_heat_volume';
+const MIN_JUMP_KWH = 500;
 
 const deviceSpecifics = {
   cmap: {
@@ -49,8 +51,27 @@ class HeatDevice extends GenericDevice {
   }
 
   async onSettings(event) {
-    if (event.changedKeys.includes('source_unit')) this.shiftNextReading = true;
+    if (event.changedKeys.includes('source_unit')) {
+      this.shiftNextReading = true;
+      await this.convertPlannedTariff(event.oldSettings, event.newSettings).catch((err) => this.error(err));
+    }
     return super.onSettings(event);
+  }
+
+  async convertPlannedTariff(old, now) {
+    const convert = (tariff) => this.driver.constructor.convertTariff(tariff, old.source_unit, now.source_unit);
+    const pending = PendingSetup.get(this);
+    if (!pending || pending.settings.tariff === undefined || pending.settings.source_unit !== undefined) return;
+    if (now.tariff !== convert(old.tariff)) return;
+    await this.setStoreValue(PendingSetup.STORE_KEY, { ...pending, settings: { ...pending.settings, tariff: convert(pending.settings.tariff) } });
+  }
+
+  anomalyCeiling() {
+    return Math.max(MIN_JUMP_KWH, super.anomalyCeiling());
+  }
+
+  dailyResetBelow() {
+    return super.dailyResetBelow() * this.kwhPerUnit();
   }
 
   kwhPerUnit() {
@@ -88,7 +109,7 @@ class HeatDevice extends GenericDevice {
 
   async updateGroupMeter() {
     if (this.lastGroupMeterReady && this.sourceCapGroup && this.sourceCapGroup.vol) {
-      await this.updateVolume(this.lastGroupMeter.vol, this.sourceCapGroup.vol).catch(this.error);
+      await this.updateVolume(this.lastGroupMeter.vol, `${this.getSettings().homey_device_id}:${this.sourceCapGroup.vol}`).catch(this.error);
     }
     return super.updateGroupMeter();
   }
@@ -109,8 +130,8 @@ class HeatDevice extends GenericDevice {
   }
 
   async updateMoney(reading, periods) {
-    await super.updateMoney(reading, periods);
     await this.bookVolume().catch(this.error);
+    await super.updateMoney(reading, periods);
   }
 
   async bookVolume() {
@@ -122,15 +143,11 @@ class HeatDevice extends GenericDevice {
     if (!base || base.from !== now.from || now.value < base.value) return;
     const money = (now.value - base.value) * (Number(this.getSettings().tariff_volume) || 0);
     if (!money) return;
-    const m = this.meterMoney;
+    const m = { ...this.meterMoney };
     ['hour', 'day', 'month', 'year', 'contract'].filter((key) => typeof m[key] === 'number').forEach((key) => {
       m[key] += money;
     });
-    await this.setCapability('meter_money_this_hour', m.hour);
-    await this.setCapability('meter_money_this_day', m.day);
-    await this.setCapability('meter_money_this_month', m.month);
-    await this.setCapability('meter_money_this_year', m.year);
-    if (typeof m.contract === 'number') await this.setCapability('meter_money_this_contract', m.contract);
+    this.meterMoney = m;
   }
 
   shouldUpdateCurrencyOnAdd() {

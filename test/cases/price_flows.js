@@ -5,6 +5,8 @@
 // Unit cases for lib/flows/PriceFlows.js and lib/helpers/PriceDrivers.js. Run: node test/cases/price_flows.js
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const PriceFlows = require('../../lib/flows/PriceFlows');
 const PriceDrivers = require('../../lib/helpers/PriceDrivers');
 
@@ -128,6 +130,30 @@ const flowsFor = (state) => {
     assert.strictEqual(running.minutesUntil, 0, 'block in the running hour starts now');
     assert.strictEqual(running.startTime, clockOf(new Date()), 'start time is now, not the past hour');
     assert.strictEqual(running.endTime, clockOf(new Date(periodStart.getTime() + 3 * hour)), 'end time is the block end');
+  });
+
+  await test('weekend markup by flow: an amount switches the weekend price on, 0 switches it off', async () => {
+    const sets = [];
+    const f = new PriceFlows({ log: () => {}, getName: () => 'p', updatePriceSettings: async (v) => sets.push(v) });
+    await f.price_set_component({ component: 'fixedMarkupWeekend', value: 0.05 });
+    await f.price_set_component({ component: 'fixedMarkupWeekend', value: 0 });
+    await f.price_set_component({ component: 'export_fixedMarkupWeekend', value: 0 });
+    await f.price_set_component({ component: 'tax', value: 0 });
+    assert.deepStrictEqual(sets, [{ fixedMarkupWeekend: 0.05, weekendOn: true }, { fixedMarkupWeekend: 0, weekendOn: false },
+      { export_fixedMarkupWeekend: 0, export_weekendOn: false }, { tax: 0 }]);
+  });
+
+  await test('setup view: public holidays alone do not tick the weekend price', () => {
+    ['pair', 'repair'].forEach((view) => {
+      const html = fs.readFileSync(path.join(__dirname, `../../drivers/price/${view}/setup.html`), 'utf8');
+      const part = html.slice(html.indexOf('const QUESTIONS = ['), html.indexOf('const placeHolidays'));
+      // eslint-disable-next-line no-new-func
+      const wasOn = (values) => new Function('data', 'isWater', 'perM3', 'isFixed', 'exportMode', 'input', `${part}
+        const q = QUESTIONS.find((x) => x.key === 'weekend');
+        return ['', 'export_'].map((prefix) => wasOn(q, prefix));`)({ values, defs: { fixedMarkupWeekend: { value: 0 }, export_fixedMarkupWeekend: { value: 0 }, holidaysAsWeekend: { value: false } } });
+      assert.deepStrictEqual(wasOn({ holidaysAsWeekend: true, export_weekendOn: true, export_fixedMarkupWeekend: 0.02 }), [false, true], view);
+      assert.deepStrictEqual(wasOn({ weekendOn: true, fixedMarkupWeekend: 0 }), [true, false], view);
+    });
   });
 
   console.log(failed ? `\n${failed} failed` : '\nall passed');

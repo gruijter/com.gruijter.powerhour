@@ -807,19 +807,19 @@
     "max": 2000,
     "step": 10,
     "info": {
-      "en": "When solar panels are limited. Margin against brief import; batteries and the car charge from it.",
-      "nl": "Als zonnepanelen begrensd worden. Marge tegen kortstondige import; accu's en auto laden hiervan.",
-      "de": "Wenn Solarmodule begrenzt werden. Puffer gegen kurzen Import; Batterien und Auto laden daraus.",
-      "fr": "Quand les panneaux solaires sont limités. Marge contre un bref import ; batteries et voiture s'y chargent.",
-      "it": "Quando i pannelli solari sono limitati. Margine contro una breve importazione; batterie e auto si caricano da qui.",
-      "sv": "När solpaneler begränsas. Marginal mot kort import; batterier och bil laddar från den.",
-      "no": "Når solcellepaneler begrenses. Margin mot kort import; batterier og bil lader fra den.",
-      "es": "Cuando se limitan los paneles solares. Margen contra una breve importación; baterías y coche cargan de él.",
-      "da": "Når solpaneler begrænses. Margen mod kort import; batterier og bil lader fra den.",
-      "pl": "Gdy panele słoneczne są ograniczane. Zapas przed krótkim importem; baterie i auto ładują się z niego.",
-      "ru": "Когда солнечные панели ограничиваются. Запас против короткого импорта; батареи и машина заряжаются от него.",
-      "ar": "عند تقييد الألواح الشمسية. هامش ضد الاستيراد القصير؛ تشحن منه البطاريات والسيارة.",
-      "ko": "태양광 패널을 제한할 때. 짧은 수전을 막는 여유분; 배터리와 차량이 이것으로 충전합니다."
+      "en": "Allowed export when solar is limited at a negative price.",
+      "nl": "Toegestane export als zonnepanelen bij een negatieve prijs worden begrensd.",
+      "de": "Erlaubter Export, wenn Solarmodule bei negativem Preis begrenzt werden.",
+      "fr": "Export autorisé quand les panneaux solaires sont limités à prix négatif.",
+      "it": "Esportazione consentita quando i pannelli solari sono limitati a prezzo negativo.",
+      "sv": "Tillåten export när solpaneler begränsas vid negativt pris.",
+      "no": "Tillatt eksport når solcellepaneler begrenses ved negativ pris.",
+      "es": "Exportación permitida cuando los paneles solares se limitan a precio negativo.",
+      "da": "Tilladt eksport, når solpaneler begrænses ved negativ pris.",
+      "pl": "Dozwolony eksport, gdy panele słoneczne są ograniczane przy ujemnej cenie.",
+      "ru": "Допустимый экспорт, когда солнечные панели ограничиваются при отрицательной цене.",
+      "ar": "التصدير المسموح به عند تقييد الألواح الشمسية بسعر سالب.",
+      "ko": "마이너스 가격으로 태양광 패널을 제한할 때 허용되는 송전."
     }
   },
   "peakPreset": {

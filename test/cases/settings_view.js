@@ -69,6 +69,15 @@ const defs = {
     assert.strictEqual(SettingsView.textOf(p, defs, p.getSettings(), 'entsoeApiKey'), '••••3456');
   });
 
+  await test('weekend price: "-" when off, amount 0 when on', () => {
+    const p = device('price', {});
+    const wd = { fixedMarkupWeekend: { type: 'number', value: 0 }, export_fixedMarkupWeekend: { type: 'number', value: 0 } };
+    const of = (s, id = 'fixedMarkupWeekend') => SettingsView.textOf(p, wd, s, id);
+    assert.deepStrictEqual([of({ weekendOn: false, fixedMarkupWeekend: 0 }), of({ weekendOn: true, fixedMarkupWeekend: 0 })], ['-', '€ 0']);
+    assert.strictEqual(of({ weekendOn: true, export_weekendOn: false }, 'export_fixedMarkupWeekend'), '-');
+    assert.strictEqual(of({ export_fixedMarkupWeekend: 0.02 }, 'export_fixedMarkupWeekend'), '€ 0.02');
+  });
+
   await test('not used: "-", also when a parent is not used', () => {
     const d = device('grid', { peakPreset: 'none', peakSelection: 'mean', peakCount: 3 });
     const s = d.getSettings();

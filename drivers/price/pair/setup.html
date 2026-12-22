@@ -567,6 +567,13 @@
 			const def = defaultOf(id);
 			return typeof def === 'number' ? Number(v) !== def : String(v) !== String(def);
 		};
+		const wasOn = (q, prefix) => qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').some(isSet);
+		const placeHolidays = () => {
+			const weekend = QUESTIONS.find((q) => q.key === 'weekend');
+			const box = byId(!qOn(weekend, '') && qOn(weekend, 'export_') ? 'export_q_weekend_box' : 'q_weekend_box');
+			const group = groupOf('holidaysAsWeekend');
+			if (box && group && group.parentNode !== box) box.appendChild(group);
+		};
 		const arrangeQuestions = () => ['', 'export_'].forEach((prefix) => {
 			const boxId = prefix ? 'export' : 'import';
 			const box = byId(boxId);
@@ -579,7 +586,7 @@
 			QUESTIONS.forEach((q) => {
 				const id = `${prefix}q_${q.key}`;
 				data.defs[id] = { type: 'checkbox', label: Homey.__(`price_setup.q_${q.key}`), hint: Homey.__(`price_setup.q_${q.key}_hint`) };
-				data.values[id] = qIds(q, prefix).some(isSet);
+				data.values[id] = wasOn(q, prefix);
 				field(boxId, id);
 				delete data.defs[id];
 				box.insertBefore(box.lastElementChild, anchor);
@@ -908,6 +915,7 @@
 		};
 
 		const show = () => {
+			placeHolidays();
 			const list = steps();
 			step = Math.max(0, Math.min(step, list.length - 1));
 			root.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });

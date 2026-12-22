@@ -30,6 +30,8 @@ const HeatDriver = require('../../drivers/heat/driver');
 const HeatDevice = require('../../drivers/heat/device');
 const SumDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
 const GridDriver = require('../../drivers/grid/driver');
+const GridDevice = require('../../drivers/grid/device');
+const BatteryControl = require('../../lib/strategies/BatteryControl');
 const PowerDriver = require('../../drivers/power/driver');
 const PriceDriver = require('../../drivers/price/driver');
 const PriceSetup = require('../../lib/helpers/PriceSetup');
@@ -450,7 +452,9 @@ const manifestIds = (driverId) => {
       },
     });
     const { updateMoney } = SumDevice.prototype;
-    SumDevice.prototype.updateMoney = async () => {};
+    SumDevice.prototype.updateMoney = async function update() {
+      caps.meter_money_this_day = this.meterMoney.day;
+    };
     await device.updateVolume(10, 'flow');
     await device.updateMoney();
     await device.updateVolume(10.5, 'flow');
@@ -462,6 +466,128 @@ const manifestIds = (driverId) => {
     SumDevice.prototype.updateMoney = updateMoney;
     assert.deepStrictEqual([caps.meter_heat_volume, caps.meter_money_this_day, store.volumeOn], [2, 2, true]);
     assert.ok(device.wantedCapabilities.toString().includes('volumeOn'));
+  });
+
+  await test('heat: volume used before midnight counts in the day that ended', async () => {
+    const store = { volumeBase: { value: 10, from: 'flow' } };
+    const device = Object.create(HeatDevice.prototype);
+    Object.assign(device, {
+      meterMoney: { day: 1 }, volumeNow: { value: 11, from: 'flow' }, getSettings: () => ({ tariff_volume: 2 }), getStoreValue: (k) => store[k], setStoreValue: async () => {}, error: () => {},
+    });
+    const { updateMoney } = SumDevice.prototype;
+    let ended;
+    SumDevice.prototype.updateMoney = async function roll() {
+      ended = this.meterMoney.day;
+      this.meterMoney = { day: 0 };
+    };
+    await device.updateMoney();
+    SumDevice.prototype.updateMoney = updateMoney;
+    assert.deepStrictEqual([ended, device.meterMoney.day], [3, 0]);
+  });
+
+  await test('heat: the same volume capability on another source is a new base', async () => {
+    const seen = [];
+    const { updateGroupMeter } = SumDevice.prototype;
+    SumDevice.prototype.updateGroupMeter = async () => {};
+    const device = Object.create(HeatDevice.prototype);
+    Object.assign(device, {
+      lastGroupMeterReady: true, sourceCapGroup: { vol: 'meter_water' }, lastGroupMeter: { vol: 5 }, updateVolume: async (v, from) => seen.push(from),
+    });
+    for (const id of ['a', 'b']) {
+      device.getSettings = () => ({ homey_device_id: id });
+      await device.updateGroupMeter();
+    }
+    SumDevice.prototype.updateGroupMeter = updateGroupMeter;
+    assert.notStrictEqual(seen[0], seen[1]);
+  });
+
+  await test('heat: a normal step after quiet days is not a meter jump, a big one is', async () => {
+    const device = Object.create(HeatDevice.prototype);
+    Object.assign(device, {
+      ds: { cmap: { meter_source: 'm', last_hour: 'h', last_day: 'd' } }, getCapabilityValue: (c) => (c === 'm' ? 1000 : 0), getName: () => 'heat', log: () => {},
+    });
+    await device.checkMeterJump(1002.8);
+    await device.checkMeterJump(1150);
+    await assert.rejects(device.checkMeterJump(3000), /anomalous/);
+  });
+
+  await test('heat: daily reset seen in the unit of the source', async () => {
+    const device = Object.create(HeatDevice.prototype);
+    device.driver = { constructor: HeatDriver };
+    const seen = [];
+    Object.assign(device, {
+      migrated: true,
+      settings: { homey_device_daily_reset: true },
+      getSettings: () => ({ source_unit: 'GJ' }),
+      dayStartCumVal: 1000,
+      cumVal: 1000,
+      lastAbsVal: 0,
+      log: () => {},
+      checkMeterJump: async (v) => {
+        seen.push(Math.round(v * 100) / 100);
+        throw Error('stop');
+      },
+      error: () => {},
+    });
+    await device.updateMeter(0.36);
+    await device.updateMeter(0.0018);
+    await device.updateMeter(0.036);
+    assert.deepStrictEqual(seen, [1100, 1100.5, 1110]);
+  });
+
+  await test('heat: volume role skips a gas meter', async () => {
+    const driver = await fakeDriver(HeatDriver);
+    const src = { capabilitiesObj: { meter_heat: { type: 'number', units: 'GJ' }, meter_gas: { type: 'number', units: 'm³' }, meter_water: { type: 'number', units: 'm³' } } };
+    assert.strictEqual(driver.autoSourceCapGroup(src).vol, 'meter_water');
+    delete src.capabilitiesObj.meter_water;
+    assert.strictEqual(driver.autoSourceCapGroup(src).vol, null);
+  });
+
+  await test('heat repair: another source brings its unit, the tariff and a planned tariff follow', async () => {
+    const driver = await fakeDriver(HeatDriver);
+    const source = (id, units) => ({
+      id, name: id, capabilities: ['meter_heat'], capabilitiesObj: { meter_heat: { type: 'number', units } },
+    });
+    const sources = { a: source('a', 'GJ'), b: source('b', 'kWh'), c: source('c', 'MWh') };
+    driver._setupSourceDevice = async (s) => sources[s.homey_device_id];
+    const own = {
+      source_device_type: 'Homey device', homey_device_id: 'a', source_unit: 'GJ', tariff: 50,
+    };
+    const self = { getSettings: () => own, getStoreValue: () => null };
+    const parse = (id, unit = 'GJ', tariff = 50) => PairSetup.parseSetup(driver, { settings: { ...own, homey_device_id: id } }, { ...own, homey_device_id: id }, { settings: { source_unit: unit, tariff } }, true, { budget: false, self });
+    const kwh = await parse('b');
+    assert.deepStrictEqual([kwh.source_unit, kwh.tariff], ['kWh', 0.18]);
+    const mwh = await parse('c');
+    assert.deepStrictEqual([mwh.source_unit, mwh.tariff], ['MWh', 180]);
+    const same = await parse('a', 'MWh', 60);
+    assert.deepStrictEqual([same.source_unit, same.tariff], ['MWh', 60], 'same source: the user chooses');
+
+    const store = { pendingSetup: { from: '2027-01-01', settings: { tariff: 60 } } };
+    const device = Object.create(HeatDevice.prototype);
+    Object.assign(device, {
+      driver: { constructor: HeatDriver },
+      getStoreValue: (k) => store[k],
+      setStoreValue: async (k, v) => {
+        store[k] = v;
+      },
+    });
+    await device.convertPlannedTariff(own, { ...own, source_unit: 'MWh', tariff: 55 });
+    assert.strictEqual(store.pendingSetup.settings.tariff, 60, 'own new tariff: plan kept');
+    await device.convertPlannedTariff(own, { ...own, ...kwh });
+    assert.strictEqual(store.pendingSetup.settings.tariff, 0.216);
+  });
+
+  await test('grid: room below max. export grows with import, so batteries may discharge into the home', async () => {
+    const room = (gridW, settings = { exportLimit: true, maxExportW: 0 }) => {
+      const device = Object.create(GridDevice.prototype);
+      Object.assign(device, { getSettings: () => settings, getCapabilityValue: () => gridW });
+      return device.getExportCapRoomW();
+    };
+    assert.deepStrictEqual([room(2000), room(0), room(-300), room(null), room(2000, {})], [2000, 0, -300, 0, null]);
+    const decide = (roomW) => BatteryControl.decide({
+      mode: 'xom', slot: null, now: Date.now(), gridW: 2000, batteryW: 0, socPct: 60, capacityKwh: 10, maxChargeW: 3000, maxDischargeW: 3000, minSocPct: 0, minW: 0 - roomW, state: {}, xomStepW: -2000, xomNeedW: -2000,
+    });
+    assert.ok(decide(room(2000)).powerW < 0);
   });
 
   await test('grid: pairing in the Netherlands asks only the price', async () => {

@@ -164,6 +164,30 @@ test('switch: import < 0 → off at once, stays off while import < 0', () => {
   assert.strictEqual(S.decideSwitch({ ...inp, now: t0 + S.SWITCH_MIN_MS * 2, potentialW: 4000 }, st).on, false);
 });
 
+test('power: allowed export 0, load rises: the limit follows the import', () => {
+  const st = { active: true, limitW: 500, reason: 'limit' };
+  const inp = {
+    ...base, solarW: 500, totalSolarW: 500, gridW: 2000, maxExportW: 0,
+  };
+  assert.strictEqual(S.decidePower(inp, st).limitW, 1500);
+  assert.strictEqual(S.decidePower({
+    ...inp, solarW: 1500, totalSolarW: 1500, gridW: 1000,
+  }, st).limitW, 2000);
+  const two = { active: true, limitW: 500, reason: 'limit' };
+  assert.strictEqual(S.decidePower({ ...inp, totalSolarW: 1000 }, two).limitW, 1000, 'two inverters share the import');
+});
+
+test('switch: max. export gives reason limit, the fuse gives fuse', () => {
+  const run = (extra) => {
+    const st = {};
+    S.decideSwitch({ ...base, ...extra }, st);
+    S.decideSwitch({ ...base, ...extra, now: t0 + S.FUSE_ENGAGE_MS }, st);
+    return st.reason;
+  };
+  assert.strictEqual(run({ maxExportW: 0 }), 'limit');
+  assert.strictEqual(run({ gridW: -9000 }), 'fuse');
+});
+
 test('write step: small changes skipped, 0 and max always written', () => {
   assert.strictEqual(S.shouldWrite(1000, null, 5000), true);
   assert.strictEqual(S.shouldWrite(1060, 1000, 5000), false);

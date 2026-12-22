@@ -1,0 +1,1 @@
+{"lang": "nl", "height": 700, "mode": "pair", "preset": {}, "steps": [{"set": ["export_q_weekend", true]}, {"walk": true}], "expect": ["Feestdagen als weekend"]}

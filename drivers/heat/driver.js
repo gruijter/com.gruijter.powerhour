@@ -89,7 +89,7 @@ class HeatDriver extends GenericDriver {
 
   autoSourceCapGroup(sourceDevice) {
     const [heat] = SourceCaps.capsOfKind(sourceDevice, 'heat');
-    const [vol] = SourceCaps.capsOfKind(sourceDevice, 'm3');
+    const vol = SourceCaps.capsOfKind(sourceDevice, 'm3').find((id) => !id.startsWith('meter_gas'));
     return heat || vol ? {
       p1: heat || null, p2: null, n1: null, n2: null, vol: vol || null,
     } : null;
@@ -106,13 +106,38 @@ class HeatDriver extends GenericDriver {
 
   async setupProposals(dev) {
     const source = await this._setupSourceDevice(dev.settings);
-    const cap = source && (this.autoSourceCapGroup(source) || {}).p1;
-    const units = cap && source.capabilitiesObj[cap] && source.capabilitiesObj[cap].units;
-    return KWH_PER_UNIT[units] ? { source_unit: units } : {};
+    const unit = HeatDriver.unitOf(source, source && (this.autoSourceCapGroup(source) || {}).p1);
+    return unit ? { source_unit: unit } : {};
   }
 
-  setupParsed(settings) {
+  static unitOf(source, cap) {
+    const obj = cap && source.capabilitiesObj && source.capabilitiesObj[cap];
+    if (!obj) return null;
+    if (KWH_PER_UNIT[obj.units]) return obj.units;
+    return !obj.units && cap.startsWith('meter_power') ? 'kWh' : null;
+  }
+
+  static convertTariff(tariff, from, to) {
+    return Number(((Number(tariff) || 0) * (HeatDriver.kwhPerUnit(to) / HeatDriver.kwhPerUnit(from))).toPrecision(6));
+  }
+
+  async setupParsed(settings, repairing, base = {}, { caps = {}, self = null } = {}) {
     settings.tariff_update_group = 0;
+    if (repairing && self) await this.followSourceUnit(settings, base, caps, self);
+  }
+
+  async followSourceUnit(settings, base, caps, device) {
+    const source = await this._setupSourceDevice(base);
+    if (!source) return;
+    const old = device.getSettings();
+    const meterOf = (stored) => (this.sourceCapGroupFor(source, stored) || {}).p1;
+    const cap = meterOf({ sourceId: source.id, caps });
+    if (old.homey_device_id === base.homey_device_id && cap === meterOf(device.getStoreValue('sourceCaps'))) return;
+    const from = old.source_unit || 'kWh';
+    const unit = HeatDriver.unitOf(source, cap);
+    if (!unit || unit === from) return;
+    settings.source_unit = unit;
+    settings.tariff = HeatDriver.convertTariff(old.tariff, from, unit);
   }
 
   async setupInfo(setting) {

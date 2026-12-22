@@ -1256,7 +1256,7 @@ class GridDevice extends GenericDevice {
   getExportCapRoomW() {
     const cap = this.getMaxExportW();
     if (cap === null) return null;
-    return Math.round(cap - Math.max(0, -(this.getCapabilityValue('measure_watt_grid') || 0)));
+    return Math.round(cap + (this.getCapabilityValue('measure_watt_grid') || 0));
   }
 
   getExportHeadroomW() {
