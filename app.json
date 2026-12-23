@@ -34385,6 +34385,24 @@
           },
           "decimals": 4
         },
+        "measure_monetary.export_solar": {
+          "title": {
+            "en": "Price now (solar export)",
+            "nl": "Prijs nu (export zon)",
+            "de": "Preis aktuell (Solar-Export)",
+            "sv": "Pris just nu (solexport)",
+            "it": "Prezzo attuale (export solare)",
+            "no": "Pris nå (soleksport)",
+            "fr": "Tarif actuel (export solaire)",
+            "da": "Pris nu (soleksport)",
+            "es": "Precio ahora (exportación solar)",
+            "pl": "Cena teraz (eksport PV)",
+            "ru": "Цена сейчас (экспорт солнца)",
+            "ko": "현재 가격 (태양광 송전)",
+            "ar": "السعر الآن (تصدير شمسي)"
+          },
+          "decimals": 4
+        },
         "measure_monetary.next": {
           "title": {
             "en": "Price next period",

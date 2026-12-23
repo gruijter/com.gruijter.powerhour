@@ -222,6 +222,7 @@ class PriceDevice extends GenericDevice {
     const next = s.pricesNextHours && s.pricesNextHours.length > 1 ? s.pricesNextHours[1] : null;
     await this.setCapability('measure_monetary.import', s.priceNow);
     await this.setCapability('measure_monetary.export', s.exportPriceNow);
+    await this.setCapability('measure_monetary.export_solar', s.solarExportPricesNextHours ? s.solarExportPricesNextHours[0] ?? null : s.exportPriceNow);
     await this.setCapability('measure_monetary.next', next);
     await this.setCapability('measure_monetary.today_avg', s.priceThisDayAvg);
     await this.setCapability('measure_monetary.today_low', s.priceThisDayLowest);
@@ -289,8 +290,10 @@ class PriceDevice extends GenericDevice {
     const old = this.getSettings();
     this.validatePriceSettings({ ...old, ...settings });
     const marketChanged = MARKET_KEYS.some((id) => settings[id] !== undefined && settings[id] !== old[id]);
+    const capsChanged = this.driver.capabilitiesFor(old) !== this.driver.capabilitiesFor({ ...old, ...settings });
     await this.setSettings(settings);
     this.settings = this.getSettings();
+    if (capsChanged) this.migrated = false;
     if (marketChanged) {
       await this.resetPrices();
       this.migrated = false;

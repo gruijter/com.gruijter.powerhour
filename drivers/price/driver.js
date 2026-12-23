@@ -23,6 +23,7 @@ const GenericDriver = require('../../lib/genericDeviceDrivers/generic_price_driv
 const PriceSetup = require('../../lib/helpers/PriceSetup');
 const PriceDrivers = require('../../lib/helpers/PriceDrivers');
 const TaxCorrection = require('../../lib/helpers/TaxCorrection');
+const SolarBonus = require('../../lib/helpers/SolarBonus');
 
 /* eslint-disable global-require */
 const POWER_PROVIDERS = [
@@ -60,6 +61,8 @@ const POWER_CAPABILITIES = [
   'meter_rank_price_h0_next_8h',
 ];
 
+const BONUS_CAPABILITIES = POWER_CAPABILITIES.flatMap((cap) => (cap === 'measure_monetary.export' ? [cap, 'measure_monetary.export_solar'] : [cap]));
+
 const GAS_CAPABILITIES = [
   'measure_monetary.import',
   'measure_monetary.next',
@@ -88,7 +91,8 @@ class PriceDriver extends GenericDriver {
   }
 
   capabilitiesFor(settings) {
-    return PriceDrivers.commodityOf('price', settings) === 'power' ? POWER_CAPABILITIES : GAS_CAPABILITIES;
+    if (PriceDrivers.commodityOf('price', settings) !== 'power') return GAS_CAPABILITIES;
+    return settings.tariffType !== 'fixed' && SolarBonus.isActive(settings) ? BONUS_CAPABILITIES : POWER_CAPABILITIES;
   }
 
   settingApplies(check, settings) {

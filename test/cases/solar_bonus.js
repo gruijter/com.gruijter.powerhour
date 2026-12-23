@@ -5,6 +5,19 @@
 // lib/helpers/SolarBonus.js: bonus price per slot, meters, planners. Run: node test/cases/solar_bonus.js
 
 const assert = require('assert');
+const Module = require('module');
+
+const origLoad = Module._load;
+Module._load = function load(request, ...rest) {
+  if (request === 'homey') {
+    class Base {}
+    return { Device: Base, Driver: Base, env: {} };
+  }
+  return origLoad.call(this, request, ...rest);
+};
+
+const PriceDriver = require('../../drivers/price/driver');
+const PriceDevice = require('../../drivers/price/device');
 const SolarBonus = require('../../lib/helpers/SolarBonus');
 const PriceFormula = require('../../lib/PriceFormula');
 const PriceShift = require('../../lib/helpers/PriceShift');
@@ -12,15 +25,8 @@ const light = require('../../lib/strategies/LightPlanner');
 const lp = require('../../lib/strategies/PrecisePlanner');
 
 let failed = 0;
-const test = (name, fn) => {
-  try {
-    fn();
-    console.log(`ok   ${name}`);
-  } catch (err) {
-    failed += 1;
-    console.log(`FAIL ${name}\n     ${err.message}`);
-  }
-};
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
 const BUDGET = '9-17;8-18;7-19;7-21;6-21;5-22;6-22;6-21;7-20;8-19;8-17;9-17';
@@ -94,6 +100,54 @@ test('meters count export at the bonus price', () => {
   assert.strictEqual(SolarBonus.forMeters({ exportTariff: 0.1 }).exportTariff, 0.1);
 });
 
+test('solar export price field only with a bonus on a dynamic power tariff', () => {
+  const { capabilitiesFor } = Object.getOwnPropertyDescriptors(PriceDriver.prototype);
+  const has = (s) => capabilitiesFor.value(s).includes('measure_monetary.export_solar');
+  const on = { ...settings, commodity: 'power', tariffType: 'dynamic' };
+  assert.strictEqual(has(on), true);
+  assert.strictEqual(has({ ...on, export_bonus: false }), false);
+  assert.strictEqual(has({ ...on, tariffType: 'fixed' }), false);
+  assert.strictEqual(has({ ...on, commodity: 'gas' }), false);
+});
+
+test('current solar export price is shown, saving a bonus rebuilds the fields', async () => {
+  const { setPriceCapabilities, applySetup } = PriceDevice.prototype;
+  const shown = {};
+  const state = { pricesThisDay: [], pricesNext8h: [], exportPriceNow: 0.1 };
+  const fake = (solarExportPricesNextHours) => ({
+    state: { ...state, solarExportPricesNextHours },
+    setCapability: async (c, v) => {
+      shown[c] = v;
+    },
+  });
+  await setPriceCapabilities.call(fake([0.13, 0.2]));
+  assert.strictEqual(shown['measure_monetary.export_solar'], 0.13);
+  assert.strictEqual(shown['measure_monetary.export'], 0.1);
+  await setPriceCapabilities.call(fake(null));
+  assert.strictEqual(shown['measure_monetary.export_solar'], 0.1);
+  const save = async (change) => {
+    let current = {
+      commodity: 'power', tariffType: 'dynamic', export_bonus: false, export_bonusPercent: 10,
+    };
+    const dev = {
+      migrated: true,
+      driver: PriceDriver.prototype,
+      getSettings: () => current,
+      setSettings: async (s) => {
+        current = { ...current, ...s };
+      },
+      validatePriceSettings: () => {},
+      restartDevice: async () => {},
+      emitGroupLeft: () => {},
+      error: () => {},
+    };
+    await applySetup.call(dev, change);
+    return dev.migrated;
+  };
+  assert.strictEqual(await save({ export_bonus: true }), false);
+  assert.strictEqual(await save({ export_fixedMarkup: 0.01 }), true);
+});
+
 test('a changed bonus list is a full broadcast', () => {
   const prev = {
     pricesStartTm: 0, priceInterval: 60, pricesNextHours: [1, 2], exportPricesNextHours: [1, 2], solarExportPricesNextHours: [1.3, 2],
@@ -128,5 +182,20 @@ const exported = (plan) => Object.values(plan).filter((s) => s.block === 'discha
   });
 });
 
-console.log(failed ? `\n${failed} FAILED` : '\nall passed');
-process.exit(failed ? 1 : 0);
+(async () => {
+  for (const [name, fn] of tests) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await fn();
+      console.log(`ok   ${name}`);
+    } catch (err) {
+      failed += 1;
+      console.log(`FAIL ${name}\n     ${err.message}`);
+    }
+  }
+  console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+  process.exit(failed ? 1 : 0);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
