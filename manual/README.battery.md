@@ -64,6 +64,7 @@ The heart of the EMS. [← Overview](../README.md)
 - **Solar surplus:** stored when using it later beats exporting it now. Else exported. Export price below 0 and panels that can be limited: the surplus counts as 0.
 - **Discharge:** covers the home first. Exports only when the export price pays.
 - **Efficiency:** knows its losses per power level and picks efficient powers.
+- **Standby use:** learns what the battery uses while waiting with energy stored. Small charges with a long wait are dropped.
 - **End of plan:** stored energy keeps its value; no emptying for nothing.
 - **No flapping:** short gaps in a charge or discharge run are bridged.
 - **Tax refund (NL):** when on in the Energy Price device, the plan counts the monthly refund. The battery money includes its share; the chart shows export + refund.

@@ -974,6 +974,7 @@ class BatDevice extends GenericDevice {
       batCapacity: settings.batCapacity * (1 - (r / 100)),
       ...BatterySplit.speedsFromSettings(settings),
       ...BatteryTaper.planLimits(this.taper, { capKwh: Number(settings.batCapacity) || 0, reservePct: r }),
+      idleW: BatteryEfficiency.standstillW(this.efficiency),
     };
   }
 
@@ -1342,12 +1343,13 @@ class BatDevice extends GenericDevice {
     const capacityKwh = this.getSettings().batCapacity;
     const usableKwh = this.capacityKwh();
     const maxW = this.maxPowerW();
+    const floorPct = Number(this.getSettings().peakReservePct) || 0;
     let state = BatteryEfficiency.createState();
     let samples = 0;
     for (const [t, kwh] of stored) {
       if (charged.has(t) && discharged.has(t)) {
         const res = BatteryEfficiency.onSoc(state, {
-          now: Date.parse(t), soc: (kwh / usableKwh) * 100, inKwh: charged.get(t), outKwh: discharged.get(t), capacityKwh, maxW, minSocStep: 3, weight: 0.25,
+          now: Date.parse(t), soc: (kwh / usableKwh) * 100, inKwh: charged.get(t), outKwh: discharged.get(t), capacityKwh, maxW, minSocStep: 3, weight: 0.25, floorPct,
         });
         ({ state } = res);
         if (res.sample) samples += 1;
@@ -1355,6 +1357,7 @@ class BatDevice extends GenericDevice {
     }
     if (!samples || learned(this.efficiency)) return;
     state.win = null;
+    state.still = null;
     state.lastSoc = null;
     this.efficiency = state;
     this.log(`[Bat Eff] from Insights (24 h), ${samples} samples: ${BatteryEfficiency.describe(state)}`);
@@ -1370,6 +1373,7 @@ class BatDevice extends GenericDevice {
       outKwh: typeof this.lastMeterDischarging === 'number' ? this.lastMeterDischarging : this.getCapabilityValue('meter_kwh_discharging'),
       capacityKwh: this.getSettings().batCapacity,
       maxW: this.maxPowerW(),
+      floorPct: Number(this.getSettings().peakReservePct) || 0,
     });
     this.efficiency = state;
     if (reason && reason !== 'input') this.log(`[Bat Eff] sample skipped: ${reason}`);
