@@ -16,6 +16,7 @@
     .stat { flex: 1 1 0; min-width: 0; padding-right: 4px; }
     .stat:nth-child(1), .stat:nth-child(2) { flex-grow: 0.8; }
     .stat:nth-child(4) { flex-grow: 1.5; }
+    .stats.even .stat { flex-grow: 1; }
     .stat b { display: block; color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stat span { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
@@ -94,7 +95,9 @@
       var ready = false;
       var lastHeight = 0;
       var timeFmt = null;
-      var kwhFmt = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      var kwhFmt = [0, 1].map(function (n) {
+        return new Intl.NumberFormat(lang, { minimumFractionDigits: n, maximumFractionDigits: n });
+      });
       var none = [' ', ' '];
 
       function money(v, decimals) {
@@ -102,11 +105,11 @@
         var f = new Intl.NumberFormat(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
         return (v < 0 ? '−' : '') + (data.currency || '') + ' ' + f.format(Math.abs(v));
       }
-      function kwh(v) { return typeof v === 'number' ? kwhFmt.format(v) + ' kWh' : '–'; }
+      function kwh(v) { return typeof v === 'number' ? kwhFmt[v < 999.95 ? 1 : 0].format(v) + ' kWh' : '–'; }
       function power(w) {
         if (typeof w !== 'number') return '–';
         var a = Math.abs(w);
-        var s = a < 1000 ? Math.round(a) + ' W' : kwhFmt.format(a / 1000) + ' kW';
+        var s = a < 1000 ? Math.round(a) + ' W' : kwhFmt[1].format(a / 1000) + ' kW';
         return (w > 0 ? '+' : w < 0 ? '−' : '') + s;
       }
       function pct(v) { return typeof v === 'number' ? Math.round(v) + '%' : '–'; }
@@ -148,6 +151,7 @@
 
       function setStats(cells) {
         while (stats.firstChild) stats.removeChild(stats.firstChild);
+        stats.classList.toggle('even', isBars(data));
         cells.forEach(function (c) {
           var d = document.createElement('div');
           d.className = 'stat';
@@ -201,15 +205,16 @@
           var b = sel === null ? d.total : d.bars[sel];
           var label = sel === null ? t(MONEY) : barLabel(sel);
           if (!b) {
-            setStats([[money(null, d.decimals), label], none, none, none]);
+            setStats([[money(null, d.decimals), label], none].concat(d.discharges ? [none, none] : []));
             return;
           }
           setStats([
             [money(b.money, d.decimals), label],
             [kwh(b.charged), actionName('charge')],
-            d.discharges ? [kwh(b.discharged), actionName('discharge')] : none,
-            d.discharges && sel === null && b.charged > 0 ? [pct((100 * b.discharged) / b.charged), cap(t('efficiency'))] : none,
-          ]);
+          ].concat(d.discharges ? [
+            [kwh(b.discharged), actionName('discharge')],
+            sel === null && b.charged > 0 ? [pct((100 * b.discharged) / b.charged), cap(t('efficiency'))] : none,
+          ] : []));
           return;
         }
         if (sel === null) {
@@ -367,7 +372,7 @@
         if (d.discharges) lines = lines.concat(lines.slice(1).map(function (g) { return -g; }));
         lines.forEach(function (g) {
           el('line', { x1: X0, x2: X1, y1: y(g), y2: y(g), class: g === 0 ? 'zero' : 'grid' }, svg);
-          el('text', { x: X0 - 4, y: y(g) + 3, 'text-anchor': 'end', class: 'tick' }, svg, kwhFmt.format(Math.abs(g)).replace(/[.,]0$/, ''));
+          el('text', { x: X0 - 4, y: y(g) + 3, 'text-anchor': 'end', class: 'tick' }, svg, kwhFmt[1].format(Math.abs(g)).replace(/[.,]0$/, ''));
         });
         var monthFmt = new Intl.DateTimeFormat(lang, { month: 'narrow', timeZone: 'UTC' });
         var labelFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'numeric', timeZone: 'UTC' });

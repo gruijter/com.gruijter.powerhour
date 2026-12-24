@@ -72,7 +72,8 @@ const fakeDriver = async (Driver, { devices = [], evChargers = 0, grid = null } 
     getDevices: () => devices,
     setupRoles: async () => null,
   });
-  const base = Object.getPrototypeOf(Driver.prototype);
+  let base = Object.getPrototypeOf(Driver.prototype);
+  for (let up = base; up; up = Object.getPrototypeOf(up)) if (Object.prototype.hasOwnProperty.call(up, 'onInit')) base = up;
   const { onInit } = base;
   base.onInit = async () => {};
   await Driver.prototype.onInit.call(driver);
@@ -662,6 +663,85 @@ const manifestIds = (driverId) => {
     const result = await s.handlers.setup_set(values(view));
     assert.strictEqual(result.next, 'repair_start');
     assert.strictEqual(s.handlers.showView, undefined);
+  });
+
+  await test('repair: the same source keeps Watt and daily reset as they are, another source starts fresh', async () => {
+    const driver = await fakeDriver(PowerDriver);
+    const sources = {
+      plug: { id: 'plug', name: 'Plug', capabilities: ['measure_power', 'meter_power'] },
+      other: { id: 'other', name: 'Other', capabilities: ['measure_power', 'meter_power'] },
+    };
+    driver._setupSourceDevice = async (settings) => sources[settings.homey_device_id];
+    for (const [watt, reset] of [[true, false], [false, true], [false, false]]) {
+      const own = {
+        source_device_type: 'Homey device', homey_device_id: 'plug', use_measure_source: watt, homey_device_daily_reset: reset, tariff_update_group: 1,
+      };
+      const device = { getName: () => 'Hairdryer', getSettings: () => own, getStoreValue: () => null };
+      const viewOf = async (id) => {
+        const s = session();
+        PairSetup.registerRepair(driver, s, device, async () => [], driver.sourceSettingIds());
+        s.handlers.list_devices_selection([{ name: sources[id].name, settings: driver.getDeviceSettings(sources[id]) }]);
+        return s.handlers.setup_get();
+      };
+      const same = await viewOf('plug');
+      assert.deepStrictEqual([byId(same, 'use_measure_source').value, byId(same, 'homey_device_daily_reset').value], [watt, reset]);
+      assert.strictEqual((await viewOf('other')).settings.find((x) => x.id === 'use_measure_source').value, false);
+    }
+  });
+
+  await test('repair shows the meter chosen by hand', async () => {
+    const driver = await fakeDriver(PowerDriver);
+    delete driver.setupRoles;
+    const source = {
+      id: 'src', name: 'CT', capabilities: ['measure_power', 'meter_power', 'meter_power.imported'], capabilitiesObj: {},
+    };
+    ['meter_power', 'meter_power.imported'].forEach((id) => Object.assign(source.capabilitiesObj, { [id]: { id, title: id, units: 'kWh' } }));
+    driver._setupSourceDevice = async () => source;
+    const own = { source_device_type: 'Homey device', homey_device_id: 'src', use_measure_source: false };
+    const stored = { sourceId: 'src', caps: { p1: 'meter_power.imported' } };
+    const device = { getName: () => 'WTW', getSettings: () => own, getStoreValue: (key) => (key === 'sourceCaps' ? stored : null) };
+    const s = session();
+    PairSetup.registerRepair(driver, s, device, async () => [], driver.sourceSettingIds());
+    s.handlers.list_devices_selection([{ name: 'CT', settings: driver.getDeviceSettings(source) }]);
+    const view = await s.handlers.setup_get();
+    assert.strictEqual(view.roles.items.find((item) => item.key === 'p1').selected, 'meter_power.imported');
+  });
+
+  await test('repair shows the present value of every setting, from every choice, for every driver', async () => {
+    const names = ['appliance', 'battery', 'evCharger', 'gas', 'grid', 'heat', 'power', 'solar', 'water'];
+    const other = (def) => {
+      if (def.type === 'checkbox') return !def.value;
+      if (def.type === 'number') return (Number(def.value) || 0) + (def.max !== undefined && (Number(def.value) || 0) + 1 > def.max ? -1 : 1);
+      if (def.type === 'dropdown') return ((def.values || []).find((v) => v.id !== def.value) || {}).id;
+      return 'text';
+    };
+    const wrong = [];
+    let checked = 0;
+    for (const name of names) {
+      // eslint-disable-next-line global-require
+      const driver = await fakeDriver(require(`../../drivers/${name}/driver`));
+      const defs = PairSetup.settingDefs(driver);
+      const own = {};
+      Object.entries(defs).forEach(([id, def]) => {
+        const value = other(def);
+        if (value !== undefined) own[id] = value;
+      });
+      Object.assign(own, { source_device_type: 'Homey device', homey_device_id: 'src', homey_device_name: 'Src' }, { tariff_update_group: 1, start_date: '0301' }, own.distribution ? { distribution: 'NL_AVG', budget: '1234' } : {});
+      const device = { getName: () => name, getSettings: () => own, getStoreValue: () => null };
+      const listed = driver.getDeviceSettings ? driver.getDeviceSettings({ id: 'src', name: 'Src', capabilities: [] }) : { homey_device_id: 'src' };
+      for (const from of ['settings', 'list']) {
+        const s = session();
+        PairSetup.registerRepair(driver, s, device, async () => [], driver.sourceSettingIds());
+        if (from === 'list') s.handlers.list_devices_selection([{ name: 'Src', settings: { ...listed } }]);
+        const view = await s.handlers.setup_get();
+        const shown = view.settings.filter((x) => defs[x.id] && own[x.id] !== undefined);
+        checked += shown.length;
+        wrong.push(...shown.filter((x) => String(x.value) !== String(own[x.id]))
+          .map((x) => `${name}.${x.id} (${from}): ${x.value} instead of ${own[x.id]}`));
+      }
+    }
+    assert.ok(checked > 100, `only ${checked} checked`);
+    assert.deepStrictEqual(wrong, []);
   });
 
   await test('pairing with found meters: daily reset still asked, grid needs export found too', async () => {
