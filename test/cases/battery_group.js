@@ -59,8 +59,14 @@ const maxW = (b, dir) => Math.max(...b[dir].map((s) => s.power));
 
 const deviceFor = (id, minProfit, driver, over = {}) => {
   const settings = { minProfit, groupPlan: true, batterySplit: 'efficient' };
+  const store = {};
   const d = Object.assign(Object.create(BatDevice.prototype), {
     settings,
+    store,
+    getStoreValue: (key) => store[key],
+    setStoreValue: async (key, value) => {
+      store[key] = value;
+    },
     changes: [],
     soc: 50,
     initTm: 1,
@@ -173,8 +179,10 @@ const profitsOf = (devices) => devices.map((d) => d.settings.minProfit);
     devices[1].replanGroup = async () => {};
     await flows.set_battery_cost({ cost: 'profit', value: 0.07 });
     assert.deepStrictEqual(profitsOf(devices), [0.07, 0.07, 0.1]);
+    flows.device = devices[0];
     await flows.syncMinProfit(0.02);
     assert.deepStrictEqual(profitsOf(devices), [0.02, 0.02, 0.1]);
+    flows.device = devices[1];
 
     await flows.set_battery_cost({ cost: 'wear', value: 0.03 });
     assert.strictEqual(devices[0].settings.wearCost, undefined, 'wear stays per battery');
@@ -190,6 +198,114 @@ const profitsOf = (devices) => devices.map((d) => d.settings.minProfit);
     const oldSettings = { ...devices[0].settings };
     await devices[0].onSettings({ oldSettings, newSettings: { ...oldSettings, minProfit: 0.04 }, changedKeys: ['minProfit'] });
     assert.strictEqual(devices[1].settings.minProfit, 0.04);
+  });
+
+  await test('old ROI cards: only those of the first battery set the group value, and only its first card', async () => {
+    const { devices } = groupOf(0.2, 0.2);
+    const planned = [];
+    const flowsFor = (device, deltas) => {
+      device.homey.app = { new_roi_strategy: { getArgumentValues: async () => deltas.map((minPriceDelta) => ({ minPriceDelta })) } };
+      return Object.assign(Object.create(BatFlows.prototype), {
+        device,
+        planTokens: async () => {
+          planned.push(profitsOf(devices));
+          return null;
+        },
+        triggerPlanPowerFlow: async () => {},
+      });
+    };
+    const a = flowsFor(devices[0], [0.1, 0.03]);
+    const b = flowsFor(devices[1], [0.05]);
+    await Promise.all([a.triggerNewPlanFlow({ quick: true }), b.triggerNewPlanFlow({ quick: true })]);
+    await b.find_roi_strategy({ minPriceDelta: 0.05 });
+    assert.deepStrictEqual(profitsOf(devices), [0.1, 0.1]);
+    assert.strictEqual(planned.length, 4);
+    assert.ok(devices.every((d) => d.changes.length === 1), 'set once');
+
+    devices[1].settings.groupPlan = false;
+    await b.find_roi_strategy({ minPriceDelta: 0.05 });
+    assert.deepStrictEqual(profitsOf(devices), [0.1, 0.05], 'outside the group its own card counts');
+  });
+
+  await test('flow with the value this battery already has: still goes to the group', async () => {
+    const { devices } = groupOf(0.1, 0.05);
+    let replans = 0;
+    devices[1].replanGroup = async () => {
+      replans += 1;
+    };
+    const flows = Object.assign(Object.create(BatFlows.prototype), { device: devices[1] });
+    await flows.set_battery_cost({ cost: 'profit', value: 0.05 });
+    assert.deepStrictEqual(profitsOf(devices), [0.05, 0.05]);
+    assert.strictEqual(replans, 1);
+    await flows.set_battery_cost({ cost: 'profit', value: 0.05 });
+    assert.strictEqual(replans, 1, 'nothing changed: no new plan');
+  });
+
+  await test('repair: the other batteries plan again after the value is saved', async () => {
+    const { devices } = groupOf(0.1, 0.1);
+    const [a, b] = devices;
+    const timers = [];
+    const replanned = [];
+    a.homey.setTimeout = (fn, ms) => timers.push({ fn, ms });
+    devices.forEach((d) => {
+      d.replan = async () => replanned.push([d.getName(), ...profitsOf(devices)]);
+    });
+    const oldSettings = { ...a.settings };
+    await a.onSettings({ oldSettings, newSettings: { ...oldSettings, minProfit: 0.04 }, changedKeys: ['minProfit'] });
+    a.restartDevice = async () => {};
+    assert.deepStrictEqual(replanned, [], 'not before it is saved');
+    a.settings.minProfit = 0.04;
+    b.lastPlanKey = 'old';
+    const late = timers.filter((x) => x.ms > 0);
+    assert.strictEqual(late.length, 1);
+    late[0].fn();
+    await new Promise((resolve) => {
+      setImmediate(resolve);
+    });
+    assert.deepStrictEqual(replanned, [['b1', 0.04, 0.04]]);
+    assert.strictEqual(b.lastPlanKey, null);
+  });
+
+  await test('changed in mode device: goes to the group on return, unless the group got a newer value', async () => {
+    const outside = async () => {
+      const { driver, devices } = groupOf(0.05, 0.05);
+      const mode = { b0: 'smart', b1: 'smart' };
+      devices.forEach((d) => {
+        d.getBatteryMode = () => mode[d.getName()];
+        d.replanGroup = async () => {};
+      });
+      for (const d of devices) await d.joinGroup();
+      mode.b1 = 'device';
+      devices[1].groupJoined = false;
+      return { driver, devices, mode };
+    };
+    const back = async ({ devices, mode }) => {
+      mode.b1 = 'smart';
+      await devices[1].joinGroup();
+      assert.ok(!devices[1].store.minProfitChanged);
+      return profitsOf(devices);
+    };
+    const flowOf = (device) => Object.assign(Object.create(BatFlows.prototype), { device });
+
+    const byFlow = await outside();
+    await flowOf(byFlow.devices[1]).set_battery_cost({ cost: 'profit', value: 0.1 });
+    assert.deepStrictEqual(profitsOf(byFlow.devices), [0.05, 0.1]);
+    assert.deepStrictEqual(await back(byFlow), [0.1, 0.1]);
+
+    const byRepair = await outside();
+    const b = byRepair.devices[1];
+    await b.onSettings({ oldSettings: { ...b.settings }, newSettings: { ...b.settings, minProfit: 0.1 }, changedKeys: ['minProfit'] });
+    b.settings.minProfit = 0.1;
+    assert.deepStrictEqual(await back(byRepair), [0.1, 0.1]);
+
+    const newer = await outside();
+    await flowOf(newer.devices[1]).set_battery_cost({ cost: 'profit', value: 0.1 });
+    await flowOf(newer.devices[0]).set_battery_cost({ cost: 'profit', value: 0.02 });
+    assert.deepStrictEqual(await back(newer), [0.02, 0.02]);
+
+    const unchanged = await outside();
+    unchanged.devices[0].settings.minProfit = 0.02;
+    assert.deepStrictEqual(await back(unchanged), [0.02, 0.02]);
   });
 
   console.log(failed ? `\n${failed} failed` : '\nall ok');

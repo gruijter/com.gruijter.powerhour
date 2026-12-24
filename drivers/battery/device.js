@@ -76,6 +76,8 @@ const highest = bound(Math.max);
 
 const deviceSpecifics = { planIntervalMin: 15 };
 
+const SETTINGS_SAVED_MS = 2000;
+
 class BatDevice extends GenericDevice {
 
   async onInit() {
@@ -311,7 +313,12 @@ class BatDevice extends GenericDevice {
     if (other) await this.adoptGroupSettings(other);
     const ref = group[0];
     const joined = group.find((d) => d !== this && d.groupJoined) || ref;
-    if (joined && joined !== this) await this.adoptMinProfit(joined.getSettings().minProfit);
+    if (this.getStoreValue('minProfitChanged')) {
+      await this.setStoreValue('minProfitChanged', false).catch((err) => this.error(err));
+      if (await this.driver.syncMinProfit(this, this.getSettings().minProfit)) {
+        this.replanGroup('minimum profit').catch((err) => this.error(err));
+      }
+    } else if (joined && joined !== this) await this.adoptMinProfit(joined.getSettings().minProfit);
     if (!ref || ref === this) return;
     const mode = ref.getBatteryMode();
     const until = ref.tempMode ? ref.tempMode.until : null;
@@ -319,6 +326,11 @@ class BatDevice extends GenericDevice {
     await this.setBatteryMode(mode, `group of ${ref.getName()}`, 0, {
       sync: false, until, previousMode: until ? ref.tempMode.previousMode : null,
     });
+  }
+
+  async keepMinProfitForGroup() {
+    if (this.getSettings().groupPlan === false || this.getBatteryMode() !== 'device') return;
+    await this.setStoreValue('minProfitChanged', true).catch((err) => this.error(err));
   }
 
   async adoptMinProfit(minProfit) {
@@ -551,8 +563,13 @@ class BatDevice extends GenericDevice {
     if (changedKeys.every((key) => key === 'xomTarget')) return true;
     const result = await super.onSettings({ newSettings, changedKeys });
     if (changedKeys.includes('batCapacity')) await this.rescaleEfficiency(oldSettings.batCapacity, newSettings.batCapacity);
-    if (changedKeys.includes('minProfit') && newSettings.groupPlan !== false && this.getBatteryMode() !== 'device') {
-      await this.driver.syncMinProfit(this, newSettings.minProfit);
+    if (changedKeys.includes('minProfit') && newSettings.groupPlan !== false) {
+      if (this.getBatteryMode() === 'device') await this.setStoreValue('minProfitChanged', true).catch((err) => this.error(err));
+      else if (await this.driver.syncMinProfit(this, newSettings.minProfit)) {
+        this.homey.setTimeout(() => {
+          this.replanGroup('minimum profit', { self: false }).catch((err) => this.error(err));
+        }, SETTINGS_SAVED_MS);
+      }
     }
     if (changedKeys.includes('batterySplit')) {
       const members = this.inGroup() ? [this, ...this.driver.groupDevices().filter((d) => d !== this)] : [this];
@@ -822,7 +839,7 @@ class BatDevice extends GenericDevice {
     await this.updatePlan();
   }
 
-  async replanGroup(reason) {
+  async replanGroup(reason, { self = true } = {}) {
     const members = this.planGroup() || [this];
     members.forEach((d) => {
       LoadSpread.urgentFrom(this, d);
@@ -830,7 +847,7 @@ class BatDevice extends GenericDevice {
       d.lastPlanKey = null;
       d.groupPlans = null;
     });
-    for (const d of members) await d.replan(reason).catch((err) => d.error(err));
+    for (const d of members.filter((m) => self || m !== this)) await d.replan(reason).catch((err) => d.error(err));
   }
 
   async poll() {

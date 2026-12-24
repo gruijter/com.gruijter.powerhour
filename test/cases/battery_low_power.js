@@ -65,5 +65,29 @@ Object.entries({ light, lp }).forEach(([name, planner]) => {
   });
 });
 
+test('light: tiny surplus while grid charging pays: a small charge costs about its efficient energy', () => {
+  const p = [...Array(8).fill(0.1), ...Array(8).fill(0.45)];
+  const base = {
+    prices: p, exportPrices: p.map((x) => x - 0.005), priceInterval: 15, minPriceDelta: 0.03, wearCost: 0.07, soc: 40, ...sessy,
+  };
+  const scoreFor = (surplusW, power, block) => light.planEach({
+    ...base,
+    net: [...flatNet(8, 0, surplusW), ...flatNet(8, 700)],
+    candidates: [[Object.fromEntries(p.map((_, t) => [t, { power: t ? 0 : power, block: t ? 'idle' : block }]))]],
+  }).scores[0].cost;
+  const costPerKwh = (surplusW) => (scoreFor(surplusW, 108, 'charge') - scoreFor(surplusW, 0, 'idle')) / 0.027;
+  assert(Math.abs(costPerKwh(50) - costPerKwh(0)) < 0.02, `${costPerKwh(50)} vs ${costPerKwh(0)}`);
+});
+
+test('light: one step from a tiny surplus is planned as an efficient charge', () => {
+  const p = [0.1, ...Array(8).fill(0.45)];
+  [0, 50].forEach((surplusW) => {
+    const [first] = Object.values(light.plan({
+      prices: p, exportPrices: p.map((x) => x - 0.005), priceInterval: 15, minPriceDelta: 0.03, wearCost: 0.07, soc: 99.5, net: [...flatNet(1, 0, surplusW), ...flatNet(8, 700)], ...sessy,
+    }));
+    assert(first.block === 'charge' && first.power > 90 && first.power < 125, `${surplusW} W: ${first.block} ${first.power}`);
+  });
+});
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exitCode = failed ? 1 : 0;

@@ -223,12 +223,20 @@ class BatteryDriver extends GenericDriver {
     }
   }
 
+  leadsGroup(device) {
+    const group = this.byId(this.groupDevices());
+    return !group.includes(device) || group[0] === device;
+  }
+
   async syncMinProfit(origin, minProfit) {
     const group = this.groupDevices();
-    if (!group.includes(origin)) return;
-    for (const d of group.filter((x) => x !== origin && x.getSettings().minProfit !== minProfit)) {
-      await d.adoptMinProfit(minProfit);
+    if (!group.includes(origin)) return false;
+    for (const d of this.getDevices().filter((x) => !group.includes(x) && x.getStoreValue('minProfitChanged'))) {
+      await d.setStoreValue('minProfitChanged', false).catch((err) => d.error(err));
     }
+    const others = group.filter((x) => x !== origin && x.getSettings().minProfit !== minProfit);
+    for (const d of others) await d.adoptMinProfit(minProfit);
+    return others.length > 0;
   }
 
   xomW() {
