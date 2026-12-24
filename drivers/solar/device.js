@@ -36,7 +36,7 @@ const FileStore = require('../../lib/helpers/FileStore');
 const DayLog = require('../../lib/helpers/DayLog');
 
 const DAY_LOG_VERSION = 2;
-const HISTORY_VERSION = 2;
+const HISTORY_VERSION = 3;
 const BOOTSTRAP_THRESHOLD_DAYS = 14;
 const SCALE_SHARE = 0.5;
 

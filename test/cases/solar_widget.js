@@ -262,6 +262,30 @@ test('history: a meter jump above peak x 12 h is no yield', async () => {
   assert.strictEqual(a.loggedDay(Y, 0).kwh, 0);
 });
 
+test('history: panels measured in Watt get their days from the power log', async () => {
+  const { a, drivers } = rig();
+  drivers.solar = [a];
+  const jan1 = Date.UTC(Y, 0, 1);
+  const end = Date.UTC(Y, M, D);
+  const values = [];
+  for (let t = jan1; t < end; t += 6 * HOUR) values.push({ t: new Date(t).toISOString(), v: { 6: 300, 12: 200 }[new Date(t).getUTCHours()] || 0 });
+  const logs = { 'homey:device:plug:energy_power': { year: { step: 6 * HOUR, values } } };
+  a.ownMeterCaps = () => ['meter_power_hidden'];
+  a.getSettings = () => ({ use_measure_source: true, homey_device_id: 'plug', peakPower: 1000 });
+  const homey = { drivers: { getDriver: (id) => ({ getDevices: () => drivers[id] || [] }) } };
+  await SolarHistory.fill({ homey, getDevices: () => drivers.solar }, fakeApi(logs));
+  if (D + 31 * M < 4) return;
+  assert.strictEqual(a.loggedDay(Y, 0).kwh, 3);
+  assert.strictEqual(a.loggedDay(Y, 2).kwh, 3);
+});
+
+test('energy from power: split buckets, nothing outside the log', () => {
+  const buckets = [{ t: 6 * HOUR, end: 12 * HOUR, w: 100 }, { t: 0, end: 6 * HOUR, w: 1000 }];
+  const kwh = SolarHistory.energyValues(buckets, [-HOUR, 0, 3 * HOUR, 6 * HOUR, 9 * HOUR, 12 * HOUR, 13 * HOUR]);
+  assert.deepStrictEqual(kwh.map((v) => (v === null ? null : Math.round(v * 1000) / 1000)), [null, 0, 3, 6, 6.3, 6.6, null]);
+  assert.strictEqual(SolarHistory.energyValues([], [0]), null);
+});
+
 test('series: forecast capped at the peak', () => {
   const s = getSolarSeries(forecastData, new Array(96).fill(5), new Date(dayStart.getTime() + 6 * HOUR), new Date(dayStart.getTime() + 18 * HOUR), [], 1000);
   assert.strictEqual(Math.max(...s.forecast), 1000);

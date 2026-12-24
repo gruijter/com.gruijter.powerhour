@@ -399,7 +399,7 @@
         W = settings.shape !== 'normal' ? 480 : 320;
         var CH = settings.shape !== 'normal' ? 110 : 140;
         var bars = isBars(d);
-        var X1 = bars ? W - 4 : W - 26;
+        var X1 = bars ? W - 4 : W - 32;
         var missing = !d || !d[KIND];
         var known = !missing && (bars ? d.bars.some(function (b) { return b && typeof b.charged === 'number'; }) : !!d.price);
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (TOP + CH + AXIS));
