@@ -145,10 +145,16 @@ FileStore.open = async () => ({ get: () => null, set: () => {}, flush: async () 
     ...logOf('homey:device:plug:measure_power.in', () => 100), ...logOf('homey:device:plug:measure_power.out', () => 50),
   }), 2.4, 1.2));
 
-  await test('battery power without a sign: unknown', async () => {
-    const { dev } = batteryRig({ soc: 'x', newMeasurePower: 'measure_power', chargingState: 'battery_charging_state' }, logOf(POWER, (t) => Math.abs(twoWay(t))));
-    await BatteryDayLog.fill(dev);
-    assert.strictEqual(BatteryDayLog.loggedDay(dev, YEAR, 1), null);
+  await test('battery power without a reliable sign: unknown', async () => {
+    const cases = [
+      [{ soc: 'x', newMeasurePower: 'measure_power' }, (t) => Math.abs(twoWay(t))],
+      [{ soc: 'x', newMeasurePower: 'measure_power', chargingState: 'battery_charging_state' }, twoWay],
+    ];
+    for (const [group, value] of cases) {
+      const { dev } = batteryRig(group, logOf(POWER, value));
+      await BatteryDayLog.fill(dev);
+      assert.strictEqual(BatteryDayLog.loggedDay(dev, YEAR, 1), null);
+    }
   });
 
   await test('grid in Watt: import and export split', async () => {
@@ -159,6 +165,28 @@ FileStore.open = async () => ({ get: () => null, set: () => {}, flush: async () 
     if (days.length < 3) return;
     const day = GridDayLog.loggedDay(dev, YEAR, 1);
     assert.deepStrictEqual([day.imported, day.exported], [6, 3]);
+  });
+
+  await test('update: only sources measured in Watt are filled again', () => {
+    const pending = (log, key, stored, group, settings = {}, live = false) => {
+      const { dev, store } = batteryRig(group, {});
+      const own = { homey_device_id: 'plug', source_device_type: 'Homey device', ...settings };
+      Object.assign(dev, { getSettings: () => own, sourceMeterLive: () => live });
+      store[key] = stored;
+      return log.historyPending(dev);
+    };
+    const bat = {
+      soc: 'x', newMeasurePower: 'measure_power', meterCharging: 'a', meterDischarging: 'b',
+    };
+    assert.strictEqual(pending(EvDayLog, 'evDayLogFilled', 2, { p1: 'meter_power', measure: 'measure_power' }), false);
+    assert.strictEqual(pending(EvDayLog, 'evDayLogFilled', 2, { measure: 'measure_power' }), true);
+    assert.strictEqual(pending(EvDayLog, 'evDayLogFilled', 4, { measure: 'measure_power' }), false);
+    assert.strictEqual(pending(EvDayLog, 'evDayLogFilled', undefined, { p1: 'meter_power' }), true);
+    assert.strictEqual(pending(BatteryDayLog, 'batteryDayLogFilled', 2, bat, {}, true), false);
+    assert.strictEqual(pending(BatteryDayLog, 'batteryDayLogFilled', 2, bat), true);
+    assert.strictEqual(pending(BatteryDayLog, 'batteryDayLogFilled', 1, bat, {}, true), true);
+    assert.strictEqual(pending(GridDayLog, 'gridDayLogFilled', 1, { p1: 'meter_power' }), false);
+    assert.strictEqual(pending(GridDayLog, 'gridDayLogFilled', 1, null, { use_measure_source: true }), true);
   });
 
   console.log(failed ? `\n${failed} failed` : '\nall ok');

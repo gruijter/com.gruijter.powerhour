@@ -37,6 +37,7 @@ const DayLog = require('../../lib/helpers/DayLog');
 
 const DAY_LOG_VERSION = 2;
 const HISTORY_VERSION = 4;
+const METER_HISTORY_VERSION = 2;
 const BOOTSTRAP_THRESHOLD_DAYS = 14;
 const SCALE_SHARE = 0.5;
 
@@ -1135,7 +1136,8 @@ class SolarDevice extends GenericDevice {
   }
 
   historyPending() {
-    return this.getStoreValue('dayLogFilled') !== HISTORY_VERSION;
+    const filled = this.getStoreValue('dayLogFilled');
+    return filled !== HISTORY_VERSION && !(filled >= METER_HISTORY_VERSION && !this.getSettings().use_measure_source);
   }
 
   async setHistoryDone() {

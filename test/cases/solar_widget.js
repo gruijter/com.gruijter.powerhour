@@ -319,6 +319,21 @@ test('history: chosen Watt value also when the source was not found yet', async 
   assert.strictEqual(a.loggedDay(Y, 1).kwh, 2.4);
 });
 
+test('history: after an update only panels measured in Watt are filled again', () => {
+  const { a } = rig();
+  const settings = {};
+  a.getSettings = () => settings;
+  a.store.dayLogFilled = 2;
+  assert.strictEqual(a.historyPending(), false);
+  settings.use_measure_source = true;
+  assert.strictEqual(a.historyPending(), true);
+  a.store.dayLogFilled = 4;
+  assert.strictEqual(a.historyPending(), false);
+  settings.use_measure_source = false;
+  a.store.dayLogFilled = undefined;
+  assert.strictEqual(a.historyPending(), true);
+});
+
 test('history: known own use and money of an estimated day stay, in proportion to the yield', async () => {
   const { a, drivers } = rig();
   drivers.solar = [a];
