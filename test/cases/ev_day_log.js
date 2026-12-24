@@ -2,11 +2,13 @@
 
 'use strict';
 
-// Unit cases for lib/helpers/EvDayLog.js: the history of a charger measured in Watt.
+// Unit cases for EvDayLog, BatteryDayLog and GridDayLog: the history of a source measured in Watt.
 // Run: node test/cases/ev_day_log.js
 
 const assert = require('assert');
+const BatteryDayLog = require('../../lib/helpers/BatteryDayLog');
 const EvDayLog = require('../../lib/helpers/EvDayLog');
+const GridDayLog = require('../../lib/helpers/GridDayLog');
 const SolarHistory = require('../../lib/helpers/SolarHistory');
 
 const HOUR = 3600 * 1000;
@@ -74,25 +76,41 @@ FileStore.open = async () => ({ get: () => null, set: () => {}, flush: async () 
   const { days } = SolarHistory.bounds(YEAR, 'UTC');
 
   await test('charger measured in Watt: days from the power log', async () => {
-    const { dev, store } = rig({ use_measure_source: true }, logOf(POWER, night));
+    const { dev, store } = rig({}, logOf(POWER, night));
+    dev.sourceCapGroup = { p1: null, measure: 'measure_power' };
     assert.ok(EvDayLog.historyPending(dev));
     await EvDayLog.fill(dev);
     if (days.length < 3) return;
     assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).charged, 12);
     assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).discharged, 0);
-    assert.strictEqual(store.evDayLogFilled, 3);
+    assert.strictEqual(store.evDayLogFilled, 4);
   });
 
-  await test('own Watt capability of the source', async () => {
-    const { dev } = rig({ use_measure_source: true }, logOf('homey:device:plug:measure_power.ev', night));
-    dev.sourceWattCap = 'measure_power.ev';
+  await test('repaired from Watt to a kWh meter: the meter counts, not the old Watt setting', async () => {
+    const { dev } = rig({ use_measure_source: true }, { ...logOf(POWER, night), ...logOf('homey:device:plug:meter_power', (t) => (t - JAN1) / (24 * HOUR)) });
+    dev.sourceCapGroup = { p1: 'meter_power', measure: 'measure_power' };
     await EvDayLog.fill(dev);
     if (days.length < 3) return;
-    assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).charged, 12);
+    assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).charged, 1);
+  });
+
+  await test('standby below 0 W is 0 kWh, not unknown', async () => {
+    const { dev } = rig({}, logOf(POWER, () => -5));
+    dev.sourceCapGroup = { measure: 'measure_power' };
+    await EvDayLog.fill(dev);
+    if (days.length < 3) return;
+    assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).charged, 0);
+  });
+
+  await test('charger not found yet: tried again, not marked done', async () => {
+    const { dev, store } = rig({}, logOf(POWER, night));
+    assert.strictEqual((await EvDayLog.fill(dev)).retry, true);
+    assert.strictEqual(store.evDayLogFilled, undefined);
   });
 
   await test('V2X in Watt: unknown, charging and discharging can not be split', async () => {
-    const { dev } = rig({ use_measure_source: true, v2x: true }, logOf(POWER, night));
+    const { dev } = rig({ v2x: true }, logOf(POWER, night));
+    dev.sourceCapGroup = { measure: 'measure_power' };
     await EvDayLog.fill(dev);
     assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1), null);
   });
@@ -103,6 +121,44 @@ FileStore.open = async () => ({ get: () => null, set: () => {}, flush: async () 
     await EvDayLog.fill(dev);
     if (days.length < 3) return;
     assert.strictEqual(EvDayLog.loggedDay(dev, YEAR, 1).charged, 1);
+  });
+
+  const twoWay = (t) => ({ 6: 1000, 18: -500 }[new Date(t).getUTCHours()] || 0);
+  const batteryRig = (group, logs, extra = {}) => {
+    const { dev, store } = rig({}, logs);
+    return { store, dev: Object.assign(dev, { sourceCapGroup: group, sourceMeterLive: () => false, counterJumps: () => [] }, extra) };
+  };
+  const checkBattery = async ({ dev }, charged, discharged) => {
+    await BatteryDayLog.fill(dev);
+    if (days.length < 3) return;
+    const day = BatteryDayLog.loggedDay(dev, YEAR, 1);
+    assert.deepStrictEqual([day.charged, day.discharged, day.est], [charged, discharged, true]);
+  };
+
+  await test('battery in Watt: charging and discharging split', () => checkBattery(batteryRig({ soc: 'x', newMeasurePower: 'measure_power' }, logOf(POWER, twoWay)), 6, 3));
+
+  await test('battery in Watt, sign turned', () => checkBattery(
+    batteryRig({ soc: 'x', power: 'measure_power.battery' }, logOf('homey:device:plug:measure_power.battery', (t) => -twoWay(t)), { sourcePowerInvert: true }), 6, 3,
+  ));
+
+  await test('battery with a Watt value per direction', () => checkBattery(batteryRig({ soc: 'x', chargePower: 'measure_power.in', dischargePower: 'measure_power.out' }, {
+    ...logOf('homey:device:plug:measure_power.in', () => 100), ...logOf('homey:device:plug:measure_power.out', () => 50),
+  }), 2.4, 1.2));
+
+  await test('battery power without a sign: unknown', async () => {
+    const { dev } = batteryRig({ soc: 'x', newMeasurePower: 'measure_power', chargingState: 'battery_charging_state' }, logOf(POWER, (t) => Math.abs(twoWay(t))));
+    await BatteryDayLog.fill(dev);
+    assert.strictEqual(BatteryDayLog.loggedDay(dev, YEAR, 1), null);
+  });
+
+  await test('grid in Watt: import and export split', async () => {
+    const { dev, store } = rig({ source_device_type: 'Homey device', use_measure_source: true }, logOf(POWER, twoWay));
+    dev.directionalLastWatt = 5;
+    await GridDayLog.fill(dev);
+    assert.strictEqual(store.gridDayLogFilled, 2);
+    if (days.length < 3) return;
+    const day = GridDayLog.loggedDay(dev, YEAR, 1);
+    assert.deepStrictEqual([day.imported, day.exported], [6, 3]);
   });
 
   console.log(failed ? `\n${failed} failed` : '\nall ok');

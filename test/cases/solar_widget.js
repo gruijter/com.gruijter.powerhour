@@ -286,6 +286,55 @@ test('energy from power: split buckets, nothing outside the log', () => {
   assert.strictEqual(SolarHistory.energyValues([], [0]), null);
 });
 
+test('energy from power: days touching a gap of a day or more are unknown, short gaps are not', () => {
+  const D24 = 24 * HOUR;
+  const bucketsOf = (skip) => Array.from({ length: 24 }, (_, k) => ({ t: k * 6 * HOUR, end: (k + 1) * 6 * HOUR, w: 1000 })).filter((_, k) => !skip.includes(k));
+  const at = Array.from({ length: 7 }, (_, d) => d * D24);
+  const daysOf = (skip) => {
+    const days = at.slice(0, 6).map((ms, doy) => ({ doy, ms, next: ms + D24 }));
+    const found = SolarHistory.dayDeltas([SolarHistory.energyValues(bucketsOf(skip), at)], days, at, 500);
+    return days.map(({ doy }) => (found.has(doy) ? found.get(doy).kwh : null));
+  };
+  assert.deepStrictEqual(daysOf([]), [24, 24, 24, 24, 24, 24]);
+  assert.deepStrictEqual(daysOf([6, 7, 8, 9, 10, 11, 12]), [24, null, null, null, 24, 24]);
+  assert.deepStrictEqual(daysOf([8, 9, 10, 11]), [24, 24, null, 24, 24, 24]);
+  assert.deepStrictEqual(daysOf([8, 9]), [24, 24, 12, 24, 24, 24]);
+});
+
+test('history: chosen Watt value also when the source was not found yet', async () => {
+  const { a, drivers } = rig();
+  drivers.solar = [a];
+  const jan1 = Date.UTC(Y, 0, 1);
+  const flat = (w) => {
+    const values = [];
+    for (let t = jan1; t < Date.UTC(Y, M, D); t += 6 * HOUR) values.push({ t: new Date(t).toISOString(), v: w });
+    return { year: { step: 6 * HOUR, values } };
+  };
+  a.store.sourceCaps = { sourceId: 'inv', caps: { watt: 'measure_power.pv' } };
+  a.ownMeterCaps = () => ['meter_power_hidden'];
+  a.getSettings = () => ({ use_measure_source: true, homey_device_id: 'inv', peakPower: 1000 });
+  const homey = { drivers: { getDriver: (id) => ({ getDevices: () => drivers[id] || [] }) } };
+  await SolarHistory.fill({ homey, getDevices: () => drivers.solar }, fakeApi({ 'homey:device:inv:energy_power': flat(300), 'homey:device:inv:measure_power.pv': flat(100) }));
+  if (D + 31 * M < 4) return;
+  assert.strictEqual(a.loggedDay(Y, 1).kwh, 2.4);
+});
+
+test('history: known own use and money of an estimated day stay, in proportion to the yield', async () => {
+  const { a, drivers } = rig();
+  drivers.solar = [a];
+  const jan1 = Date.UTC(Y, 0, 1);
+  a.ownMeterCaps = () => ['meter_power_hidden'];
+  a.logDay({ year: Y, month: 0, day: 2 }, 6, 0.5, 1.2, false);
+  const homey = { drivers: { getDriver: (id) => ({ getDevices: () => drivers[id] || [] }) } };
+  await SolarHistory.fill({ homey, getDevices: () => drivers.solar }, fakeApi({
+    'homey:device:a:meter_power_hidden': meterLog(jan1, Date.UTC(Y, M, D), (t) => (new Date(t).getUTCHours() === 6 ? 3 : 0)),
+  }));
+  if (D + 31 * M < 4) return;
+  assert.deepStrictEqual(a.loggedDay(Y, 1), {
+    kwh: 3, own: 1.5, money: 0.6, est: true,
+  });
+});
+
 test('series: forecast capped at the peak', () => {
   const s = getSolarSeries(forecastData, new Array(96).fill(5), new Date(dayStart.getTime() + 6 * HOUR), new Date(dayStart.getTime() + 18 * HOUR), [], 1000);
   assert.strictEqual(Math.max(...s.forecast), 1000);

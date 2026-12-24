@@ -689,6 +689,20 @@ const manifestIds = (driverId) => {
     }
   });
 
+  await test('second repair in one session: the values saved in the first', async () => {
+    const driver = await fakeDriver(PowerDriver);
+    delete driver.setupRoles;
+    const source = { id: 'plug', name: 'Plug', capabilities: ['measure_power', 'meter_power'] };
+    driver._setupSourceDevice = async () => source;
+    let own = { source_device_type: 'Homey device', homey_device_id: 'plug', use_measure_source: true };
+    const device = { getName: () => 'Hairdryer', getSettings: () => ({ ...own }), getStoreValue: () => null };
+    const s = session();
+    PairSetup.registerRepair(driver, s, device, async () => [], driver.sourceSettingIds());
+    own = { ...own, use_measure_source: false };
+    s.handlers.list_devices_selection([{ name: 'Plug', settings: driver.getDeviceSettings(source) }]);
+    assert.strictEqual(byId(await s.handlers.setup_get(), 'use_measure_source').value, false);
+  });
+
   await test('repair shows the meter chosen by hand', async () => {
     const driver = await fakeDriver(PowerDriver);
     delete driver.setupRoles;
