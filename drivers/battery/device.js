@@ -97,7 +97,7 @@ class BatDevice extends GenericDevice {
       this.calibration = BatteryCalibration.createState(Date.now());
       await this.setStoreValue('batteryCalibration', this.calibration).catch(this.error);
     }
-    if (this.efficiency) this.efficiency.win = null;
+    if (this.efficiency) Object.assign(this.efficiency, { win: null, still: null });
     this.controlError = null;
     this.warningShown = undefined;
     this.controlState = {};
@@ -974,7 +974,7 @@ class BatDevice extends GenericDevice {
       batCapacity: settings.batCapacity * (1 - (r / 100)),
       ...BatterySplit.speedsFromSettings(settings),
       ...BatteryTaper.planLimits(this.taper, { capKwh: Number(settings.batCapacity) || 0, reservePct: r }),
-      idleW: BatteryEfficiency.standstillW(this.efficiency),
+      idleW: BatteryEfficiency.standstillW(this.efficiency, this.capacityRatio()),
     };
   }
 
@@ -1358,6 +1358,8 @@ class BatDevice extends GenericDevice {
     if (!samples || learned(this.efficiency)) return;
     state.win = null;
     state.still = null;
+    state.low = null;
+    state.meterStep = null;
     state.lastSoc = null;
     this.efficiency = state;
     this.log(`[Bat Eff] from Insights (24 h), ${samples} samples: ${BatteryEfficiency.describe(state)}`);
@@ -1391,6 +1393,10 @@ class BatDevice extends GenericDevice {
 
   batterySettings(settings = this.getSettings()) {
     return BatteryEfficiency.withProps(settings, this.batteryProps);
+  }
+
+  capacityRatio() {
+    return this.capacityKwh() / Number(this.getSettings().batCapacity) || 1;
   }
 
   capacityKwh() {

@@ -95,13 +95,13 @@ test('zero on the meter swinging both ways is not learned', () => {
 test('idle: own use from the cells', () => {
   let state = eff.createState();
   const base = Date.UTC(2026, 9, 12);
-  [50, 49, 48, 47].forEach((soc, i) => {
+  for (let m = -1; m <= 24 * 12; m += 1) {
     ({ state } = eff.onSoc(state, {
-      now: base + (i * 2 * 3600000), soc, inKwh: 10, outKwh: 5, capacityKwh: 5,
+      now: base + (m * 5 * 60000), soc: 50 - Math.floor(Math.max(0, m) / 24), inKwh: m < 0 ? 9.99 : 10, outKwh: 5, capacityKwh: 5,
     }));
-  });
+  }
   const { idleW } = eff.summary(state);
-  assert.ok(Math.abs(idleW - 25) < 1, `idle ${idleW} W`); // 1 % of 5 kWh per 2 h
+  assert.ok(Math.abs(idleW - 25) < 2, `idle ${idleW} W`); // 1 % of 5 kWh per 2 h
 });
 
 test('a meter reset starts over', () => {

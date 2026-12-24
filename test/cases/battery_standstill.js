@@ -150,7 +150,7 @@ const feed = (rows, floorPct = 0) => rows.reduce((state, [h, soc, outKwh]) => ef
 }).state, null);
 
 test('learned: a steady fall at standstill gives its power', () => {
-  const rows = Array.from({ length: 121 }, (_, i) => [i / 10, 50 - Math.floor(i / 10), 5]);
+  const rows = [[-0.1, 50, 4.99], ...Array.from({ length: 121 }, (_, i) => [i / 10, 50 - Math.floor(i / 10), 5])];
   const w = eff.standstillW(feed(rows));
   assert.ok(Math.abs(w - 180) <= 20, `${w} W`);
 });
@@ -173,6 +173,167 @@ test('learned: sleeping at the reserve does not count', () => {
   const awake = Array.from({ length: 81 }, (_, i) => [i / 10, 30 - Math.floor(i / 10), 5]);
   const asleep = Array.from({ length: 400 }, (_, i) => [9 + (i / 10), 10, 6]);
   assert.strictEqual(eff.standstillW(feed([...awake, ...asleep], 10)), eff.standstillW(feed(awake, 10)));
+});
+
+// Battery with a true standstill use, discharge blocks and a meter that shows steps of `meterKwh`; SoC in whole %.
+const learn = ({
+  hours, dischargeW = () => 0, standstill = 0, capKwh = 10, meterKwh = 0.01, minutes = 1, floor = 0, gap = null, floorPct = 0, refill = null,
+}) => {
+  let state = null;
+  let kwh = capKwh * 0.95;
+  let out = 0;
+  let inKwh = 0;
+  for (let m = 0; m < hours * 60; m += 1) {
+    const h = m / 60;
+    const w = dischargeW(h);
+    if (w > 0 && kwh > (capKwh * floor) / 100) {
+      out += w / 60000;
+      kwh -= w / 60000;
+    } else if (kwh > (capKwh * floor) / 100) kwh -= standstill / 60000;
+    if ((refill && refill(h)) || kwh < capKwh * 0.02) {
+      inKwh += capKwh * 0.95 - kwh;
+      kwh = capKwh * 0.95;
+    }
+    if (m % minutes === 0 && !(gap && h > gap[0] && h < gap[1])) {
+      ({ state } = eff.onSoc(state, {
+        now: T0 + (m * 60000),
+        soc: Math.round((100 * kwh) / capKwh),
+        inKwh: Math.floor(inKwh / meterKwh) * meterKwh,
+        outKwh: Math.floor((out / meterKwh) + 1e-9) * meterKwh,
+        capacityKwh: capKwh,
+        floorPct,
+      }));
+    }
+  }
+  return state;
+};
+
+test('learned: discharging with coarse or late meters is no standstill use', () => {
+  [[200, 0.1], [120, 0.1], [80, 0.1], [40, 0.1], [200, 0.01], [40, 0.01], [300, 1]].forEach(([w, meterKwh]) => {
+    [1, 15, 60].forEach((minutes) => {
+      const found = eff.standstillW(learn({
+        hours: 240, dischargeW: () => w, meterKwh, minutes,
+      }));
+      assert.ok(found <= 10, `${w} W, steps of ${meterKwh} kWh, every ${minutes} min: ${found} W`);
+    });
+  });
+});
+
+test('learned: discharge blocks do not raise the standstill use found between them', () => {
+  [0, 50, 150].forEach((standstill) => [1, 15].forEach((minutes) => [0.01, 0.1].forEach((meterKwh) => {
+    const found = eff.standstillW(learn({
+      hours: 480, standstill, meterKwh, minutes, dischargeW: (h) => (h % 24 >= 18 && h % 24 < 21 ? 1000 : 0),
+    }));
+    assert.ok(Math.abs(found - standstill) <= 15, `${standstill} W, steps of ${meterKwh} kWh, every ${minutes} min: ${found} W`);
+  })));
+});
+
+test('learned: a gap without readings is no sample', () => {
+  const state = learn({
+    hours: 230, gap: [2, 215], standstill: 10, dischargeW: (h) => (h < 1 ? 500 : 0),
+  });
+  assert.ok(state.idle.h < 24, `${state.idle.h.toFixed(1)} h`);
+});
+
+test('learned: a SoC flipping between two values is no use', () => {
+  let state = null;
+  for (let i = 0; i < 96 * 5; i += 1) {
+    ({ state } = eff.onSoc(state, {
+      now: T0 + (i * 900000), soc: i ? 50 - (i % 2) : 20, inKwh: 10, outKwh: i ? 5 : 4.99, capacityKwh: 5,
+    }));
+  }
+  assert.ok(state.idle.n >= 3, 'has samples');
+  assert.strictEqual(eff.standstillW(state), 0);
+});
+
+test('learned: resting at the own minimum of the battery does not count', () => {
+  const found = eff.standstillW(learn({
+    hours: 24 * 14, standstill: 100, floor: 80, dischargeW: (h) => (h % 36 < 0.2 ? 500 : 0), refill: (h) => h % 36 === 0,
+  }));
+  assert.ok(Math.abs(found - 100) <= 15, `${found} W`);
+});
+
+test('learned: watts follow the learned capacity', () => {
+  const state = eff.createState();
+  state.idle = { dc: 1, h: 10, n: 5 };
+  assert.strictEqual(eff.standstillW(state), 100);
+  assert.strictEqual(eff.standstillW(state, 0.8), 80);
+});
+
+Object.entries(planners).forEach(([name, planner]) => test(`${name}: the export limit holds, with and without standstill use`, () => {
+  const prices = Array.from({ length: N }, (_, i) => (i >= 72 && i < 84 ? 0.6 : 0.2));
+  const net = flatNet(300).map((n) => ({ ...n, exportLimitW: 500 }));
+  const outW = (o) => Math.max(...Object.values(planner.plan({
+    ...base, prices, exportPrices: prices, soc: 80, allowExport: true, ...o,
+  })).map((s) => -s.power));
+  assert.ok(outW({ net: flatNet(300) }) > 3000, 'free export without a limit');
+  [0, 5, 200].forEach((idleW) => {
+    const w = outW({ net, idleW });
+    assert.ok(w > 600 && w <= 801, `${idleW} W standstill: ${w} W out for 300 W home and 500 W export`);
+  });
+}));
+
+Object.entries(planners).forEach(([name, planner]) => test(`${name}: solar above the export limit goes into the battery first`, () => {
+  const sunny = (i) => i < 8 || (i >= 16 && i < 24);
+  const prices = Array.from({ length: N }, (_, i) => (i >= 60 && i < 68 ? 0.5 : 0.3));
+  const early = (exportLimitW) => {
+    const plan = planner.plan({
+      ...base,
+      batCapacity: 4,
+      prices,
+      exportPrices: prices.map((p, i) => (i < 8 ? 0.2 : 0.1)),
+      net: flatNet(0).map((n, i) => ({
+        ...n,
+        ...(sunny(i) ? { surplusW: 3000, usableSurplusW: 3000 } : {}),
+        ...(i >= 60 && i < 68 ? { deficitW: 2000, usableDeficitW: 2000 } : {}),
+        ...(i < 8 ? { exportLimitW } : {}),
+      })),
+      allowExport: true,
+      allowGridCharge: false,
+    });
+    return chargedKwh(Object.values(plan).slice(0, 8));
+  };
+  assert.ok(early(null) < 0.5, `waits for the cheaper solar: ${early(null).toFixed(2)} kWh`);
+  assert.ok(early(1000) > 3, `${early(1000).toFixed(2)} kWh`);
+}));
+
+test('LP: keeps its own plan when the light one is hardly cheaper', () => {
+  [5, 7, 9, 11, 13].forEach((period) => {
+    const prices = Array.from({ length: N }, (_, i) => 0.25 + (0.08 * Math.sin(i / period)));
+    const o = {
+      ...base, prices, exportPrices: prices.map((p) => p - 0.1), net: flatNet(600), soc: 40, batteries: null,
+    };
+    const own = [light.plan({ ...o, idleW: 5 })];
+    const used = Object.values(own[0]).filter((s) => s.power < 0);
+    used.slice(0, 4).forEach((s) => {
+      s.power = Math.round(s.power * 0.97); // hardly dearer than the light plan
+    });
+    assert.ok(used.length > 4);
+    assert.strictEqual(light.cheapest({ ...o, idleW: 5 }, own), own, `period ${period}`);
+    const idle = [light.idlePlan(o)];
+    assert.notStrictEqual(light.cheapest({ ...o, idleW: 5 }, idle), idle, 'a clearly dearer plan is replaced');
+  });
+});
+
+test('LP: the planned SoC falls while waiting', () => {
+  const prices = Array.from({ length: N }, (_, i) => (i >= 80 ? 0.6 : 0.2));
+  const plan = lp.plan({
+    ...base, prices, exportPrices: prices.map(() => 0), net: flatNet(3000), soc: 80, allowGridCharge: false, idleW: 20,
+  });
+  const at = Object.values(plan).findIndex((s) => s.power !== 0);
+  assert.ok(at > 8, `waits ${at} slots`);
+  assert.ok(Math.abs((80 - plan[at - 1].soc) - ((100 * 0.02 * (at / 4)) / 18)) <= 1, `SoC ${plan[at - 1].soc} after ${at} slots`);
+});
+
+test('forced: a full battery is topped up, no charge and rest in turns', () => {
+  ['charge', 'hold'].forEach((mode) => {
+    const [{ slots }] = ForcedPlan.simulate({
+      ...base, soc: 99, prices: Array.from({ length: N }, () => 0.3), net: flatNet(0).map((n) => ({ ...n, usableSurplusW: 3000 })), idleW: 180,
+    }, mode, 40);
+    const charging = Object.values(slots).filter((s) => s.power > 0).length;
+    assert.strictEqual(charging, 1, `${mode}: ${charging} slots`);
+    assert.strictEqual(slots[39].soc, 100);
+  });
 });
 
 test('learned: too little data or an old state counts as 0', () => {
