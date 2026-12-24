@@ -223,6 +223,14 @@ class BatteryDriver extends GenericDriver {
     }
   }
 
+  async syncMinProfit(origin, minProfit) {
+    const group = this.groupDevices();
+    if (!group.includes(origin)) return;
+    for (const d of group.filter((x) => x !== origin && x.getSettings().minProfit !== minProfit)) {
+      await d.adoptMinProfit(minProfit);
+    }
+  }
+
   xomW() {
     const xs = this.homey.app.xomSettings || this.homey.settings.get('xomSettings') || {};
     if (xs.x !== undefined && xs.x !== null && Number.isFinite(Number(xs.x))) return Number(xs.x);

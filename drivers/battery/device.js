@@ -310,6 +310,8 @@ class BatDevice extends GenericDevice {
     const other = group.find((d) => d !== this);
     if (other) await this.adoptGroupSettings(other);
     const ref = group[0];
+    const joined = group.find((d) => d !== this && d.groupJoined) || ref;
+    if (joined && joined !== this) await this.adoptMinProfit(joined.getSettings().minProfit);
     if (!ref || ref === this) return;
     const mode = ref.getBatteryMode();
     const until = ref.tempMode ? ref.tempMode.until : null;
@@ -317,6 +319,17 @@ class BatDevice extends GenericDevice {
     await this.setBatteryMode(mode, `group of ${ref.getName()}`, 0, {
       sync: false, until, previousMode: until ? ref.tempMode.previousMode : null,
     });
+  }
+
+  async adoptMinProfit(minProfit) {
+    if (!Number.isFinite(minProfit) || this.getSettings().minProfit === minProfit) return;
+    this.log(`${this.getName()}: minimum profit ${minProfit} of the group`);
+    await this.setSettings({ minProfit }).catch((err) => this.error(err));
+    this.groupPlans = null;
+    this.lastPlanTm = null;
+    this.lastPlanKey = null;
+    this.lastPlanTokens = null;
+    await SettingsView.update(this).catch((err) => this.error(err));
   }
 
   async adoptGroupSettings(ref) {
@@ -538,6 +551,9 @@ class BatDevice extends GenericDevice {
     if (changedKeys.every((key) => key === 'xomTarget')) return true;
     const result = await super.onSettings({ newSettings, changedKeys });
     if (changedKeys.includes('batCapacity')) await this.rescaleEfficiency(oldSettings.batCapacity, newSettings.batCapacity);
+    if (changedKeys.includes('minProfit') && newSettings.groupPlan !== false && this.getBatteryMode() !== 'device') {
+      await this.driver.syncMinProfit(this, newSettings.minProfit);
+    }
     if (changedKeys.includes('batterySplit')) {
       const members = this.inGroup() ? [this, ...this.driver.groupDevices().filter((d) => d !== this)] : [this];
       for (const d of members) {

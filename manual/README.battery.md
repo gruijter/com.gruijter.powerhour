@@ -82,7 +82,7 @@ The heart of the EMS. [← Overview](../README.md)
 - **Minimum profit per kWh:** extra a grid charge must earn. Starts at 10% of the mean price.
 - **Wear cost per kWh:** or calculate it from purchase price and cycles.
 - **Extra precise planning:** LP planner, about 1% better, up to 4% with peak limiting. Uses much more memory; turns itself off after an app crash.
-- **Plan together with other batteries:** one plan, one mode for the group.
+- **Plan together with other batteries:** one plan, one mode and one minimum profit for the group.
 - **Also discharge for the car:** off: the battery does not charge the EV.
 - **Protect the main fuse / Limit peaks:** uses the Grid Monitor's limits.
 - **Battery phase:** Automatic (learned from the meter), L1, L2, L3 or 3 phases.
