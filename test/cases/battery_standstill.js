@@ -115,6 +115,17 @@ test('light: tiny discharging does not dodge the standstill use', () => {
   assert.ok(outKwh < 1, `${outKwh.toFixed(2)} kWh out of 1.8 stored`);
 });
 
+test('light: a small standstill use gives no trickle charging or part covering', () => {
+  const hourly = [0.24, 0.25, 0.25, 0.27, 0.3, 0.33, 0.36, 0.35, 0.33, 0.3, 0.29, 0.28, 0.26, 0.25, 0.25, 0.25, 0.26, 0.28, 0.31, 0.32, 0.3, 0.29, 0.29, 0.28];
+  const prices = Array.from({ length: N }, (_, i) => hourly[Math.floor(i / 4)] + (0.002 * Math.sin(i)));
+  const plan = Object.values(light.plan({
+    ...base, prices, exportPrices: prices.map((p) => p - 0.13), net: flatNet(1000), soc: 40, allowExport: true, idleW: 5,
+  })).filter((s) => s.power);
+  assert.ok(plan.length > 10);
+  const small = plan.filter((s) => (s.power > 0 ? s.power < 1000 : s.power > -500));
+  assert.ok(small.length <= 2, `${small.length} small slots: ${small.map((s) => s.power).join(' ')}`);
+});
+
 test('light: the planned SoC falls while waiting', () => {
   const prices = Array.from({ length: N }, (_, i) => (i >= 80 ? 0.6 : 0.2));
   const plan = light.plan({
