@@ -16,6 +16,8 @@
 
 ## Setup
 
+🎬 [All your heating and cooling costs in one place (video)](https://www.youtube.com/watch?v=HyB7-OG3aw4&t=32s)
+
 1. **Add Device** → **Power by the Hour** → **Gas Monitor**.
 2. Pick your gas meter, e.g. a P1 meter with gas.
 3. Pick the price. Done.

@@ -37,7 +37,7 @@
 **Price settlement scheme:**
 | Scheme | What it does |
 |---|---|
-| **Per direction** (default) | Import and export each at their own price. |
+| **Per direction (continuous)** (default) | Import and export each at their own price. |
 | **Continuous net** | Everything netted, then priced (netting). |
 | **Block settlement** | Netted per block of 15–60 min, then priced. |
 

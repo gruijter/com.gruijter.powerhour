@@ -34,6 +34,7 @@
 - Each amount: incl. or excl. VAT, as on your contract.
 - **Repair:** same wizard, to change anything. The device settings only show the values.
 - **New contract later?** In Repair choose **From a date**. The change starts at midnight on that date; planners already use the new prices.
+- 🎬 Dutch contract, prices from 2027: [Energieprijs klaar voor 2027 (video, in Dutch)](https://www.youtube.com/watch?v=mrJ3EcigRF4)
 - Only one price device per tariff group. Two? You get a warning.
 
 **Terms:** **import** = from the grid to your home (bill: consumption, supply). **Export** = from your home to the grid (bill: feed-in). Grid power: + import, − export.
@@ -51,13 +52,13 @@
 - **Variable markup (%):** on the market price (fixed: on the supplier markup).
 - **Time-of-day markup:** `7:0.05;23:0` = +0.05 from 07:00, 0 from 23:00. Quarters too: `7:30:0.05`.
 - **Market price not below zero:** the import market price counts as 0 when negative.
-- **Weekend markup:** Saturday and Sunday, replaces time-of-day.
+- **Weekend markup:** Saturday and Sunday, replaces time-of-day. Can be 0.
 - **Other times in some months:** e.g. a winter tariff from November to March. Outside those months the normal times apply.
 - **Public holidays as weekend:** national holidays get the weekend markup.
 - **Markup by volume:** extra per kWh from a number of kWh per day, month or year, e.g. `from 5000 kWh: +0.05`. Counted by the grid meter in the same tariff group.
-- **Solar export bonus:** extra on export from your panels, e.g. 30% of the market price between 9:00 and 17:00, and/or a fixed amount per kWh (Zonneplan: 10% + 0.02). In the Netherlands, ticking it fills in Zonneplan's bonus. Batteries never plan for it.
+- **Solar export bonus:** extra on export from your panels, e.g. 30% of the market price between 9:00 and 17:00, and/or a fixed amount per kWh (Zonneplan: 10% + 0.02). In the Netherlands, ticking it fills in Zonneplan's bonus. Batteries never plan for it. The device then also shows **Price now (solar export)**.
 - **Minimum export price:** the higher of a fixed amount and a % of the supply or import price.
-- **Energy tax back on battery export (NL, from 2027):** tick this if your supplier refunds the energy tax on grid power that a battery later exports. Loss factor: default 1.10. Refund per kWh = the tax incl. VAT.
+- **Energy tax back on battery export (NL, from 2027):** tick this if your supplier refunds the energy tax on grid power that a battery later exports. Loss factor: default 1.10. Refund per kWh = the tax incl. VAT. 🎬 [How it works (video, in Dutch)](https://www.youtube.com/watch?v=mrJ3EcigRF4&t=126s)
 
 **Own formula (advanced):** names `market`, `tod`, `weekend`, `tier`, `markup`, `tax`, `vat`, `percent`, `abspercent`; export also `import`, `supply`. Functions `min()`, `max()`, `abs()`, `if()`, and `<` `>` `==`.
 Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(market < 0, 0, 0.08)`.
@@ -84,6 +85,8 @@ Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(m
 ---
 
 ## Flow cards
+
+🎬 [Switch on your devices at the cheapest time, with flows (video)](https://www.youtube.com/watch?v=g6WYclPr5RM)
 
 **Amounts:** quarters, half hours or hours. **Windows:** next H hours (0 = all) or between t1 and t2. **Times:** `7:30`, `7.5`, or a tag.
 

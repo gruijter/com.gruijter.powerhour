@@ -23,7 +23,7 @@ The heart of the EMS. [← Overview](../README.md)
 2. Pick your battery.
 3. Check capacity and max. charge/discharge power (proposed from Insights). Done.
 
-- Works with any battery that shows a SoC and a power in Homey.
+- Works with any battery that shows a SoC and a power in Homey. No kWh meters? Energy is then counted from the power.
 - Built-in control needs a power setpoint (e.g. `target_power`).
 - **Repair:** other battery or capabilities, wear and profit, grid limits, forget learned values. The device settings only show the values.
 - A battery that already has a device is not listed again.
@@ -82,9 +82,9 @@ The heart of the EMS. [← Overview](../README.md)
 - **Minimum profit per kWh:** extra a grid charge must earn. Starts at 10% of the mean price.
 - **Wear cost per kWh:** or calculate it from purchase price and cycles.
 - **Extra precise planning:** LP planner, about 1% better, up to 4% with peak limiting. Uses much more memory; turns itself off after an app crash.
-- **Plan together with other batteries:** one plan, one mode and one minimum profit for the group.
+- **Plan together with other batteries:** one plan, one mode and one minimum profit for the group. With old ROI flow cards, only those of the first battery set it.
 - **Also discharge for the car:** off: the battery does not charge the EV.
-- **Protect the main fuse / Limit peaks:** uses the Grid Monitor's limits.
+- **Protect the main fuse / Limit peaks:** uses the Grid Monitor's limits. With built-in control the battery also keeps to its max. export.
 - **Battery phase:** Automatic (learned from the meter), L1, L2, L3 or 3 phases.
 - **Reserve (%):** kept for fuse and peak protection.
 - **Calibrate every (days):** now and then fully empty and full, so the SoC stays right.

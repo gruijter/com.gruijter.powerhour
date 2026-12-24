@@ -78,7 +78,7 @@ Add them to a Homey dashboard. [Guide](https://github.com/gruijter/com.gruijter.
 
 ## 🚀 Quick Start
 
-🎬 [Get started in 3 steps (video)](https://www.youtube.com/watch?v=n6_grpBxgxU) · [From v8 to v9 in 5 steps (video)](https://www.youtube.com/watch?v=ro2t0mFj1F0)
+🎬 [Get started in 3 steps (video)](https://www.youtube.com/watch?v=n6_grpBxgxU) · [From v8 to v9 in 5 steps (video)](https://www.youtube.com/watch?v=ro2t0mFj1F0) · [Switch devices at the cheapest time, with flows (video)](https://www.youtube.com/watch?v=g6WYclPr5RM)
 
 1. Add an **Energy Price** device: zone and contract, tariff group `1`. Only a fixed price? Skip this and choose **Fixed tariff** in each meter.
 2. Add a **Grid Monitor**: pick your P1 or main meter.
@@ -97,14 +97,14 @@ Add them to a Homey dashboard. [Guide](https://github.com/gruijter/com.gruijter.
 
 ## 📡 Data Sources & Credits
 
-- **[ENTSO-E](https://newtransparency.entsoe.eu/):** electricity prices ([terms](https://transparency.entsoe.eu/content/static_content/Static%20content/data%20terms%20and%20conditions/data-terms-and-conditions.html))
-- **[Nord Pool](https://www.nordpoolgroup.com/):** electricity prices ([terms](https://www.nordpoolgroup.com/en/About-us/Terms-and-conditions-for-website-use/))
+- **[ENTSO-E](https://transparency.entsoe.eu/):** electricity prices
+- **[Nord Pool](https://www.nordpoolgroup.com/):** electricity prices ([terms](https://www.nordpoolgroup.com/en/About-us/terms-and-conditions-for-useofwebsite/))
 - **[SMARD | Bundesnetzagentur](https://www.smard.de/en):** electricity prices, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([terms](https://www.smard.de/en/datennutzung))
 - **[OMIE](https://www.omie.es/):** electricity prices Spain and Portugal ([terms](https://www.omie.es/es/aviso-legal))
 - **[EnergyZero](https://www.energyzero.nl/):** electricity and gas prices NL ([terms](https://www.energyzero.nl/voorwaarden))
-- **[EEX](https://www.eex.com/):** TTF gas prices ([terms](https://www.eex.com/en/terms-of-use))
+- **[EEX](https://www.eex.com/):** TTF gas prices ([terms](https://www.eex.com/en/disclaimer))
 - **[EasyEnergy](https://www.easyenergy.com/) / [Nieuwestroom](https://www.nieuwestroom.nl/):** TTF LEBA gas prices ([terms](https://www.nieuwestroom.nl/voorwaarden/))
-- **[Stekker.ai](https://stekker.ai/):** price forecasts ([terms](https://stekker.app/terms))
+- **[Stekker](https://stekker.com/en/):** price forecasts ([terms](https://stekker.com/support/terms-and-conditions-2/))
 - **[EPEX Predictor](https://epexpredictor.batzill.com/):** price forecasts ([API](https://epexpredictor.batzill.com/docs))
 - **[Energy Price Forecast EU](https://energypriceforecast.eu/):** price forecasts, private non-commercial use ([terms](https://energypriceforecast.eu/?lang=en&tab=legal&legal_section=terms))
 - **[energyforecast.de](https://www.energyforecast.de/):** price forecasts with your own API key ([pricing and terms](https://energyforecast.de/pricing))

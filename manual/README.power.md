@@ -43,7 +43,7 @@
 - **Just measure:** TV, fridge, desk.
 - **Programs, I start them:** washing machine, dryer. Forecast from your habits. **Time to start** gives advice, e.g. to WhatsApp or a speaker. Not using it today or tomorrow? Set **Start today** / **Start tomorrow** to Not used.
 - A smart appliance that Homey or a flow starts (washer, dryer, dishwasher via its app): add it as [Smart Appliance](./README.appliance.md).
-- **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**.
+- **Heating or cooling:** heat pump, airco. Widgets show it as **Climate**. 🎬 [All heating and cooling costs in one place (video)](https://www.youtube.com/watch?v=HyB7-OG3aw4&t=67s)
 
 **Ready by**, e.g. `07:00, 18:00`: **Time to start** fires once per time each day, at the cheapest start that finishes before it. **Plan within (hours)** (default 12): the start is at most that long before the time. Not if the program already ran.
 - **Next start** shows the coming start.

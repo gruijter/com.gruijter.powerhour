@@ -93,7 +93,7 @@
 - **Money:** minus = yield (saved or earned), e.g. solar and battery.
 - **Energy:** import and export apart.
 - **Energy flows detail:** flows under 2% are hidden. Tap the right half for more detail (down to 0.5%), the left half for less (up to 10%). Kept per tab.
-- **Climate:** Power Monitors set to **Heating or cooling**, plus gas and district heating.
+- **Climate:** Power Monitors set to **Heating or cooling**, plus gas and district heating. 🎬 [Climate in the widgets (video)](https://www.youtube.com/watch?v=HyB7-OG3aw4&t=141s)
 - **Home other:** home use minus climate.
 - **Pale bars:** expected values. **Estimated:** a gap in the history is filled in.
 - Graphs and widgets use the same colours. **Red:** charging, import, use. **Blue:** discharging, export. **Green / purple:** lowest / highest prices.

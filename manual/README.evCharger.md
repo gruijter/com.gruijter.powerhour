@@ -76,7 +76,7 @@
 - **Control charger:** off: drive the charger with your own flows.
 - **Charger phase:** Automatic (learned from the meter), L1, L2, L3 or 3 phases.
 - **Charger guards the main fuse itself:** the app does not cut the charger on an overload.
-- **Weekly departures:** a time per weekday overrides the learned one.
+- **Monday to Sunday departure:** a time per weekday overrides the learned one.
 - **Away periods:** e.g. `2026-09-17/2026-10-01, 2026-12-24`.
 - **Plug on without car, Shared charger, Start charging in the car, V2X.**
 

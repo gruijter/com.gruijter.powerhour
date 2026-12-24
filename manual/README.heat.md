@@ -16,6 +16,8 @@
 
 ## Setup
 
+🎬 [All your heating and cooling costs in one place (video)](https://www.youtube.com/watch?v=HyB7-OG3aw4&t=49s)
+
 1. **Add Device** → **Power by the Hour** → **District Heating Monitor**.
 2. Pick your heat meter.
 3. Check the unit of your meter, enter the price per that unit. Done.
@@ -42,4 +44,4 @@
 
 ## Widgets
 
-**Energy** and **Flows** show heat next to gas, both into Climate (setting **Show district heating**).
+**Energy** and **Energy flows** show heat next to gas, both into Climate (setting **Show district heating**).
