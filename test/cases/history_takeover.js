@@ -19,6 +19,7 @@ Module._load = function load(request, ...rest) {
 };
 const SumDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
 const BatDevice = require('../../lib/genericDeviceDrivers/generic_bat_device');
+const PairSetup = require('../../lib/helpers/PairSetup');
 const GridDevice = require('../../drivers/grid/device');
 
 let failed = 0;
@@ -46,7 +47,7 @@ const home = () => {
     drivers,
     homey: {
       __: (key, tokens) => (tokens ? `${key} ${tokens.name}` : key),
-      app: { manifest: { capabilities: {} } },
+      app: { manifest: { capabilities: {}, drivers: [{ id: 'solar', settings: [] }] } },
       drivers: {
         getDriver: (id) => {
           if (!drivers[id]) throw Error('no driver');
@@ -119,7 +120,7 @@ const add = (h, driver, id, kwh, money, {
   return d;
 };
 
-const takeKind = (d) => d.fixValues().kinds.find((k) => k.id.startsWith('takeover:'));
+const takeKind = (d) => d.fixValues().kinds.find((k) => k.id.startsWith('takeover_'));
 const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, String(f.take)]));
 
 (async () => {
@@ -198,6 +199,39 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     assert.strictEqual(d.caps.meter_kwh_this_year, 1264);
   });
 
+  await test('repair: its own choice on the first screen, straight to that device; not under totals or costs', async () => {
+    const h = home();
+    add(h, 'power', 'old', [1264, 1294, 13, 75], [272, 257, 4, 30]);
+    const d = add(h, 'solar', 'new', [1128, null, 13, 75], [237, null, 4, 30]);
+    const handlers = {};
+    d.driver = {
+      ...d.driver, homey: h.homey, ds: {}, manifest: { settings: [] }, log: () => {}, error: () => {},
+    };
+    PairSetup.registerRepair(d.driver, {
+      setHandler: (id, fn) => {
+        handlers[id] = fn;
+      },
+    }, d, async () => [], []);
+    const { choices } = await handlers.start_get();
+    assert.strictEqual(choices[1].id, 'takeover_old');
+    assert.strictEqual(await handlers.start_set({ id: 'takeover_old' }), 'fix_values');
+    let data = await handlers.fix_get();
+    assert.strictEqual(data.direct, true);
+    assert.deepStrictEqual(data.kinds.map((k) => k.id), ['takeover_old']);
+    assert.ok(/^[\w-]+$/.test(data.kinds[0].id)); // used in a CSS selector
+    await handlers.start_get();
+    await handlers.start_set({ id: 'fix' });
+    data = await handlers.fix_get();
+    assert.deepStrictEqual([data.direct, data.kinds.map((k) => k.id)], [false, ['totals', 'money']]);
+    await handlers.start_get();
+    await handlers.start_set({ id: 'takeover_old' });
+    const kind = (await handlers.fix_get()).kinds[0];
+    await handlers.fix_set({ kind: kind.id, values: proposed(kind) });
+    const after = await handlers.start_get();
+    assert.ok(after.saved);
+    assert.ok(!after.choices.some((c) => c.id.startsWith('takeover_')));
+  });
+
   await test('EV charger: kWh and money, not with V2X', async () => {
     const h = home();
     add(h, 'power', 'old', [2275, 2409, 170, 160], [497, 467, 50, 54]);
@@ -218,9 +252,10 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     add(h, 'gas', 'gas', [2000, 2000, 200, 200], [1, 1, 1, 1]);
     add(h, 'power', 'elsewhere', [2000, 2000, 200, 200], [1, 1, 1, 1], { settings: { homey_device_id: 'x' } });
     add(h, 'power', 'socket2', [2000, 2000, 200, 200], [1, 1, 1, 1], { group: { p1: 'meter_power.2' } });
+    add(h, 'power', 'importOnly', [2000, 2000, 200, 200], [1, 1, 1, 1], { group: { p1: 'meter_power', n1: 'x' }, caps: { meter_power: 6000 } });
     const d = add(h, 'power', 'new', [100, null, 10, 10], [1, null, 1, 1]);
     assert.strictEqual(takeKind(d), undefined);
-    await assert.rejects(d.applyFixValues({ kind: 'takeover:gas', values: { total_this_year: '1' } }));
+    await assert.rejects(d.applyFixValues({ kind: 'takeover_gas', values: { total_this_year: '1' } }));
   });
 
   await test('grid: import/export from Insights, money split adds up to the net, home from the balance', async () => {
@@ -229,6 +264,7 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     const calls = [];
     const grid = add(h, 'grid', 'grid', [1950, null, 460, 430], [490, null, 143, 151], {
       proto: GridDevice,
+      group: { p1: 'meter_power.imported', n1: 'meter_power.exported' },
       caps: {
         'meter_kwh_last_year.exported': null,
         'meter_money_this_year.imported': 500,

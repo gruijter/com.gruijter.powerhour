@@ -87,12 +87,12 @@
 		const show = () => {
 			root.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === STEPS[step] ? '' : 'none'; });
 			const last = step === STEPS.length - 1;
-			root.querySelector('#fixNextText').textContent = Homey.__(last ? 'repair.fix_apply' : 'repair.nav_next');
-			root.querySelector('#fixNextIcon').style.display = last ? 'none' : '';
+	root.querySelector('#fixNextIcon').style.display = last ? 'none' : '';
 			const k = kind();
 			if (!k) return;
+			root.querySelector('#fixNextText').textContent = last ? k.apply || Homey.__('repair.fix_apply') : Homey.__('repair.nav_next');
 			root.querySelector('#valuesTitle').textContent = k.label;
-			Homey.setTitle({ what: Homey.__('repair.fix_what'), values: k.label, confirm: Homey.__('repair.fix_confirm') }[STEPS[step]]);
+			Homey.setTitle({ what: Homey.__('repair.fix_what'), values: k.title || k.label, confirm: Homey.__('repair.fix_confirm') }[STEPS[step]]);
 			root.querySelector('#valuesInfo').textContent = k.info || Homey.__('repair.fix_values_info');
 			data.kinds.forEach((other) => { root.querySelector(`#kind_${other.id}`).style.display = other.id === k.id ? 'grid' : 'none'; });
 			if (STEPS[step] === 'confirm') {
@@ -106,7 +106,7 @@
 
 		// The first step goes back to the repair choices.
 		root.querySelector('#fixBack').addEventListener('click', () => {
-			if (step === 0) {
+			if (step === 0 || (step === 1 && data.direct)) {
 				Homey.showView('repair_start');
 				return;
 			}
@@ -147,6 +147,7 @@
 					return;
 				}
 				build();
+				if (data.direct) step = 1;
 				show();
 			} catch (error) {
 				Homey.alert(error.message || error, 'error');

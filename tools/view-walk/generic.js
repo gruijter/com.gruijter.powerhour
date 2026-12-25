@@ -101,7 +101,7 @@ module.exports = async (ROOT, {
       getCurrencyUnit: () => 'kWh',
     };
     if (preset.fix) {
-      device.fixValues = async () => ({ items: [] });
+      device.fixValues = () => ({ kinds: [] });
       device.applyFixValues = async () => ({});
     }
     driver.onRepair(s, device);
