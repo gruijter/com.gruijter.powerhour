@@ -130,6 +130,8 @@
     "fix_this_contract": "This contract year",
     "fix_last_contract": "Last contract year",
     "fix_values_info": "Change only what is wrong.",
+    "fix_takeover": "Take over from __name__",
+    "fix_takeover_info": "The totals of this device on the same source. Adjust them if needed.",
     "fix_confirm": "Check the changes",
     "fix_apply": "Fix",
     "fix_nothing": "Nothing has been changed.",

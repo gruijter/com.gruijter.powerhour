@@ -796,6 +796,49 @@ class GridDevice extends GenericDevice {
     if (lastMoney) await this.rebaseSplitLastMoney(lastBefore).catch(this.error);
   }
 
+  async onTotalsTakenOver(totals, money) {
+    const taken = Object.keys(totals);
+    const periods = ['month', 'year'].filter((p) => taken.some((id) => id.endsWith(p)));
+    if (!periods.length) return;
+    const keyOf = (period) => `lastDirectionalReading${period[0].toUpperCase()}${period.slice(1)}`;
+    const exported = (id) => {
+      const period = id.slice(5);
+      if (id.startsWith('last_')) return this.getCapabilityValue(`meter_kwh_last_${period}.exported`);
+      const base = this[keyOf(period)];
+      const { exportValue } = this.directionalMeter || {};
+      return base && typeof base.exportValue === 'number' && typeof exportValue === 'number' ? exportValue - base.exportValue : null;
+    };
+    const before = Object.fromEntries(taken.map((id) => [id, exported(id)]));
+    let api = null;
+    try {
+      api = this.homey.app.api;
+    } catch {
+    }
+    if (api) {
+      const starts = HistoryRestore.periodStarts(TimeHelpers.toLocalDate(new Date(), this.timeZone), this.startDay, this.startMonth, this.timeZone);
+      await ContractYear.serial(() => this.restoreHistoryExtra(api, starts, new Map(), periods)).catch(this.error);
+    }
+    for (const id of taken.filter((t) => t.startsWith('this_'))) {
+      const key = keyOf(id.slice(5));
+      if (this[key]) this[key] = { ...this[key], homeFromBalance: true };
+      this.markStoreDirty(key);
+    }
+    if (!this.splitMoney || !this.meterMoney) return;
+    for (const id of taken) {
+      const after = exported(id);
+      const name = id.slice(5);
+      const field = id.startsWith('last_') ? `last${name[0].toUpperCase()}${name.slice(1)}` : name;
+      const extra = after - (before[id] || 0);
+      const perKwh = money[id] / totals[id];
+      if (typeof after !== 'number' || extra === 0 || !(perKwh > 0)) continue;
+      const exportMoney = Math.max(0, ((this.splitMoney[field] && this.splitMoney[field].exported) || 0) + (extra * perKwh));
+      this.splitMoney[field] = { imported: this.meterMoney[field] + exportMoney, exported: exportMoney };
+      await this.setCapability(`meter_money_${id}.imported`, this.splitMoney[field].imported).catch(this.error);
+      await this.setCapability(`meter_money_${id}.exported`, exportMoney).catch(this.error);
+    }
+    this.markStoreDirty('splitMoney');
+  }
+
   async rebaseSplitLastMoney(before) {
     const fixed = this.fullPeriodFixedMoney();
     const ratio = (period, sub) => {

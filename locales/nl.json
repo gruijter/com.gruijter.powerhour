@@ -130,6 +130,8 @@
     "fix_this_contract": "Dit contractjaar",
     "fix_last_contract": "Vorig contractjaar",
     "fix_values_info": "Pas alleen aan wat niet klopt.",
+    "fix_takeover": "Overnemen van __name__",
+    "fix_takeover_info": "De totalen van dit apparaat met dezelfde bron. Pas ze zo nodig aan.",
     "fix_confirm": "Controleer de wijzigingen",
     "fix_apply": "Herstellen",
     "fix_nothing": "Er is niets gewijzigd.",

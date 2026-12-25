@@ -77,7 +77,7 @@
 						className: 'homey-form-label', htmlFor: id, textContent: withUnit(f), style: 'margin: 0;',
 					}));
 					box.appendChild(el('input', {
-						className: 'homey-form-input', type: 'number', step: 'any', id, value: f.value, style: 'box-sizing: border-box; width: 100%; min-width: 0; margin: 0;',
+						className: 'homey-form-input', type: 'number', step: 'any', id, value: f.take === undefined ? f.value : f.take, style: 'box-sizing: border-box; width: 100%; min-width: 0; margin: 0;',
 					}));
 				});
 				root.querySelector('#values').appendChild(box);

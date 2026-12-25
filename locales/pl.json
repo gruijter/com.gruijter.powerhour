@@ -130,6 +130,8 @@
     "fix_this_contract": "Bieżący rok umowy",
     "fix_last_contract": "Poprzedni rok umowy",
     "fix_values_info": "Zmień tylko to, co jest błędne.",
+    "fix_takeover": "Przejmij z __name__",
+    "fix_takeover_info": "Sumy z tego urządzenia z tym samym źródłem. W razie potrzeby popraw.",
     "fix_confirm": "Sprawdź zmiany",
     "fix_apply": "Popraw",
     "fix_nothing": "Nic nie zostało zmienione.",

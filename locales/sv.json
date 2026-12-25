@@ -130,6 +130,8 @@
     "fix_this_contract": "Innevarande avtalsår",
     "fix_last_contract": "Föregående avtalsår",
     "fix_values_info": "Ändra bara det som är fel.",
+    "fix_takeover": "Ta över från __name__",
+    "fix_takeover_info": "Totalerna från den här enheten med samma källa. Justera vid behov.",
     "fix_confirm": "Kontrollera ändringarna",
     "fix_apply": "Rätta",
     "fix_nothing": "Inget har ändrats.",

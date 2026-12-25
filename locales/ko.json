@@ -130,6 +130,8 @@
     "fix_this_contract": "이번 계약 연도",
     "fix_last_contract": "지난 계약 연도",
     "fix_values_info": "틀린 것만 수정하세요.",
+    "fix_takeover": "__name__에서 가져오기",
+    "fix_takeover_info": "같은 소스를 쓰는 이 기기의 합계입니다. 필요하면 수정하세요.",
     "fix_confirm": "변경 사항 확인",
     "fix_apply": "수정",
     "fix_nothing": "변경된 내용이 없습니다.",

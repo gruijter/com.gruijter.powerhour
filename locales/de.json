@@ -130,6 +130,8 @@
     "fix_this_contract": "Dieses Vertragsjahr",
     "fix_last_contract": "Voriges Vertragsjahr",
     "fix_values_info": "Ändern Sie nur, was nicht stimmt.",
+    "fix_takeover": "Übernehmen von __name__",
+    "fix_takeover_info": "Die Summen dieses Geräts mit derselben Quelle. Bei Bedarf anpassen.",
     "fix_confirm": "Änderungen prüfen",
     "fix_apply": "Korrigieren",
     "fix_nothing": "Es wurde nichts geändert.",

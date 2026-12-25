@@ -130,6 +130,8 @@
     "fix_this_contract": "سنة العقد الحالية",
     "fix_last_contract": "سنة العقد السابقة",
     "fix_values_info": "غيّر فقط ما هو خاطئ.",
+    "fix_takeover": "نقل من __name__",
+    "fix_takeover_info": "إجماليات هذا الجهاز بنفس المصدر. عدّلها عند الحاجة.",
     "fix_confirm": "تحقق من التغييرات",
     "fix_apply": "تصحيح",
     "fix_nothing": "لم يتم تغيير أي شيء.",
