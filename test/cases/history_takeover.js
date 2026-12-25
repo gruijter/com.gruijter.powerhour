@@ -148,6 +148,56 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     assert.strictEqual(takeKind(old), undefined);
   });
 
+  await test('min/max: only wider values of the same month or year, no minimum on solar', async () => {
+    const h = home();
+    const state = (year, month) => ({
+      reading: {}, day: { min: 0, max: 1 }, month: { month: 11, year: 2026, ...month }, year: { year: 2026, ...year },
+    });
+    const lastMinMax = state({ min: -2.3, max: 989 }, { min: 0, max: 700, month: 10 });
+    add(h, 'power', 'old', [1264, 1294, 13, 75], [272, 257, 4, 30], { props: { lastMinMax } });
+    const props = () => ({ lastMinMax: state({ min: 0, max: 900 }, { min: 0, max: 300 }) });
+    const solar = add(h, 'solar', 'solar', [1128, null, 13, 75], [237, null, 4, 30], { props: props(), caps: { 'measure_watt_max.year': 900, 'measure_watt_max.month': 300 } });
+    const grid = add(h, 'power', 'power', [1128, null, 13, 75], [237, null, 4, 30], { props: props(), caps: { 'measure_watt_max.year': 900, 'measure_watt_min.year': 0 } });
+    const ids = (d) => takeKind(d).fields.map((f) => f.id).filter((id) => /^m(ax|in)_/.test(id));
+    assert.deepStrictEqual(ids(solar), ['max_year']);
+    assert.deepStrictEqual(ids(grid), ['max_year', 'min_year']);
+    const kind = takeKind(grid);
+    await grid.applyFixValues({ kind: kind.id, values: proposed(kind) });
+    assert.strictEqual(grid.caps['measure_watt_max.year'], 989);
+    assert.strictEqual(grid.caps['measure_watt_min.year'], -2.3);
+    assert.strictEqual(grid.store.lastMinMax.year.min, -2.3);
+    assert.strictEqual(grid.lastMinMax.month.max, 300);
+  });
+
+  await test('a better value of the new device is never overwritten, also when it came after the proposal', async () => {
+    const h = home();
+    const state = (min, max) => ({
+      reading: {},
+      day: {},
+      month: {
+        month: 11, year: 2026, min, max,
+      },
+      year: { year: 2026, min, max },
+    });
+    add(h, 'power', 'old', [1264, 1294, 13, 75], [272, 257, 4, 30], { props: { lastMinMax: state(0, 989) } });
+    const d = add(h, 'power', 'new', [1128, null, 13, 75], [237, null, 4, 30], {
+      props: { lastMinMax: state(-5, 900) }, caps: { 'measure_watt_max.year': 900, 'measure_watt_min.year': -5 },
+    });
+    const kind = takeKind(d);
+    const values = proposed(kind);
+    assert.strictEqual(values.max_year, '989');
+    assert.strictEqual(values.min_year, undefined);
+    d.lastMinMax.year.max = 1200;
+    d.caps['measure_watt_max.year'] = 1200;
+    d.caps.meter_kwh_last_year = 1300;
+    await d.applyFixValues({ kind: kind.id, values });
+    assert.strictEqual(d.lastMinMax.year.max, 1200);
+    assert.strictEqual(d.caps['measure_watt_max.year'], 1200);
+    assert.strictEqual(d.caps.meter_kwh_last_year, 1300);
+    assert.strictEqual(d.meterMoney.lastYear, null);
+    assert.strictEqual(d.caps.meter_kwh_this_year, 1264);
+  });
+
   await test('EV charger: kWh and money, not with V2X', async () => {
     const h = home();
     add(h, 'power', 'old', [2275, 2409, 170, 160], [497, 467, 50, 54]);
