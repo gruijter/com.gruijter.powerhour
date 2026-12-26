@@ -34,6 +34,7 @@ const BatteryResponse = require('../../lib/strategies/BatteryResponse');
 const BatterySplit = require('../../lib/strategies/BatterySplit');
 const BatteryPlan = require('../../lib/helpers/BatteryPlan');
 const ForcedPlan = require('../../lib/strategies/ForcedPlan');
+const EndValue = require('../../lib/strategies/EndValue');
 const BatteryUse = require('../../lib/strategies/BatteryUse');
 const BatteryTaper = require('../../lib/strategies/BatteryTaper');
 const PhaseLearning = require('../../lib/strategies/PhaseLearning');
@@ -56,6 +57,7 @@ const FUSE_YIELD_MS = 2 * 60 * 1000;
 const PHASE_STEP_W = 600;
 const HOME_USE_W = 300;
 const PLAN_HOURS = 48;
+const HOUR_MS = 60 * 60 * 1000;
 const EFFICIENCY_LOG_MS = 60 * 60 * 1000;
 const LEARN_APPLY_MS = 24 * 60 * 60 * 1000;
 const CAL_RETRY_MS = 15 * 60 * 1000;
@@ -180,6 +182,56 @@ class BatDevice extends GenericDevice {
       if (exp) exp.push(typeof e.exportPrice === 'number' ? e.exportPrice : e.price);
     }
     return { prices: imp, exportPrices: exp };
+  }
+
+  planEndPrice(members, startMs, planMin, slots, net, minPriceDelta) {
+    const perHour = Math.round(60 / planMin);
+    if (slots < PLAN_HOURS * perHour) return null;
+    const tz = this.timeZone || this.homey.clock.getTimezone();
+    const endMs = Math.ceil((startMs + (PLAN_HOURS * HOUR_MS)) / HOUR_MS) * HOUR_MS;
+    const source = this._groupPriceDevices().find((d) => d.priceOutlook && d.priceOutlook.size);
+    const outlook = source ? source.priceOutlook : null;
+    const series = (priceOf) => {
+      const list = [];
+      for (let k = 0; k < EndValue.HOURS; k += 1) {
+        const tm = endMs + (k * HOUR_MS);
+        const [price, exportPrice] = priceOf(tm) || [];
+        if (!Number.isFinite(price)) break;
+        const from = ((PLAN_HOURS - 24) + (k % 24)) * perHour;
+        const mean = (key) => {
+          let sum = 0;
+          for (let q = from; q < from + perHour; q += 1) sum += (net && net[q] && net[q][key]) || 0;
+          return sum / perHour;
+        };
+        list.push({
+          price,
+          exportPrice: Number.isFinite(exportPrice) ? exportPrice : price,
+          day: TimeHelpers.toLocalDate(new Date(tm), tz).getDate(),
+          surplusW: mean('usableSurplusW'),
+          deficitW: net ? mean('usableDeficitW') : HOME_USE_W,
+        });
+      }
+      return list;
+    };
+    let hours = outlook ? series((tm) => outlook.get(tm)) : [];
+    if (hours.length < 24 && this.expectedPrice) {
+      hours = series((tm) => {
+        const e = this.expectedPrice(tm);
+        return [e.price, e.exportPrice];
+      });
+    }
+    const bats = members.map((d) => d.planBattery());
+    const sum = (fn) => bats.reduce((a, b) => a + fn(b), 0);
+    const top = (speeds, key) => Math.max(0, ...speeds.map((sp) => sp[key]));
+    return EndValue.endPrice({
+      hours,
+      capKwh: sum((b) => b.batCapacity),
+      chargeW: sum((b) => top(b.chargeSpeeds, 'power')),
+      dischargeW: sum((b) => top(b.dischargeSpeeds, 'power')),
+      chargeEff: Math.max(...bats.map((b) => top(b.chargeSpeeds, 'eff'))),
+      dischargeEff: Math.max(...bats.map((b) => top(b.dischargeSpeeds, 'eff'))),
+      cycleCost: (Number(minPriceDelta) || 0) + this.wearCostFor(members),
+    });
   }
 
   async addSourceCapGroup() {
@@ -1074,9 +1126,11 @@ class BatDevice extends GenericDevice {
     const socBounds = !group && this.calibrationActive()
       ? BatteryCalibration.socBounds(this.calibration, { startMs, slotMin: planMin, slots: planPrices.length }) : null;
     const taxRefund = TaxRefundDevice.planInput(this.homey, this.taxRefundConfig(), now, startMs, planMin, planPrices.length, tz);
+    const endPrice = this.planEndPrice(members, startMs, planMin, planPrices.length, forecast && forecast.net, minPriceDelta);
     return {
       prices: planPrices,
       exportPrices,
+      ...(endPrice !== null ? { endPrice } : {}),
       ...(solarExportPrices ? { solarExportPrices } : {}),
       minPriceDelta,
       wearCost: this.wearCostFor(members),
