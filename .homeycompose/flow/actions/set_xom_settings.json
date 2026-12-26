@@ -15,19 +15,19 @@
     "ko": "그리드 목표 설정"
   },
   "titleFormatted": {
-    "en": "Set grid target ([[x]]W, smoothing: [[smoothing]]%, min. battery load: [[minLoad]]W)",
-    "nl": "Zet netdoel ([[x]]W, smoothing: [[smoothing]]%, min. accu vermogen: [[minLoad]]W)",
-    "de": "Netzziel einstellen ([[x]]W, Glättung: [[smoothing]]%, min. Ladeleistung: [[minLoad]]W)",
-    "ar": "ضبط هدف الشبكة ([[x]] واط، التنعيم: [[smoothing]]%، الحد الأدنى لحمل البطارية: [[minLoad]] واط)",
-    "sv": "Ställ in nätmål ([[x]]W, utjämning: [[smoothing]]%, min. batterilast: [[minLoad]]W)",
-    "it": "Imposta obiettivo rete ([[x]]W, smussamento: [[smoothing]]%, carico min. batteria: [[minLoad]]W)",
-    "no": "Still inn nettmål ([[x]]W, utjevning: [[smoothing]]%, min. batterilast: [[minLoad]]W)",
-    "fr": "Régler cible réseau ([[x]]W, lissage : [[smoothing]]%, charge min. batterie : [[minLoad]]W)",
-    "da": "Indstil netmål ([[x]]W, udjævning: [[smoothing]]%, min. batteribelastning: [[minLoad]]W)",
-    "es": "Ajustar objetivo de red ([[x]]W, suavizado: [[smoothing]]%, carga mín. batería: [[minLoad]]W)",
-    "pl": "Ustaw cel sieci ([[x]]W, wygładzanie: [[smoothing]]%, min. obciążenie baterii: [[minLoad]]W)",
-    "ru": "Задать цель сети ([[x]]Вт, сглаживание: [[smoothing]]%, мин. нагрузка батареи: [[minLoad]]Вт)",
-    "ko": "그리드 목표 설정 ([[x]]W, 스무딩: [[smoothing]]%, 최소 배터리 부하: [[minLoad]]W)"
+    "en": "Set grid target: [[x]]W, smoothing: [[smoothing]]%, min. battery load: [[minLoad]]W",
+    "nl": "Zet netdoel: [[x]]W, smoothing: [[smoothing]]%, min. accu vermogen: [[minLoad]]W",
+    "de": "Netzziel einstellen: [[x]]W, Glättung: [[smoothing]]%, min. Ladeleistung: [[minLoad]]W",
+    "ar": "ضبط هدف الشبكة: [[x]] واط، التنعيم: [[smoothing]]%، الحد الأدنى لحمل البطارية: [[minLoad]] واط",
+    "sv": "Ställ in nätmål: [[x]]W, utjämning: [[smoothing]]%, min. batterilast: [[minLoad]]W",
+    "it": "Imposta obiettivo rete: [[x]]W, smussamento: [[smoothing]]%, carico min. batteria: [[minLoad]]W",
+    "no": "Still inn nettmål: [[x]]W, utjevning: [[smoothing]]%, min. batterilast: [[minLoad]]W",
+    "fr": "Régler cible réseau : [[x]]W, lissage : [[smoothing]]%, charge min. batterie : [[minLoad]]W",
+    "da": "Indstil netmål: [[x]]W, udjævning: [[smoothing]]%, min. batteribelastning: [[minLoad]]W",
+    "es": "Ajustar objetivo de red: [[x]]W, suavizado: [[smoothing]]%, carga mín. batería: [[minLoad]]W",
+    "pl": "Ustaw cel sieci: [[x]]W, wygładzanie: [[smoothing]]%, min. obciążenie baterii: [[minLoad]]W",
+    "ru": "Задать цель сети: [[x]]Вт, сглаживание: [[smoothing]]%, мин. нагрузка батареи: [[minLoad]]Вт",
+    "ko": "그리드 목표 설정: [[x]]W, 스무딩: [[smoothing]]%, 최소 배터리 부하: [[minLoad]]W"
   },
   "hint": {
     "en": "Empty fields stay unchanged. The grid target applies to all batteries (also built-in control and the battery setting). Smoothing and min. battery load apply to the grid target flows only.",

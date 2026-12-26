@@ -29,6 +29,21 @@
     "ru": "Предоставить JSON прогноза нагрузки для [[period]]",
     "sv": "Tillhandahåll JSON för lastprognos för [[period]]"
   },
+  "hint": {
+    "en": "Gives the expected home use as a JSON list, one value in Watt per 15 minutes, e.g. for a script or a chart.",
+    "nl": "Geeft het verwachte verbruik van je huis als JSON-lijst, één waarde in Watt per kwartier, bijv. voor een script of grafiek.",
+    "de": "Liefert den erwarteten Hausverbrauch als JSON-Liste, ein Wert in Watt pro 15 Minuten, z. B. für ein Skript oder Diagramm.",
+    "fr": "Donne la consommation prévue de la maison sous forme de liste JSON, une valeur en watts par 15 minutes, ex. pour un script ou un graphique.",
+    "it": "Fornisce il consumo previsto della casa come elenco JSON, un valore in Watt ogni 15 minuti, es. per uno script o un grafico.",
+    "sv": "Ger hemmets förväntade förbrukning som en JSON-lista, ett värde i watt per 15 minuter, t.ex. för ett skript eller diagram.",
+    "no": "Gir forventet forbruk i hjemmet som en JSON-liste, én verdi i watt per 15 minutter, f.eks. for et skript eller diagram.",
+    "es": "Da el consumo previsto de la casa como lista JSON, un valor en vatios cada 15 minutos, p. ej. para un script o un gráfico.",
+    "da": "Giver hjemmets forventede forbrug som en JSON-liste, én værdi i watt pr. 15 minutter, f.eks. til et script eller diagram.",
+    "pl": "Podaje przewidywane zużycie domu jako listę JSON, jedna wartość w watach na 15 minut, np. dla skryptu lub wykresu.",
+    "ru": "Выдаёт ожидаемое потребление дома списком JSON, одно значение в ваттах на 15 минут, напр. для скрипта или графика.",
+    "ar": "يعطي استهلاك المنزل المتوقع كقائمة JSON، قيمة واحدة بالواط لكل 15 دقيقة، مثلاً لسكربت أو رسم بياني.",
+    "ko": "예상 가정 사용량을 15분당 하나의 와트 값으로 JSON 목록으로 제공합니다. 예: 스크립트나 차트용."
+  },
   "args": [
     {
       "type": "device",

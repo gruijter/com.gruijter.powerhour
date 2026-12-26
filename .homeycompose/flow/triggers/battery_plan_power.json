@@ -16,19 +16,19 @@
     "ar": "قدرة بطارية مخططة جديدة"
   },
   "titleFormatted": {
-    "en": "New planned battery power (inverted: [[invert_power]])",
-    "nl": "Nieuw gepland batterijvermogen (geïnverteerd: [[invert_power]])",
-    "de": "Neue geplante Batterieleistung (invertiert: [[invert_power]])",
-    "fr": "Nouvelle puissance de batterie planifiée (inversée : [[invert_power]])",
-    "it": "Nuova potenza della batteria pianificata (invertita: [[invert_power]])",
-    "sv": "Ny planerad batterieffekt (inverterad: [[invert_power]])",
-    "no": "Ny planlagt batterieffekt (invertert: [[invert_power]])",
-    "es": "Nueva potencia de batería planificada (invertida: [[invert_power]])",
-    "da": "Ny planlagt batterieffekt (inverteret: [[invert_power]])",
-    "pl": "Nowa planowana moc baterii (odwrócona: [[invert_power]])",
-    "ru": "Новая плановая мощность батареи (инвертировано: [[invert_power]])",
-    "ko": "새 배터리 계획 전력 (반전: [[invert_power]])",
-    "ar": "قدرة بطارية مخططة جديدة (معكوسة: [[invert_power]])"
+    "en": "New planned battery power, inverted: [[invert_power]]",
+    "nl": "Nieuw gepland batterijvermogen, geïnverteerd: [[invert_power]]",
+    "de": "Neue geplante Batterieleistung, invertiert: [[invert_power]]",
+    "fr": "Nouvelle puissance de batterie planifiée, inversée : [[invert_power]]",
+    "it": "Nuova potenza della batteria pianificata, invertita: [[invert_power]]",
+    "sv": "Ny planerad batterieffekt, inverterad: [[invert_power]]",
+    "no": "Ny planlagt batterieffekt, invertert: [[invert_power]]",
+    "es": "Nueva potencia de batería planificada, invertida: [[invert_power]]",
+    "da": "Ny planlagt batterieffekt, inverteret: [[invert_power]]",
+    "pl": "Nowa planowana moc baterii, odwrócona: [[invert_power]]",
+    "ru": "Новая плановая мощность батареи, инвертировано: [[invert_power]]",
+    "ko": "새 배터리 계획 전력, 반전: [[invert_power]]",
+    "ar": "قدرة بطارية مخططة جديدة، معكوسة: [[invert_power]]"
   },
   "hint": {
     "en": "Every plan block: the planned power for now, and 0 W when the action ends. Same plan as the chart. Charging is positive (+), unless inverted.",

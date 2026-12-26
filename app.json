@@ -1249,19 +1249,19 @@
           "ar": "قدرة بطارية مخططة جديدة"
         },
         "titleFormatted": {
-          "en": "New planned battery power (inverted: [[invert_power]])",
-          "nl": "Nieuw gepland batterijvermogen (geïnverteerd: [[invert_power]])",
-          "de": "Neue geplante Batterieleistung (invertiert: [[invert_power]])",
-          "fr": "Nouvelle puissance de batterie planifiée (inversée : [[invert_power]])",
-          "it": "Nuova potenza della batteria pianificata (invertita: [[invert_power]])",
-          "sv": "Ny planerad batterieffekt (inverterad: [[invert_power]])",
-          "no": "Ny planlagt batterieffekt (invertert: [[invert_power]])",
-          "es": "Nueva potencia de batería planificada (invertida: [[invert_power]])",
-          "da": "Ny planlagt batterieffekt (inverteret: [[invert_power]])",
-          "pl": "Nowa planowana moc baterii (odwrócona: [[invert_power]])",
-          "ru": "Новая плановая мощность батареи (инвертировано: [[invert_power]])",
-          "ko": "새 배터리 계획 전력 (반전: [[invert_power]])",
-          "ar": "قدرة بطارية مخططة جديدة (معكوسة: [[invert_power]])"
+          "en": "New planned battery power, inverted: [[invert_power]]",
+          "nl": "Nieuw gepland batterijvermogen, geïnverteerd: [[invert_power]]",
+          "de": "Neue geplante Batterieleistung, invertiert: [[invert_power]]",
+          "fr": "Nouvelle puissance de batterie planifiée, inversée : [[invert_power]]",
+          "it": "Nuova potenza della batteria pianificata, invertita: [[invert_power]]",
+          "sv": "Ny planerad batterieffekt, inverterad: [[invert_power]]",
+          "no": "Ny planlagt batterieffekt, invertert: [[invert_power]]",
+          "es": "Nueva potencia de batería planificada, invertida: [[invert_power]]",
+          "da": "Ny planlagt batterieffekt, inverteret: [[invert_power]]",
+          "pl": "Nowa planowana moc baterii, odwrócona: [[invert_power]]",
+          "ru": "Новая плановая мощность батареи, инвертировано: [[invert_power]]",
+          "ko": "새 배터리 계획 전력, 반전: [[invert_power]]",
+          "ar": "قدرة بطارية مخططة جديدة، معكوسة: [[invert_power]]"
         },
         "hint": {
           "en": "Every plan block: the planned power for now, and 0 W when the action ends. Same plan as the chart. Charging is positive (+), unless inverted.",
@@ -1800,6 +1800,21 @@
           "ru": "Мощность изменилась",
           "ko": "전력이 변경됨",
           "ar": "تغيرت الطاقة"
+        },
+        "hint": {
+          "en": "Starts when the power in Watt shown on this device changes.",
+          "nl": "Start als het vermogen in Watt op dit apparaat verandert.",
+          "de": "Startet, wenn sich die auf diesem Gerät angezeigte Leistung in Watt ändert.",
+          "fr": "Se déclenche quand la puissance en watts affichée sur cet appareil change.",
+          "it": "Si avvia quando cambia la potenza in Watt mostrata su questo dispositivo.",
+          "sv": "Startar när effekten i watt som visas på enheten ändras.",
+          "no": "Starter når effekten i watt som vises på enheten endres.",
+          "es": "Se inicia cuando cambia la potencia en vatios que muestra este dispositivo.",
+          "da": "Starter, når effekten i watt, der vises på enheden, ændres.",
+          "pl": "Uruchamia się, gdy zmienia się moc w watach pokazywana na tym urządzeniu.",
+          "ru": "Срабатывает, когда меняется мощность в ваттах, показанная на этом устройстве.",
+          "ar": "يبدأ عندما تتغير القدرة بالواط المعروضة على هذا الجهاز.",
+          "ko": "이 기기에 표시된 전력(와트)이 변경되면 시작됩니다."
         },
         "args": [
           {
@@ -7245,19 +7260,19 @@
           "ar": "تم استلام أسعار جديدة"
         },
         "titleFormatted": {
-          "en": "New prices received for [[period]] (include forecast: [[includeForecast]])",
-          "de": "Neue Preise für [[period]] erhalten (Prognose einbeziehen: [[includeForecast]])",
-          "sv": "Nya priser inkomna för [[period]] (inkludera prognos: [[includeForecast]])",
-          "it": "Nuovi prezzi ricevuti per [[period]] (includi previsione: [[includeForecast]])",
-          "no": "Nye priser mottatt for [[period]] (inkluder prognose: [[includeForecast]])",
-          "nl": "Nieuwe prijzen ontvangen voor [[period]] (incl. forecast: [[includeForecast]])",
-          "fr": "Nouveaux prix reçus pour [[period]] (inclure prévision : [[includeForecast]])",
-          "da": "Nye priser modtaget for [[period]] (inkluder prognose: [[includeForecast]])",
-          "es": "Nuevos precios recibidos para [[period]] (incluir previsión: [[includeForecast]])",
-          "pl": "Otrzymano nowe ceny dla [[period]] (uwzględnij prognozę: [[includeForecast]])",
-          "ru": "Получены новые цены для [[period]] (включая прогноз: [[includeForecast]])",
-          "ko": "[[period]]에 대한 새 가격 수신됨 (예측 포함: [[includeForecast]])",
-          "ar": "تم استلام أسعار جديدة لـ [[period]] (تضمين التوقعات: [[includeForecast]])"
+          "en": "New prices received for [[period]], include forecast: [[includeForecast]]",
+          "de": "Neue Preise für [[period]] erhalten, Prognose einbeziehen: [[includeForecast]]",
+          "sv": "Nya priser inkomna för [[period]], inkludera prognos: [[includeForecast]]",
+          "it": "Nuovi prezzi ricevuti per [[period]], includi previsione: [[includeForecast]]",
+          "no": "Nye priser mottatt for [[period]], inkluder prognose: [[includeForecast]]",
+          "nl": "Nieuwe prijzen ontvangen voor [[period]], incl. forecast: [[includeForecast]]",
+          "fr": "Nouveaux prix reçus pour [[period]], inclure prévision : [[includeForecast]]",
+          "da": "Nye priser modtaget for [[period]], inkluder prognose: [[includeForecast]]",
+          "es": "Nuevos precios recibidos para [[period]], incluir previsión: [[includeForecast]]",
+          "pl": "Otrzymano nowe ceny dla [[period]], uwzględnij prognozę: [[includeForecast]]",
+          "ru": "Получены новые цены для [[period]], включая прогноз: [[includeForecast]]",
+          "ko": "[[period]]에 대한 새 가격 수신됨, 예측 포함: [[includeForecast]]",
+          "ar": "تم استلام أسعار جديدة لـ [[period]]، تضمين التوقعات: [[includeForecast]]"
         },
         "hint": {
           "en": "When unchecked, the trigger only fires for confirmed market prices, not for forecast price updates.",
@@ -8382,19 +8397,19 @@
           "ar": "قدرة جديدة لهدف الشبكة"
         },
         "titleFormatted": {
-          "en": "New power for grid target (inverted: [[invert_power]])",
-          "nl": "Nieuw vermogen voor netdoel (geïnverteerd: [[invert_power]])",
-          "de": "Neue Leistung für Netzziel (invertiert: [[invert_power]])",
-          "fr": "Nouvelle puissance pour la cible réseau (inversée : [[invert_power]])",
-          "it": "Nuova potenza per l'obiettivo rete (invertita: [[invert_power]])",
-          "sv": "Ny effekt för nätmål (inverterad: [[invert_power]])",
-          "no": "Ny effekt for nettmål (invertert: [[invert_power]])",
-          "es": "Nueva potencia para el objetivo de red (invertida: [[invert_power]])",
-          "da": "Ny effekt til netmål (inverteret: [[invert_power]])",
-          "pl": "Nowa moc dla celu sieci (odwrócona: [[invert_power]])",
-          "ru": "Новая мощность для цели сети (инвертировано: [[invert_power]])",
-          "ko": "그리드 목표를 위한 새 전력 (반전: [[invert_power]])",
-          "ar": "قدرة جديدة لهدف الشبكة (معكوسة: [[invert_power]])"
+          "en": "New power for grid target, inverted: [[invert_power]]",
+          "nl": "Nieuw vermogen voor netdoel, geïnverteerd: [[invert_power]]",
+          "de": "Neue Leistung für Netzziel, invertiert: [[invert_power]]",
+          "fr": "Nouvelle puissance pour la cible réseau, inversée : [[invert_power]]",
+          "it": "Nuova potenza per l'obiettivo rete, invertita: [[invert_power]]",
+          "sv": "Ny effekt för nätmål, inverterad: [[invert_power]]",
+          "no": "Ny effekt for nettmål, invertert: [[invert_power]]",
+          "es": "Nueva potencia para el objetivo de red, invertida: [[invert_power]]",
+          "da": "Ny effekt til netmål, inverteret: [[invert_power]]",
+          "pl": "Nowa moc dla celu sieci, odwrócona: [[invert_power]]",
+          "ru": "Новая мощность для цели сети, инвертировано: [[invert_power]]",
+          "ko": "그리드 목표를 위한 새 전력, 반전: [[invert_power]]",
+          "ar": "قدرة جديدة لهدف الشبكة، معكوسة: [[invert_power]]"
         },
         "hint": {
           "en": "Continuously: the power that keeps the grid near the grid target. Only for batteries the app does not control. Charging is positive (+), unless inverted.",
@@ -15772,19 +15787,19 @@
           "ar": "توفير قدرة البطارية المخططة"
         },
         "titleFormatted": {
-          "en": "Provide planned battery power (inverted: [[invert_power]])",
-          "nl": "Geef gepland batterijvermogen op (geïnverteerd: [[invert_power]])",
-          "de": "Geplante Batterieleistung bereitstellen (invertiert: [[invert_power]])",
-          "fr": "Fournir la puissance de batterie planifiée (inversée : [[invert_power]])",
-          "it": "Fornire la potenza della batteria pianificata (invertita: [[invert_power]])",
-          "sv": "Tillhandahåll planerad batterieffekt (inverterad: [[invert_power]])",
-          "no": "Gi planlagt batterieffekt (invertert: [[invert_power]])",
-          "es": "Proporcionar la potencia de batería planificada (invertida: [[invert_power]])",
-          "da": "Angiv planlagt batterieffekt (inverteret: [[invert_power]])",
-          "pl": "Dostarcz planowaną moc baterii (odwrócona: [[invert_power]])",
-          "ru": "Предоставить плановую мощность батареи (инвертировано: [[invert_power]])",
-          "ko": "배터리 계획 전력 제공 (반전: [[invert_power]])",
-          "ar": "توفير قدرة البطارية المخططة (معكوسة: [[invert_power]])"
+          "en": "Provide planned battery power, inverted: [[invert_power]]",
+          "nl": "Geef gepland batterijvermogen op, geïnverteerd: [[invert_power]]",
+          "de": "Geplante Batterieleistung bereitstellen, invertiert: [[invert_power]]",
+          "fr": "Fournir la puissance de batterie planifiée, inversée : [[invert_power]]",
+          "it": "Fornire la potenza della batteria pianificata, invertita: [[invert_power]]",
+          "sv": "Tillhandahåll planerad batterieffekt, inverterad: [[invert_power]]",
+          "no": "Gi planlagt batterieffekt, invertert: [[invert_power]]",
+          "es": "Proporcionar la potencia de batería planificada, invertida: [[invert_power]]",
+          "da": "Angiv planlagt batterieffekt, inverteret: [[invert_power]]",
+          "pl": "Dostarcz planowaną moc baterii, odwrócona: [[invert_power]]",
+          "ru": "Предоставить плановую мощность батареи, инвертировано: [[invert_power]]",
+          "ko": "배터리 계획 전력 제공, 반전: [[invert_power]]",
+          "ar": "توفير قدرة البطارية المخططة، معكوسة: [[invert_power]]"
         },
         "hint": {
           "en": "The same tokens as the trigger New planned battery power, on demand.",
@@ -15958,6 +15973,21 @@
           "pl": "Dostarcz JSON prognozy obciążenia dla [[period]]",
           "ru": "Предоставить JSON прогноза нагрузки для [[period]]",
           "sv": "Tillhandahåll JSON för lastprognos för [[period]]"
+        },
+        "hint": {
+          "en": "Gives the expected home use as a JSON list, one value in Watt per 15 minutes, e.g. for a script or a chart.",
+          "nl": "Geeft het verwachte verbruik van je huis als JSON-lijst, één waarde in Watt per kwartier, bijv. voor een script of grafiek.",
+          "de": "Liefert den erwarteten Hausverbrauch als JSON-Liste, ein Wert in Watt pro 15 Minuten, z. B. für ein Skript oder Diagramm.",
+          "fr": "Donne la consommation prévue de la maison sous forme de liste JSON, une valeur en watts par 15 minutes, ex. pour un script ou un graphique.",
+          "it": "Fornisce il consumo previsto della casa come elenco JSON, un valore in Watt ogni 15 minuti, es. per uno script o un grafico.",
+          "sv": "Ger hemmets förväntade förbrukning som en JSON-lista, ett värde i watt per 15 minuter, t.ex. för ett skript eller diagram.",
+          "no": "Gir forventet forbruk i hjemmet som en JSON-liste, én verdi i watt per 15 minutter, f.eks. for et skript eller diagram.",
+          "es": "Da el consumo previsto de la casa como lista JSON, un valor en vatios cada 15 minutos, p. ej. para un script o un gráfico.",
+          "da": "Giver hjemmets forventede forbrug som en JSON-liste, én værdi i watt pr. 15 minutter, f.eks. til et script eller diagram.",
+          "pl": "Podaje przewidywane zużycie domu jako listę JSON, jedna wartość w watach na 15 minut, np. dla skryptu lub wykresu.",
+          "ru": "Выдаёт ожидаемое потребление дома списком JSON, одно значение в ваттах на 15 минут, напр. для скрипта или графика.",
+          "ar": "يعطي استهلاك المنزل المتوقع كقائمة JSON، قيمة واحدة بالواط لكل 15 دقيقة، مثلاً لسكربت أو رسم بياني.",
+          "ko": "예상 가정 사용량을 15분당 하나의 와트 값으로 JSON 목록으로 제공합니다. 예: 스크립트나 차트용."
         },
         "args": [
           {
@@ -20489,19 +20519,19 @@
           "ko": "그리드 목표 설정"
         },
         "titleFormatted": {
-          "en": "Set grid target ([[x]]W, smoothing: [[smoothing]]%, min. battery load: [[minLoad]]W)",
-          "nl": "Zet netdoel ([[x]]W, smoothing: [[smoothing]]%, min. accu vermogen: [[minLoad]]W)",
-          "de": "Netzziel einstellen ([[x]]W, Glättung: [[smoothing]]%, min. Ladeleistung: [[minLoad]]W)",
-          "ar": "ضبط هدف الشبكة ([[x]] واط، التنعيم: [[smoothing]]%، الحد الأدنى لحمل البطارية: [[minLoad]] واط)",
-          "sv": "Ställ in nätmål ([[x]]W, utjämning: [[smoothing]]%, min. batterilast: [[minLoad]]W)",
-          "it": "Imposta obiettivo rete ([[x]]W, smussamento: [[smoothing]]%, carico min. batteria: [[minLoad]]W)",
-          "no": "Still inn nettmål ([[x]]W, utjevning: [[smoothing]]%, min. batterilast: [[minLoad]]W)",
-          "fr": "Régler cible réseau ([[x]]W, lissage : [[smoothing]]%, charge min. batterie : [[minLoad]]W)",
-          "da": "Indstil netmål ([[x]]W, udjævning: [[smoothing]]%, min. batteribelastning: [[minLoad]]W)",
-          "es": "Ajustar objetivo de red ([[x]]W, suavizado: [[smoothing]]%, carga mín. batería: [[minLoad]]W)",
-          "pl": "Ustaw cel sieci ([[x]]W, wygładzanie: [[smoothing]]%, min. obciążenie baterii: [[minLoad]]W)",
-          "ru": "Задать цель сети ([[x]]Вт, сглаживание: [[smoothing]]%, мин. нагрузка батареи: [[minLoad]]Вт)",
-          "ko": "그리드 목표 설정 ([[x]]W, 스무딩: [[smoothing]]%, 최소 배터리 부하: [[minLoad]]W)"
+          "en": "Set grid target: [[x]]W, smoothing: [[smoothing]]%, min. battery load: [[minLoad]]W",
+          "nl": "Zet netdoel: [[x]]W, smoothing: [[smoothing]]%, min. accu vermogen: [[minLoad]]W",
+          "de": "Netzziel einstellen: [[x]]W, Glättung: [[smoothing]]%, min. Ladeleistung: [[minLoad]]W",
+          "ar": "ضبط هدف الشبكة: [[x]] واط، التنعيم: [[smoothing]]%، الحد الأدنى لحمل البطارية: [[minLoad]] واط",
+          "sv": "Ställ in nätmål: [[x]]W, utjämning: [[smoothing]]%, min. batterilast: [[minLoad]]W",
+          "it": "Imposta obiettivo rete: [[x]]W, smussamento: [[smoothing]]%, carico min. batteria: [[minLoad]]W",
+          "no": "Still inn nettmål: [[x]]W, utjevning: [[smoothing]]%, min. batterilast: [[minLoad]]W",
+          "fr": "Régler cible réseau : [[x]]W, lissage : [[smoothing]]%, charge min. batterie : [[minLoad]]W",
+          "da": "Indstil netmål: [[x]]W, udjævning: [[smoothing]]%, min. batteribelastning: [[minLoad]]W",
+          "es": "Ajustar objetivo de red: [[x]]W, suavizado: [[smoothing]]%, carga mín. batería: [[minLoad]]W",
+          "pl": "Ustaw cel sieci: [[x]]W, wygładzanie: [[smoothing]]%, min. obciążenie baterii: [[minLoad]]W",
+          "ru": "Задать цель сети: [[x]]Вт, сглаживание: [[smoothing]]%, мин. нагрузка батареи: [[minLoad]]Вт",
+          "ko": "그리드 목표 설정: [[x]]W, 스무딩: [[smoothing]]%, 최소 배터리 부하: [[minLoad]]W"
         },
         "hint": {
           "en": "Empty fields stay unchanged. The grid target applies to all batteries (also built-in control and the battery setting). Smoothing and min. battery load apply to the grid target flows only.",
@@ -20663,6 +20693,21 @@
           "pl": "Dostarcz JSON prognozy słonecznej dla [[period]]",
           "ru": "Предоставить JSON прогноза солнечной энергии для [[period]]",
           "sv": "Tillhandahåll JSON för solprognos för [[period]]"
+        },
+        "hint": {
+          "en": "Gives the expected solar power as a JSON list, one value in Watt per 15 minutes, e.g. for a script or a chart.",
+          "nl": "Geeft het verwachte zonnevermogen als JSON-lijst, één waarde in Watt per kwartier, bijv. voor een script of grafiek.",
+          "de": "Liefert die erwartete Solarleistung als JSON-Liste, ein Wert in Watt pro 15 Minuten, z. B. für ein Skript oder Diagramm.",
+          "fr": "Donne la puissance solaire prévue sous forme de liste JSON, une valeur en watts par 15 minutes, ex. pour un script ou un graphique.",
+          "it": "Fornisce la potenza solare prevista come elenco JSON, un valore in Watt ogni 15 minuti, es. per uno script o un grafico.",
+          "sv": "Ger den förväntade soleffekten som en JSON-lista, ett värde i watt per 15 minuter, t.ex. för ett skript eller diagram.",
+          "no": "Gir forventet soleffekt som en JSON-liste, én verdi i watt per 15 minutter, f.eks. for et skript eller diagram.",
+          "es": "Da la potencia solar prevista como lista JSON, un valor en vatios cada 15 minutos, p. ej. para un script o un gráfico.",
+          "da": "Giver den forventede soleffekt som en JSON-liste, én værdi i watt pr. 15 minutter, f.eks. til et script eller diagram.",
+          "pl": "Podaje przewidywaną moc słoneczną jako listę JSON, jedna wartość w watach na 15 minut, np. dla skryptu lub wykresu.",
+          "ru": "Выдаёт ожидаемую солнечную мощность списком JSON, одно значение в ваттах на 15 минут, напр. для скрипта или графика.",
+          "ar": "يعطي القدرة الشمسية المتوقعة كقائمة JSON، قيمة واحدة بالواط لكل 15 دقيقة، مثلاً لسكربت أو رسم بياني.",
+          "ko": "예상 태양광 전력을 15분당 하나의 와트 값으로 JSON 목록으로 제공합니다. 예: 스크립트나 차트용."
         },
         "args": [
           {

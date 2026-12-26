@@ -29,6 +29,21 @@
     "ru": "Предоставить JSON прогноза солнечной энергии для [[period]]",
     "sv": "Tillhandahåll JSON för solprognos för [[period]]"
   },
+  "hint": {
+    "en": "Gives the expected solar power as a JSON list, one value in Watt per 15 minutes, e.g. for a script or a chart.",
+    "nl": "Geeft het verwachte zonnevermogen als JSON-lijst, één waarde in Watt per kwartier, bijv. voor een script of grafiek.",
+    "de": "Liefert die erwartete Solarleistung als JSON-Liste, ein Wert in Watt pro 15 Minuten, z. B. für ein Skript oder Diagramm.",
+    "fr": "Donne la puissance solaire prévue sous forme de liste JSON, une valeur en watts par 15 minutes, ex. pour un script ou un graphique.",
+    "it": "Fornisce la potenza solare prevista come elenco JSON, un valore in Watt ogni 15 minuti, es. per uno script o un grafico.",
+    "sv": "Ger den förväntade soleffekten som en JSON-lista, ett värde i watt per 15 minuter, t.ex. för ett skript eller diagram.",
+    "no": "Gir forventet soleffekt som en JSON-liste, én verdi i watt per 15 minutter, f.eks. for et skript eller diagram.",
+    "es": "Da la potencia solar prevista como lista JSON, un valor en vatios cada 15 minutos, p. ej. para un script o un gráfico.",
+    "da": "Giver den forventede soleffekt som en JSON-liste, én værdi i watt pr. 15 minutter, f.eks. til et script eller diagram.",
+    "pl": "Podaje przewidywaną moc słoneczną jako listę JSON, jedna wartość w watach na 15 minut, np. dla skryptu lub wykresu.",
+    "ru": "Выдаёт ожидаемую солнечную мощность списком JSON, одно значение в ваттах на 15 минут, напр. для скрипта или графика.",
+    "ar": "يعطي القدرة الشمسية المتوقعة كقائمة JSON، قيمة واحدة بالواط لكل 15 دقيقة، مثلاً لسكربت أو رسم بياني.",
+    "ko": "예상 태양광 전력을 15분당 하나의 와트 값으로 JSON 목록으로 제공합니다. 예: 스크립트나 차트용."
+  },
   "args": [
     {
       "type": "device",

@@ -14,6 +14,21 @@
     "ko": "전력이 변경됨",
     "ar": "تغيرت الطاقة"
   },
+  "hint": {
+    "en": "Starts when the power in Watt shown on this device changes.",
+    "nl": "Start als het vermogen in Watt op dit apparaat verandert.",
+    "de": "Startet, wenn sich die auf diesem Gerät angezeigte Leistung in Watt ändert.",
+    "fr": "Se déclenche quand la puissance en watts affichée sur cet appareil change.",
+    "it": "Si avvia quando cambia la potenza in Watt mostrata su questo dispositivo.",
+    "sv": "Startar när effekten i watt som visas på enheten ändras.",
+    "no": "Starter når effekten i watt som vises på enheten endres.",
+    "es": "Se inicia cuando cambia la potencia en vatios que muestra este dispositivo.",
+    "da": "Starter, når effekten i watt, der vises på enheden, ændres.",
+    "pl": "Uruchamia się, gdy zmienia się moc w watach pokazywana na tym urządzeniu.",
+    "ru": "Срабатывает, когда меняется мощность в ваттах, показанная на этом устройстве.",
+    "ar": "يبدأ عندما تتغير القدرة بالواط المعروضة على هذا الجهاز.",
+    "ko": "이 기기에 표시된 전력(와트)이 변경되면 시작됩니다."
+  },
   "args": [
     {
       "type": "device",

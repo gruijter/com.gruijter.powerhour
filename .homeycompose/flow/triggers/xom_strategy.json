@@ -15,19 +15,19 @@
     "ar": "قدرة جديدة لهدف الشبكة"
   },
   "titleFormatted": {
-    "en": "New power for grid target (inverted: [[invert_power]])",
-    "nl": "Nieuw vermogen voor netdoel (geïnverteerd: [[invert_power]])",
-    "de": "Neue Leistung für Netzziel (invertiert: [[invert_power]])",
-    "fr": "Nouvelle puissance pour la cible réseau (inversée : [[invert_power]])",
-    "it": "Nuova potenza per l'obiettivo rete (invertita: [[invert_power]])",
-    "sv": "Ny effekt för nätmål (inverterad: [[invert_power]])",
-    "no": "Ny effekt for nettmål (invertert: [[invert_power]])",
-    "es": "Nueva potencia para el objetivo de red (invertida: [[invert_power]])",
-    "da": "Ny effekt til netmål (inverteret: [[invert_power]])",
-    "pl": "Nowa moc dla celu sieci (odwrócona: [[invert_power]])",
-    "ru": "Новая мощность для цели сети (инвертировано: [[invert_power]])",
-    "ko": "그리드 목표를 위한 새 전력 (반전: [[invert_power]])",
-    "ar": "قدرة جديدة لهدف الشبكة (معكوسة: [[invert_power]])"
+    "en": "New power for grid target, inverted: [[invert_power]]",
+    "nl": "Nieuw vermogen voor netdoel, geïnverteerd: [[invert_power]]",
+    "de": "Neue Leistung für Netzziel, invertiert: [[invert_power]]",
+    "fr": "Nouvelle puissance pour la cible réseau, inversée : [[invert_power]]",
+    "it": "Nuova potenza per l'obiettivo rete, invertita: [[invert_power]]",
+    "sv": "Ny effekt för nätmål, inverterad: [[invert_power]]",
+    "no": "Ny effekt for nettmål, invertert: [[invert_power]]",
+    "es": "Nueva potencia para el objetivo de red, invertida: [[invert_power]]",
+    "da": "Ny effekt til netmål, inverteret: [[invert_power]]",
+    "pl": "Nowa moc dla celu sieci, odwrócona: [[invert_power]]",
+    "ru": "Новая мощность для цели сети, инвертировано: [[invert_power]]",
+    "ko": "그리드 목표를 위한 새 전력, 반전: [[invert_power]]",
+    "ar": "قدرة جديدة لهدف الشبكة، معكوسة: [[invert_power]]"
   },
   "hint": {
     "en": "Continuously: the power that keeps the grid near the grid target. Only for batteries the app does not control. Charging is positive (+), unless inverted.",

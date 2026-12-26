@@ -15,19 +15,19 @@
     "ar": "توفير قدرة البطارية المخططة"
   },
   "titleFormatted": {
-    "en": "Provide planned battery power (inverted: [[invert_power]])",
-    "nl": "Geef gepland batterijvermogen op (geïnverteerd: [[invert_power]])",
-    "de": "Geplante Batterieleistung bereitstellen (invertiert: [[invert_power]])",
-    "fr": "Fournir la puissance de batterie planifiée (inversée : [[invert_power]])",
-    "it": "Fornire la potenza della batteria pianificata (invertita: [[invert_power]])",
-    "sv": "Tillhandahåll planerad batterieffekt (inverterad: [[invert_power]])",
-    "no": "Gi planlagt batterieffekt (invertert: [[invert_power]])",
-    "es": "Proporcionar la potencia de batería planificada (invertida: [[invert_power]])",
-    "da": "Angiv planlagt batterieffekt (inverteret: [[invert_power]])",
-    "pl": "Dostarcz planowaną moc baterii (odwrócona: [[invert_power]])",
-    "ru": "Предоставить плановую мощность батареи (инвертировано: [[invert_power]])",
-    "ko": "배터리 계획 전력 제공 (반전: [[invert_power]])",
-    "ar": "توفير قدرة البطارية المخططة (معكوسة: [[invert_power]])"
+    "en": "Provide planned battery power, inverted: [[invert_power]]",
+    "nl": "Geef gepland batterijvermogen op, geïnverteerd: [[invert_power]]",
+    "de": "Geplante Batterieleistung bereitstellen, invertiert: [[invert_power]]",
+    "fr": "Fournir la puissance de batterie planifiée, inversée : [[invert_power]]",
+    "it": "Fornire la potenza della batteria pianificata, invertita: [[invert_power]]",
+    "sv": "Tillhandahåll planerad batterieffekt, inverterad: [[invert_power]]",
+    "no": "Gi planlagt batterieffekt, invertert: [[invert_power]]",
+    "es": "Proporcionar la potencia de batería planificada, invertida: [[invert_power]]",
+    "da": "Angiv planlagt batterieffekt, inverteret: [[invert_power]]",
+    "pl": "Dostarcz planowaną moc baterii, odwrócona: [[invert_power]]",
+    "ru": "Предоставить плановую мощность батареи, инвертировано: [[invert_power]]",
+    "ko": "배터리 계획 전력 제공, 반전: [[invert_power]]",
+    "ar": "توفير قدرة البطارية المخططة، معكوسة: [[invert_power]]"
   },
   "hint": {
     "en": "The same tokens as the trigger New planned battery power, on demand.",
