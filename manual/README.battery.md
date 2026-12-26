@@ -17,7 +17,7 @@ The heart of the EMS. [← Overview](../README.md)
 
 ## Setup
 
-🎬 [Set up your battery and pick the right mode (video)](https://www.youtube.com/watch?v=gp3sD1o9J_U)
+🎬 [Set up your battery and pick the right mode (video)](https://www.youtube.com/watch?v=QOYNOrjlG74)
 
 1. **Add Device** → **Power by the Hour** → **Smart Battery**.
 2. Pick your battery.
