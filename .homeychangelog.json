@@ -1,4 +1,7 @@
 {
+  "9.2.2": {
+    "en": "Battery: plans look at the expected prices of the days after, Solar self-use can top up cheaply from the grid, calibration waits for a cheaper moment. Repair: take over history from another device on the same source. Fixes."
+  },
   "9.2.1": {
     "en": "Battery: plans count standby use, one minimum profit per group. Widgets: year history also for devices measured in Watt. Price: solar export price shown separately. Repair keeps your present choices. Fixes."
   },
