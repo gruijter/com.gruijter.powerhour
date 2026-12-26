@@ -105,6 +105,7 @@ class BatDevice extends GenericDevice {
     }
     if (this.efficiency) Object.assign(this.efficiency, { win: null, still: null });
     this.controlError = null;
+    this.writeFails = 0;
     this.warningShown = undefined;
     this.controlState = {};
     await super.onInit().catch(this.error);
@@ -593,7 +594,7 @@ class BatDevice extends GenericDevice {
     await this.setAction(BatteryControl.actionFor({ block: r.block, refill: prep.refill, calibrate: prep.calibrate }));
     if (this.isDestroyed) return;
     if (BatteryControl.shouldWrite({
-      powerW: r.powerW, lastW: this.lastSetpointW, lastTm: this.lastSetpointTm, now, block: capped ? 'xom' : r.block,
+      powerW: r.powerW, lastW: this.lastSetpointW, lastTm: this.lastSetpointTm, now, block: capped ? 'xom' : r.block, fails: this.writeFails,
     })) await this.writeSetpoint(r.powerW, now);
     this.checkSocDeviation(prep.slot, now);
   }
@@ -751,6 +752,7 @@ class BatDevice extends GenericDevice {
     const takeover = this.getStoreValue('controlTakeover');
     if (!takeover) return;
     this.lastSetpointW = null;
+    this.writeFails = 0;
     if (this.response) this.response.step = null;
     this.decidedW = null;
     this.followCapW = null;
@@ -840,9 +842,13 @@ class BatDevice extends GenericDevice {
     this.lastSetpointTm = now;
     try {
       await this.writeSourceCap(cap, value);
+      this.writeFails = 0;
       await this.clearControlWarning();
     } catch (err) {
+      this.writeFails = (this.writeFails || 0) + 1;
+      if (this.response) this.response.step = null;
       this.error(`[Bat Control] Setting ${cap} to ${value} W failed:`, err.message || err);
+      if (this.writeFails <= BatteryControl.WRITE_RETRIES) return;
       this.controlError = this.homey.__('bat_control_failed', { name: this.sourceDevice.name, error: err.message || String(err) });
       await this.updateWarning(now);
     }

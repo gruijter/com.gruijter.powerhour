@@ -19,6 +19,7 @@ Module._load = function load(request, ...rest) {
   return origLoad.call(this, request, ...rest);
 };
 const BatDevice = require('../../drivers/battery/device');
+const BatteryControl = require('../../lib/strategies/BatteryControl');
 
 let failed = 0;
 const test = async (name, fn) => {
@@ -114,6 +115,38 @@ const battery = ({
     assert.strictEqual(d.shown, 'bat_control_failed');
     await d.clearControlWarning();
     assert.strictEqual(d.shown, NO_GRID); // clearControlWarning() uses the time now: past the start
+  });
+
+  await test('a failed write is retried quickly, warned only when it keeps failing', async () => {
+    const d = battery({ grid: true, shown: null });
+    let refuse = true;
+    Object.assign(d, {
+      sourceCapGroup: { setpoint: 'target_power' },
+      sourceDevice: {
+        name: 'Anker',
+        setCapabilityValue: async () => {
+          if (refuse) throw Error('Client disconnected');
+        },
+      },
+      getCapabilityValue: () => 0,
+    });
+    const write = async (now) => {
+      const due = BatteryControl.shouldWrite({
+        powerW: -800, lastW: d.lastSetpointW, lastTm: d.lastSetpointTm, now, fails: d.writeFails,
+      });
+      if (due) await d.writeSetpoint(-800, now);
+      return due;
+    };
+    const t0 = 10 * MIN;
+    for (const s of [0, 10, 20]) assert.strictEqual(await write(t0 + s * 1000), true);
+    assert.strictEqual(d.shown, null);
+    assert.strictEqual(await write(t0 + 30 * 1000), true);
+    assert.strictEqual(d.shown, 'bat_control_failed');
+    assert.strictEqual(await write(t0 + 40 * 1000), false);
+    refuse = false;
+    assert.strictEqual(await write(t0 + 90 * 1000), true);
+    assert.strictEqual(d.shown, null);
+    assert.strictEqual(await write(t0 + 100 * 1000), false);
   });
 
   await test('a battery this app does not control: no warning', async () => {
