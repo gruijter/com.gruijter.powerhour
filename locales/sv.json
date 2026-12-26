@@ -134,7 +134,7 @@
     "takeover_info": "Fyller i totaler, kostnader och min/max som saknas på den här enheten.",
     "takeover_title": "Ta över historik",
     "takeover_apply": "Ta över",
-    "fix_takeover_info": "Totalerna från den här enheten med samma källa. Justera vid behov.",
+    "fix_takeover_info": "Totaler från den andra enheten, ändra dem vid behov.",
     "fix_confirm": "Kontrollera ändringarna",
     "fix_apply": "Rätta",
     "fix_nothing": "Inget har ändrats.",

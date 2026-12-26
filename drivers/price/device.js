@@ -281,6 +281,8 @@ class PriceDevice extends GenericDevice {
     this.rawCombinedPrices = [];
     this.rawMarketPrices = [];
     this.rawForecastPrices = [];
+    this.rawOutlook = [];
+    this.priceOutlook = new Map();
     this.priceHistory = [];
     const files = await FileStore.open(this);
     GenericDevice.STORED_PRICES.forEach((key) => files.set(key, []));

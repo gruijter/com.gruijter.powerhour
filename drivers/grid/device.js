@@ -796,7 +796,7 @@ class GridDevice extends GenericDevice {
     if (lastMoney) await this.rebaseSplitLastMoney(lastBefore).catch(this.error);
   }
 
-  async onTotalsTakenOver(totals, money) {
+  async onTotalsTakenOver(totals, money, other) {
     const taken = Object.keys(totals);
     const periods = ['month', 'year'].filter((p) => taken.some((id) => id.endsWith(p)));
     if (!periods.length) return;
@@ -809,6 +809,18 @@ class GridDevice extends GenericDevice {
       return base && typeof base.exportValue === 'number' && typeof exportValue === 'number' ? exportValue - base.exportValue : null;
     };
     const before = Object.fromEntries(taken.map((id) => [id, exported(id)]));
+    const fieldOf = (id) => {
+      const name = id.slice(5);
+      return id.startsWith('last_') ? `last${name[0].toUpperCase()}${name.slice(1)}` : name;
+    };
+    const ownRate = (id) => {
+      const kwh = exported(id);
+      const amount = ((this.splitMoney || {})[fieldOf(id)] || {}).exported;
+      return kwh > 1 && typeof amount === 'number' ? amount / kwh : null;
+    };
+    const rates = Object.fromEntries(['this_year', 'this_month', ...taken].map((id) => [id, ownRate(id)]));
+    const { currentExport } = this.tariffHistory || {};
+    const rateFor = (id) => [rates[id], rates.this_year, rates.this_month, currentExport].find((r) => typeof r === 'number');
     let api = null;
     try {
       api = this.homey.app.api;
@@ -825,13 +837,13 @@ class GridDevice extends GenericDevice {
     }
     if (!this.splitMoney || !this.meterMoney) return;
     for (const id of taken) {
+      if (money[id] === undefined) continue;
+      const field = fieldOf(id);
+      const old = other && other.splitMoney && other.splitMoney[field];
+      const present = (this.splitMoney[field] && this.splitMoney[field].exported) || 0;
       const after = exported(id);
-      const name = id.slice(5);
-      const field = id.startsWith('last_') ? `last${name[0].toUpperCase()}${name.slice(1)}` : name;
-      const extra = after - (before[id] || 0);
-      const perKwh = money[id] / totals[id];
-      if (typeof after !== 'number' || extra === 0 || !(perKwh > 0)) continue;
-      const exportMoney = Math.max(0, ((this.splitMoney[field] && this.splitMoney[field].exported) || 0) + (extra * perKwh));
+      const extra = typeof after === 'number' ? after - (before[id] || 0) : 0;
+      const exportMoney = old && old.exported ? old.exported : present + (extra * (rateFor(id) || 0));
       this.splitMoney[field] = { imported: this.meterMoney[field] + exportMoney, exported: exportMoney };
       await this.setCapability(`meter_money_${id}.imported`, this.splitMoney[field].imported).catch(this.error);
       await this.setCapability(`meter_money_${id}.exported`, exportMoney).catch(this.error);

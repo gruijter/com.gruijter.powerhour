@@ -87,7 +87,7 @@ const add = (h, driver, id, kwh, money, {
     store,
     timeZone: 'Europe/Amsterdam',
     startDay: 1,
-    startMonth: 1,
+    startMonth: 0,
     sourceCapGroup: group,
     getId: () => id,
     getName: () => id,
@@ -296,11 +296,113 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     assert.deepStrictEqual(calls, [['year']]);
     assert.strictEqual(grid.lastReadingYear.meterValue, 200);
     assert.strictEqual(grid.lastDirectionalReadingYear.homeFromBalance, true);
-    // 1000 kWh more export at the old average of 0.20.
-    assert.deepStrictEqual(grid.splitMoney.year, { imported: 1260, exported: 300 });
+    // 1000 kWh more export at its own average of 0.50.
+    assert.deepStrictEqual(grid.splitMoney.year, { imported: 1560, exported: 600 });
     const { imported, exported } = grid.splitMoney.lastYear;
-    assert.ok(Math.abs(imported - exported - 1080) < 1e-9 && Math.abs(exported - (1000 * 1080) / 5200) < 1e-9);
+    assert.ok(Math.abs(imported - exported - 1080) < 1e-9 && Math.abs(exported - 500) < 1e-9);
     assert.strictEqual(grid.splitMoney.month.imported, 1);
+  });
+
+  const p1 = { p1: 'meter_power.imported', n1: 'meter_power.exported' };
+  const gridPair = async (kwh, money, { oldSplit, currentExport } = {}) => {
+    const h = home();
+    add(h, 'grid', 'old', [kwh, null, 10, 10], [money, null, 1, 1], { group: p1, props: { splitMoney: oldSplit } });
+    const grid = add(h, 'grid', 'grid', [50, null, 10, 10], [20, null, 1, 1], {
+      proto: GridDevice,
+      group: p1,
+      caps: { 'meter_money_this_year.imported': 20, 'meter_money_this_year.exported': 0 },
+      props: {
+        directionalMeter: { importValue: 9000, exportValue: 4000 },
+        lastDirectionalReadingYear: { importValue: 8950, exportValue: 4000 },
+        splitMoney: { month: { imported: 1, exported: 0 }, year: { imported: 20, exported: 0 } },
+        tariffHistory: { currentExport },
+        markStoreDirty: () => {},
+        async restoreHistoryExtra() {
+          this.lastDirectionalReadingYear = { importValue: 6900, exportValue: 2000 };
+        },
+      },
+    });
+    h.homey.app.api = {};
+    const kind = takeKind(grid);
+    let done;
+    const orig = grid.onTotalsTakenOver;
+    grid.onTotalsTakenOver = (...args) => {
+      done = orig.apply(grid, args);
+      return done;
+    };
+    await grid.applyFixValues({ kind: kind.id, values: proposed(kind) });
+    await done;
+    return grid.splitMoney.year;
+  };
+  await test('grid: import and export nearly equal, export money from the export price, not from the net', async () => {
+    assert.deepStrictEqual(await gridPair(100, 350, { currentExport: 0.1 }), { imported: 550, exported: 200 });
+  });
+  await test('grid: the split of the other device is used when it has one', async () => {
+    const oldSplit = { year: { imported: 600, exported: 250 } };
+    assert.deepStrictEqual(await gridPair(100, 350, { oldSplit, currentExport: 0.1 }), { imported: 600, exported: 250 });
+  });
+
+  await test('money: 0 or a lower amount of the other device is not proposed', async () => {
+    const h = home();
+    add(h, 'power', 'old', [2000, 2000, 13, 75], [0, 50, 4, 30]);
+    const d = add(h, 'power', 'new', [1000, 500, 13, 75], [100, 80, 4, 30]);
+    const kind = takeKind(d);
+    assert.deepStrictEqual(kind.fields.map((f) => f.id), ['total_this_year', 'total_last_year']);
+    await d.applyFixValues({ kind: kind.id, values: proposed(kind) });
+    assert.strictEqual(d.caps.meter_kwh_this_year, 2000);
+    assert.deepStrictEqual([d.meterMoney.year, d.meterMoney.lastYear], [100, 80]);
+  });
+
+  await test('a value the user lowers is used, also below the present one', async () => {
+    const h = home();
+    const state = (max) => ({
+      reading: {},
+      day: {},
+      month: {
+        month: 11, year: 2026, min: 0, max: 1,
+      },
+      year: { year: 2026, min: 0, max },
+    });
+    add(h, 'power', 'old', [3000, null, 13, 75], [600, null, 4, 30], { props: { lastMinMax: state(989) } });
+    const d = add(h, 'power', 'new', [1200, null, 13, 75], [240, null, 4, 30], { props: { lastMinMax: state(900) }, caps: { 'measure_watt_max.year': 900 } });
+    const kind = takeKind(d);
+    await d.applyFixValues({ kind: kind.id, values: { total_this_year: '1100', money_this_year: '220', max_year: '800' } });
+    assert.strictEqual(d.caps.meter_kwh_this_year, 1100);
+    assert.strictEqual(d.lastReadingYear.meterValue, 3900);
+    assert.strictEqual(d.meterMoney.year, 220);
+    assert.strictEqual(d.caps['measure_watt_max.year'], 800);
+  });
+
+  await test('periods the other device stopped in are not offered', async () => {
+    const h = home();
+    const old = add(h, 'power', 'old', [2000, 2000, 300, 200], [400, 400, 60, 40]);
+    const d = add(h, 'power', 'new', [1000, null, 10, 100], [200, null, 2, 20]);
+    const ids = () => ((takeKind(d) || { fields: [] }).fields.map((f) => f.id).filter((id) => id.startsWith('total_')));
+    assert.deepStrictEqual(ids(), ['total_this_year', 'total_last_year', 'total_this_month', 'total_last_month']);
+    old.lastReadingMonth.month = 10;
+    assert.deepStrictEqual(ids(), ['total_this_year', 'total_last_year']);
+    old.lastReadingYear.year = 2025;
+    assert.deepStrictEqual(ids(), []);
+  });
+
+  await test('source in Watt: only the same Watt capability or its own meter', async () => {
+    const offered = (group, cap, settings = { use_measure_source: true }) => {
+      const h = home();
+      add(h, 'power', 'old', [2000, null, 13, 75], [400, null, 4, 30], { group, caps: { meter_power: 9000 } });
+      const props = { sourceWattCap: cap };
+      return !!takeKind(add(h, 'solar', 'new', [1000, null, 13, 75], [200, null, 4, 30], { group: undefined, settings, props }));
+    };
+    assert.ok(offered({ p1: 'meter_power' }, 'measure_power'));
+    assert.ok(offered({ p1: 'meter_power.pv' }, 'measure_power.pv'));
+    assert.ok(!offered({ p1: 'meter_power.load' }, 'measure_power'));
+    assert.ok(!offered({ p1: 'meter_power', n1: 'meter_power.exported' }, 'measure_power'));
+    const h = home();
+    const settings = { use_measure_source: true };
+    add(h, 'power', 'old', [2000, null, 13, 75], [400, null, 4, 30], { settings, props: { sourceCapGroup: undefined, sourceWattCap: 'measure_power.load' } });
+    const d = add(h, 'solar', 'new', [1000, null, 13, 75], [200, null, 4, 30], { settings, props: { sourceCapGroup: undefined, sourceWattCap: 'measure_power' }, caps: { meter_power: 9000 } });
+    assert.strictEqual(takeKind(d), undefined);
+    d.sourceWattCap = 'measure_power.load';
+    assert.ok(takeKind(d));
   });
 
   process.exitCode = failed ? 1 : 0;

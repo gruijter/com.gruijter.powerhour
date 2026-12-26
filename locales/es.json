@@ -134,7 +134,7 @@
     "takeover_info": "Completa los totales, costes y mín/máx que faltan en este dispositivo.",
     "takeover_title": "Tomar el historial",
     "takeover_apply": "Tomar",
-    "fix_takeover_info": "Los totales de este dispositivo con la misma fuente. Ajústalos si hace falta.",
+    "fix_takeover_info": "Totales del otro dispositivo, cámbialos si hace falta.",
     "fix_confirm": "Revisa los cambios",
     "fix_apply": "Corregir",
     "fix_nothing": "No se ha cambiado nada.",

@@ -134,7 +134,7 @@
     "takeover_info": "Udfylder totaler, omkostninger og min/maks, som denne enhed mangler.",
     "takeover_title": "Overtag historik",
     "takeover_apply": "Overtag",
-    "fix_takeover_info": "Totalerne fra denne enhed med samme kilde. Justér dem efter behov.",
+    "fix_takeover_info": "Totaler fra den anden enhed, ret dem efter behov.",
     "fix_confirm": "Kontrollér ændringerne",
     "fix_apply": "Ret",
     "fix_nothing": "Intet er ændret.",

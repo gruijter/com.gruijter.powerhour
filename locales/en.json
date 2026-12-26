@@ -134,7 +134,7 @@
     "takeover_info": "Fills in totals, costs and min/max this device is missing.",
     "takeover_title": "Take over history",
     "takeover_apply": "Take over",
-    "fix_takeover_info": "The totals of this device on the same source. Adjust them if needed.",
+    "fix_takeover_info": "Totals of the other device, change them if needed.",
     "fix_confirm": "Check the changes",
     "fix_apply": "Fix",
     "fix_nothing": "Nothing has been changed.",

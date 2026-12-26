@@ -134,7 +134,7 @@
     "takeover_info": "Complète les totaux, coûts et min/max qui manquent à cet appareil.",
     "takeover_title": "Reprendre l'historique",
     "takeover_apply": "Reprendre",
-    "fix_takeover_info": "Les totaux de cet appareil avec la même source. Ajustez-les si besoin.",
+    "fix_takeover_info": "Totaux de l'autre appareil, à modifier si besoin.",
     "fix_confirm": "Vérifiez les modifications",
     "fix_apply": "Corriger",
     "fix_nothing": "Rien n'a été modifié.",

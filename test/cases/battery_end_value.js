@@ -60,6 +60,21 @@ test('fixed tariff: later is worth less than now', () => {
   assert.ok((v * bat.dischargeEff) - 0.05 < (0.3 - 0.05) * bat.dischargeEff, `${v}`);
 });
 
+test('large battery, little home use: worth what the home uses in the days after, not diluted', () => {
+  const o = { ...bat, cycleCost: 0.02 };
+  const flat = (capKwh, extra = {}) => EndValue.endPrice({
+    ...o, capKwh, hours: days(() => 0.3), allowExport: false, ...extra,
+  });
+  assert.ok(Math.abs(flat(20) - flat(5)) < 0.005, `${flat(20)} vs ${flat(5)}`);
+  const lowExport = { hours: days(() => 0.3, () => ({ exportPrice: 0.04 })), allowExport: true };
+  assert.ok(Math.abs(flat(20, lowExport) - flat(5)) < 0.005, `low export ${flat(20, lowExport)}`);
+  const tou = days((h) => (evening(h) ? 0.45 : (h < 7 && 0.2) || 0.3));
+  const v = EndValue.endPrice({
+    ...o, capKwh: 20, hours: tou, allowExport: false,
+  });
+  assert.ok(v > 0.22 && v < 0.33, `${v}`);
+});
+
 test('no battery export: only the home counts', () => {
   const price = (h) => (evening(h) ? 0.6 : 0.25);
   const all = EndValue.endPrice({ ...bat, hours: days(price) });
@@ -158,13 +173,46 @@ test('price device: hourly outlook with markups from the forecast', () => {
   Module._load = (id, ...rest) => (id === 'homey' ? { Device: class {}, Driver: class {} } : load(id, ...rest));
   const Price = require('../../lib/genericDeviceDrivers/generic_price_device'); // eslint-disable-line global-require
   Module._load = load;
-  const dev = { markupPrices: (l) => PriceCalculator.calculateMarkupPrices(l, { exchangeRate: 1, fixedMarkup: 0.1 }, 'UTC') };
+  const settings = { exchangeRate: 1, fixedMarkup: 0.1, forecastEnable: true };
+  const dev = Object.assign(Object.create(Price.prototype), {
+    settings,
+    markupPrices: (l) => PriceCalculator.calculateMarkupPrices(l, settings, 'UTC'),
+    fileStore: { set: () => {} },
+    error: (err) => {
+      throw err;
+    },
+  });
   const last = Date.UTC(2026, 11, 27, 22);
-  const forecast = Array.from({ length: 7 * 96 }, (_, i) => ({ time: new Date(last - 3600000 + (i * 900000)), price: 100 }));
-  Price.prototype.setPriceOutlook.call(dev, forecast, last);
+  const quarter = [400, 200, 150, 50];
+  const forecast = Array.from({ length: 7 * 96 }, (_, i) => ({ time: new Date(last - 3600000 + (i * 900000)), price: quarter[i % 4] }));
+  dev.setPriceOutlook(forecast, last);
   assert.strictEqual(dev.priceOutlook.size, 120);
   assert.ok(!dev.priceOutlook.has(last));
-  assert.deepStrictEqual(dev.priceOutlook.get(last + 3600000), [0.2, 0.1]);
+  const at = () => dev.priceOutlook.get(last + 3600000).map((p) => Math.round(p * 1e6) / 1e6);
+  assert.deepStrictEqual(at(), [0.3, 0.2]);
+  settings.fixedMarkup = 0.3;
+  dev.storePrices([], [], []);
+  assert.deepStrictEqual(at(), [0.5, 0.2], 'new markup');
+  settings.forecastEnable = false;
+  dev.storePrices([], [], []);
+  assert.strictEqual(dev.priceOutlook.size, 0, 'forecast off');
+});
+
+test('price group 0 (fixed tariff): nothing from a price device in group 0', () => {
+  const Helpers = require('../../lib/helpers/ChargeDeviceHelpers'); // eslint-disable-line global-require
+  const PriceDrivers = require('../../lib/helpers/PriceDrivers'); // eslint-disable-line global-require
+  const orig = PriceDrivers.getDevices;
+  const price = (group) => ({
+    driver: { id: 'price' }, getSettings: () => ({ tariff_update_group: group }), getStoreValue: () => null, hasCapability: () => true, getId: () => `p${group}`,
+  });
+  PriceDrivers.getDevices = () => [price(0), price(1)];
+  const dev = (group) => ({ ...Helpers, homey: {}, getSettings: () => ({ tariff_update_group: group }) });
+  try {
+    assert.deepStrictEqual([dev(0)._groupPriceDevices().length, dev(0)._groupPriceLogIds('x').length], [0, 0]);
+    assert.deepStrictEqual([dev(1)._groupPriceDevices().length, dev(1)._groupPriceLogIds('x').length], [1, 1]);
+  } finally {
+    PriceDrivers.getDevices = orig;
+  }
 });
 
 if (failed) {

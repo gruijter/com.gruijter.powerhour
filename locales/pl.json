@@ -134,7 +134,7 @@
     "takeover_info": "Uzupełnia sumy, koszty i min/maks, których brakuje w tym urządzeniu.",
     "takeover_title": "Przejmij historię",
     "takeover_apply": "Przejmij",
-    "fix_takeover_info": "Sumy z tego urządzenia z tym samym źródłem. W razie potrzeby popraw.",
+    "fix_takeover_info": "Sumy z drugiego urządzenia, w razie potrzeby je popraw.",
     "fix_confirm": "Sprawdź zmiany",
     "fix_apply": "Popraw",
     "fix_nothing": "Nic nie zostało zmienione.",
