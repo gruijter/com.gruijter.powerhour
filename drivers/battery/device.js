@@ -1223,8 +1223,7 @@ class BatDevice extends GenericDevice {
     if (!(kw > 0) || (target && now >= target - ((leftKwh / kw) * 3600000) - CAL_LEAD_MS)) return;
     this.calRefreshTm = now;
     const targets = this.calibrationTargets(c.phase, now);
-    if (!targets || (targets.emptyByMs === c.emptyByMs && targets.fullByMs === c.fullByMs)) return;
-    if (target && targets[c.phase === 'empty' ? 'emptyByMs' : 'fullByMs'] > target) return;
+    if (!BatteryCalibration.acceptsTargets(c, targets)) return;
     this.calibration = { ...c, ...targets };
     this.log(`[Bat Cal] ${c.phase}: targets now ${targets.emptyByMs ? `empty by ${new Date(targets.emptyByMs).toISOString()}, ` : ''}full by ${new Date(targets.fullByMs).toISOString()}`);
     this.saveCalibration(false).catch((err) => this.error(err));

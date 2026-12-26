@@ -241,6 +241,20 @@ test('full phase: the charge window from the SoC now; expired after 3 days', () 
   assert.ok(!Cal.isExpired(Cal.end(s, 3.1 * DAY), 4 * DAY));
 });
 
+test('new targets: later is fine when it is cheaper, only within the 3 days', () => {
+  const H = 3600000;
+  const s = { ...Cal.start(Cal.createState(0), 0, { emptyByMs: null, fullByMs: 30 * H }), phase: 'full' };
+  const full = (h) => ({ emptyByMs: null, fullByMs: h * H });
+  assert.ok(!Cal.acceptsTargets(s, null));
+  assert.ok(!Cal.acceptsTargets(s, full(30)), 'same');
+  assert.ok(Cal.acceptsTargets(s, full(28)), 'earlier');
+  assert.ok(Cal.acceptsTargets(s, full(36)), 'later the same night');
+  assert.ok(!Cal.acceptsTargets(s, full(71)), 'would expire before it ends');
+  const e = Cal.start(Cal.createState(0), 0, { emptyByMs: 10 * H, fullByMs: 30 * H });
+  assert.ok(Cal.acceptsTargets(e, { emptyByMs: 20 * H, fullByMs: 40 * H }));
+  assert.ok(!Cal.acceptsTargets(e, { emptyByMs: 60 * H, fullByMs: 71 * H }));
+});
+
 if (failed) {
   console.log(`\n${failed} failed`);
   process.exitCode = 1;
