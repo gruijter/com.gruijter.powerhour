@@ -304,9 +304,9 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
   });
 
   const p1 = { p1: 'meter_power.imported', n1: 'meter_power.exported' };
-  const gridPair = async (kwh, money, { oldSplit, currentExport } = {}) => {
+  const gridPair = async (kwh, money, { oldSplit, oldCaps = {}, currentExport } = {}) => {
     const h = home();
-    add(h, 'grid', 'old', [kwh, null, 10, 10], [money, null, 1, 1], { group: p1, props: { splitMoney: oldSplit } });
+    add(h, 'grid', 'old', [kwh, null, 10, 10], [money, null, 1, 1], { group: p1, caps: oldCaps, props: { splitMoney: oldSplit } });
     const grid = add(h, 'grid', 'grid', [50, null, 10, 10], [20, null, 1, 1], {
       proto: GridDevice,
       group: p1,
@@ -332,14 +332,15 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     };
     await grid.applyFixValues({ kind: kind.id, values: proposed(kind) });
     await done;
-    return grid.splitMoney.year;
+    return { ...grid.splitMoney.year, base: grid.lastDirectionalReadingYear.exportValue };
   };
   await test('grid: import and export nearly equal, export money from the export price, not from the net', async () => {
-    assert.deepStrictEqual(await gridPair(100, 350, { currentExport: 0.1 }), { imported: 550, exported: 200 });
+    assert.deepStrictEqual(await gridPair(100, 350, { currentExport: 0.1 }), { imported: 550, exported: 200, base: 2000 });
   });
   await test('grid: the split of the other device is used when it has one', async () => {
     const oldSplit = { year: { imported: 600, exported: 250 } };
-    assert.deepStrictEqual(await gridPair(100, 350, { oldSplit, currentExport: 0.1 }), { imported: 600, exported: 250 });
+    const oldCaps = { 'meter_kwh_this_year.imported': 1100, 'meter_kwh_this_year.exported': 1000 };
+    assert.deepStrictEqual(await gridPair(100, 350, { oldSplit, oldCaps, currentExport: 0.1 }), { imported: 600, exported: 250, base: 3000 });
   });
 
   await test('money: 0 or a lower amount of the other device is not proposed', async () => {

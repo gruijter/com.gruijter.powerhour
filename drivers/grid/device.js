@@ -830,6 +830,22 @@ class GridDevice extends GenericDevice {
       const starts = HistoryRestore.periodStarts(TimeHelpers.toLocalDate(new Date(), this.timeZone), this.startDay, this.startMonth, this.timeZone);
       await ContractYear.serial(() => this.restoreHistoryExtra(api, starts, new Map(), periods)).catch(this.error);
     }
+    const kwhOf = (id, sub) => {
+      const cap = `meter_kwh_${id}.${sub}`;
+      return other && other.hasCapability(cap) ? other.getCapabilityValue(cap) : null;
+    };
+    const { importValue, exportValue } = this.directionalMeter || {};
+    for (const id of taken) {
+      const [imp, exp] = [kwhOf(id, 'imported'), kwhOf(id, 'exported')];
+      if (typeof imp !== 'number' || typeof exp !== 'number') continue;
+      if (id.startsWith('last_')) {
+        await this.setCapability(`meter_kwh_${id}.imported`, imp).catch(this.error);
+        await this.setCapability(`meter_kwh_${id}.exported`, exp).catch(this.error);
+      } else if (typeof importValue === 'number' && typeof exportValue === 'number') {
+        const key = keyOf(id.slice(5));
+        this[key] = { ...this[key], importValue: importValue - imp, exportValue: exportValue - exp };
+      }
+    }
     for (const id of taken.filter((t) => t.startsWith('this_'))) {
       const key = keyOf(id.slice(5));
       if (this[key]) this[key] = { ...this[key], homeFromBalance: true };
