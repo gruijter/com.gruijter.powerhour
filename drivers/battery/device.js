@@ -34,6 +34,7 @@ const BatteryResponse = require('../../lib/strategies/BatteryResponse');
 const BatterySplit = require('../../lib/strategies/BatterySplit');
 const BatteryPlan = require('../../lib/helpers/BatteryPlan');
 const ForcedPlan = require('../../lib/strategies/ForcedPlan');
+const { followEff, steadyOf } = require('../../lib/strategies/LightPlanner');
 const EndValue = require('../../lib/strategies/EndValue');
 const BatteryUse = require('../../lib/strategies/BatteryUse');
 const BatteryTaper = require('../../lib/strategies/BatteryTaper');
@@ -96,6 +97,7 @@ class BatDevice extends GenericDevice {
     this.response = { ...(this.getStoreValue('batteryResponse') || BatteryResponse.createState()), step: null };
     this.taper = this.getStoreValue('batteryTaper') || BatteryTaper.createState();
     await this.initUse();
+    if (this.getSettings().selfUseGrid === undefined) await this.setSettings({ selfUseGrid: false }).catch(this.error);
     this.calibration = this.getStoreValue('batteryCalibration');
     if (!this.calibration) {
       this.calibration = BatteryCalibration.createState(Date.now());
@@ -184,7 +186,7 @@ class BatDevice extends GenericDevice {
     return { prices: imp, exportPrices: exp };
   }
 
-  planEndPrice(members, startMs, planMin, slots, net, minPriceDelta) {
+  planEndPrice(members, startMs, planMin, slots, net, minPriceDelta, allowExport = true) {
     const perHour = Math.round(60 / planMin);
     if (slots < PLAN_HOURS * perHour) return null;
     const tz = this.timeZone || this.homey.clock.getTimezone();
@@ -221,6 +223,7 @@ class BatDevice extends GenericDevice {
       });
     }
     const bats = members.map((d) => d.planBattery());
+    const curves = bats.map((b) => steadyOf(b).discharge);
     const sum = (fn) => bats.reduce((a, b) => a + fn(b), 0);
     const top = (speeds, key) => Math.max(0, ...speeds.map((sp) => sp[key]));
     return EndValue.endPrice({
@@ -230,7 +233,9 @@ class BatDevice extends GenericDevice {
       dischargeW: sum((b) => top(b.dischargeSpeeds, 'power')),
       chargeEff: Math.max(...bats.map((b) => top(b.chargeSpeeds, 'eff'))),
       dischargeEff: Math.max(...bats.map((b) => top(b.dischargeSpeeds, 'eff'))),
+      homeEff: (w) => Math.max(...curves.map((c) => followEff(c, w) || 0)),
       cycleCost: (Number(minPriceDelta) || 0) + this.wearCostFor(members),
+      allowExport,
     });
   }
 
@@ -319,7 +324,7 @@ class BatDevice extends GenericDevice {
     const before = previousMode || (this.tempMode ? this.tempMode.previousMode : current);
     this.tempMode = end ? { previousMode: before, until: end } : null;
     await this.setStoreValue('batTempMode', this.tempMode).catch(this.error);
-    const planned = (m) => (ForcedPlan.FORCED_MODES.includes(m) ? m : JSON.stringify(BatteryControl.planOptionsFor(m)));
+    const planned = (m) => (ForcedPlan.FORCED_MODES.includes(m) ? m : JSON.stringify(BatteryControl.planOptionsFor(m, this.topUp())));
     const replanned = () => {
       this.replan('mode', { quick: true })
         .catch((err) => this.error(err)).then(() => this.driver.replanEvChargers(this)).catch((err) => this.error(err));
@@ -403,12 +408,22 @@ class BatDevice extends GenericDevice {
       this.lastPlanKey = null;
       this.lastPlanTokens = null;
     }
+    const topUp = ref.getSettings().selfUseGrid === true;
+    if (this.topUp() !== topUp) {
+      await this.setSettings({ selfUseGrid: topUp }).catch((err) => this.error(err));
+      this.lastPlanKey = null;
+      this.lastPlanTokens = null;
+    }
     const { batterySplit } = ref.getSettings();
     if (batterySplit && this.getSettings().batterySplit !== batterySplit) {
       await this.setSettings({ batterySplit }).catch((err) => this.error(err));
       this.lastPlanKey = null;
       this.lastPlanTokens = null;
     }
+  }
+
+  topUp() {
+    return this.getSettings().selfUseGrid === true;
   }
 
   isControlConfigured() {
@@ -492,8 +507,8 @@ class BatDevice extends GenericDevice {
     await this.updateCalibration(now);
     await this.learnTaper(now);
     const calibrate = this.calibrationActive() ? BatteryCalibration.tail(this.calibration, this.soc) : null;
-    const refill = typeof this.soc === 'number' && this.soc < this.reservePct() && BatteryControl.refillsReserve(mode);
-    const plan = BatteryControl.blockFor(mode, slot, calibrate);
+    const refill = typeof this.soc === 'number' && this.soc < this.reservePct() && BatteryControl.refillsReserve(mode, this.topUp());
+    const plan = BatteryControl.blockFor(mode, slot, calibrate, this.topUp());
     return {
       mode, slot, calibrate, block: plan.block, noCharge: !!plan.noCharge, homeCapW: plan.homeCapW || null, refill,
     };
@@ -535,6 +550,7 @@ class BatDevice extends GenericDevice {
       mode: prep.mode,
       slot: prep.slot,
       calibrate: prep.calibrate,
+      topUp: this.topUp(),
       now,
       gridW,
       batteryW,
@@ -623,14 +639,14 @@ class BatDevice extends GenericDevice {
         }, SETTINGS_SAVED_MS);
       }
     }
-    if (changedKeys.includes('batterySplit')) {
+    for (const key of ['batterySplit', 'selfUseGrid'].filter((k) => changedKeys.includes(k))) {
       const members = this.inGroup() ? [this, ...this.driver.groupDevices().filter((d) => d !== this)] : [this];
       for (const d of members) {
         d.groupPlans = null;
         d.lastPlanKey = null;
         d.lastPlanTokens = null;
-        if (d !== this && d.getSettings().batterySplit !== newSettings.batterySplit) {
-          await d.setSettings({ batterySplit: newSettings.batterySplit }).catch((err) => d.error(err));
+        if (d !== this && d.getSettings()[key] !== newSettings[key]) {
+          await d.setSettings({ [key]: newSettings[key] }).catch((err) => d.error(err));
         }
       }
     }
@@ -1126,7 +1142,8 @@ class BatDevice extends GenericDevice {
     const socBounds = !group && this.calibrationActive()
       ? BatteryCalibration.socBounds(this.calibration, { startMs, slotMin: planMin, slots: planPrices.length }) : null;
     const taxRefund = TaxRefundDevice.planInput(this.homey, this.taxRefundConfig(), now, startMs, planMin, planPrices.length, tz);
-    const endPrice = this.planEndPrice(members, startMs, planMin, planPrices.length, forecast && forecast.net, minPriceDelta);
+    const mode = this.planModeOptions(now, startMs, planMin, planPrices.length);
+    const endPrice = this.planEndPrice(members, startMs, planMin, planPrices.length, forecast && forecast.net, minPriceDelta, mode.allowExport);
     return {
       prices: planPrices,
       exportPrices,
@@ -1140,7 +1157,7 @@ class BatDevice extends GenericDevice {
       homePowerUsage: HOME_USE_W,
       net: forecast ? forecast.net : null,
       peakWindowMin: forecast ? forecast.peakWindowMin : 15,
-      ...this.planModeOptions(now, startMs, planMin, planPrices.length),
+      ...mode,
       ...(group ? { batterySplit: this.batterySplit() } : {}),
       ...(socBounds ? { socBounds, allowGridCharge: true } : {}),
       ...(taxRefund ? { taxRefund } : {}),
@@ -1154,7 +1171,7 @@ class BatDevice extends GenericDevice {
 
   planModeOptions(now, startMs, planMin, slots) {
     const mode = this.getBatteryMode();
-    if (!ForcedPlan.FORCED_MODES.includes(mode)) return BatteryControl.planOptionsFor(mode);
+    if (!ForcedPlan.FORCED_MODES.includes(mode)) return BatteryControl.planOptionsFor(mode, this.topUp());
     const untilMs = this.tempMode && this.tempMode.until > now ? this.tempMode.until : null;
     const forced = {
       mode,
@@ -1163,7 +1180,7 @@ class BatDevice extends GenericDevice {
       }),
       ...(untilMs ? { then: this.tempMode.previousMode } : {}),
     };
-    return { ...(untilMs ? BatteryControl.planOptionsFor(this.tempMode.previousMode) : {}), forced };
+    return { ...(untilMs ? BatteryControl.planOptionsFor(this.tempMode.previousMode, this.topUp()) : {}), forced };
   }
 
   taxRefundConfig() {

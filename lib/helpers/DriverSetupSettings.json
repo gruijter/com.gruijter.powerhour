@@ -284,6 +284,41 @@
         "ko": "배터리를 거치는 1kWh의 마모 비용입니다."
       }
     },
+    "selfUseGrid": {
+      "id": "selfUseGrid",
+      "type": "checkbox",
+      "label": {
+        "en": "Cheap top-up from the grid",
+        "nl": "Goedkoop bijladen van het net",
+        "de": "Günstig aus dem Netz nachladen",
+        "fr": "Recharge complémentaire bon marché du réseau",
+        "it": "Ricarica economica dalla rete",
+        "sv": "Billig påfyllning från nätet",
+        "no": "Billig etterlading fra nettet",
+        "es": "Recarga barata desde la red",
+        "da": "Billig opladning fra nettet",
+        "pl": "Tanie doładowanie z sieci",
+        "ru": "Дешёвая дозарядка из сети",
+        "ar": "شحن إضافي رخيص من الشبكة",
+        "ko": "전력망에서 저렴하게 추가 충전"
+      },
+      "value": true,
+      "info": {
+        "en": "Solar self-use also charges from the grid when that makes expensive hours cheaper.",
+        "nl": "Zon zelfverbruik laadt ook van het net als dat dure uren goedkoper maakt.",
+        "de": "Solar-Eigenverbrauch lädt auch aus dem Netz, wenn das teure Stunden günstiger macht.",
+        "fr": "Autoconso solaire charge aussi depuis le réseau si cela réduit le coût des heures chères.",
+        "it": "Autoconsumo solare carica anche dalla rete quando ciò rende più economiche le ore care.",
+        "sv": "Egen solanvändning laddar även från nätet när det gör dyra timmar billigare.",
+        "no": "Eget solforbruk lader også fra nettet når det gjør dyre timer billigere.",
+        "es": "Autoconsumo solar también carga de la red cuando eso abarata las horas caras.",
+        "da": "Eget solforbrug lader også fra nettet, når det gør dyre timer billigere.",
+        "pl": "Autokonsumpcja PV ładuje też z sieci, gdy dzięki temu drogie godziny są tańsze.",
+        "ru": "Самопотребление солнца заряжает и из сети, если это удешевляет дорогие часы.",
+        "ar": "يشحن الاستهلاك الذاتي الشمسي أيضًا من الشبكة عندما يخفض ذلك تكلفة الساعات الغالية.",
+        "ko": "태양광 자가 소비는 비싼 시간대의 비용이 줄어들 때 전력망에서도 충전합니다."
+      }
+    },
     "dischargeToEv": {
       "id": "dischargeToEv",
       "type": "checkbox",

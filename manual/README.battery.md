@@ -35,7 +35,7 @@ The heart of the EMS. [← Overview](../README.md)
 | Mode | What it does |
 |---|---|
 | **Smart** | Follows the plan: lowest total cost. |
-| **Solar self-use** | Least grid use first, cost second. No grid charging, no battery export. |
+| **Solar self-use** | Stores all surplus solar, no battery export. With **Cheap top-up from the grid** (Repair, on for new batteries) it also charges in cheap hours to cover expensive ones; off: never charges from the grid. |
 | **Force save up** | No discharging. Solar surplus may charge. |
 | **Force grid target** | Keeps the grid at the grid target (W). 0: zero on the meter (XOM). |
 | **Force rest** | 0 W. |

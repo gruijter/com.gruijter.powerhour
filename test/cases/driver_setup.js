@@ -137,11 +137,15 @@ const manifestIds = (driverId) => {
 
   await test('battery: steps, calibration only with control', async () => {
     const { view } = await pairView(await batteryDriver());
-    assert.deepStrictEqual(view.steps.map((s) => s.id), ['battery', 'control', 'wear', 'price', 'grid_limits', 'advanced']);
+    assert.deepStrictEqual(view.steps.map((s) => s.id), ['battery', 'control', 'wear', 'price', 'plan', 'grid_limits', 'advanced']);
     // Pairing asks the battery, its control and the price: the other steps hidden, their defaults sent back.
-    assert.deepStrictEqual(view.steps.filter((s) => s.hidden).map((s) => s.id), ['wear', 'grid_limits', 'advanced']);
+    assert.deepStrictEqual(view.steps.filter((s) => s.hidden).map((s) => s.id), ['wear', 'plan', 'grid_limits', 'advanced']);
     assert.strictEqual(byId(view, 'fuseProtection').value, true);
     assert.strictEqual(byId(view, 'peakShaving').value, false);
+    assert.strictEqual(byId(view, 'selfUseGrid').value, true, 'new battery: cheap top-up on');
+    const driver = await batteryDriver();
+    assert.strictEqual(driver.setupValue('selfUseGrid', true, {}, { device: {}, settings: {} }), false, 'existing battery: off');
+    assert.strictEqual(driver.setupValue('selfUseGrid', true, {}, { device: {}, settings: { selfUseGrid: true } }), true);
     assert.strictEqual(byId(view, 'minProfit').step, 'wear');
     assert.strictEqual(byId(view, 'tariff_type').step, 'advanced');
     assert.strictEqual(byId(view, 'wearCalc').step, 'wear');
@@ -151,6 +155,22 @@ const manifestIds = (driverId) => {
     assert.ok(byId(view, 'wearCost').info.startsWith('What a kWh'));
     assert.deepStrictEqual(byId(view, 'calibrateDays').showIf, { id: 'batteryControl', value: true });
     assert.strictEqual(byId(view, 'chartShowSoc').step, 'advanced');
+  });
+
+  await test('battery: cheap top-up is one choice for the group', async () => {
+    const make = (selfUseGrid) => {
+      const d = Object.assign(Object.create(BatteryDevice.prototype), {
+        settings: { selfUseGrid, batterySplit: 'efficient', precisePlanning: false }, getSettings: () => d.settings, error: () => {},
+      });
+      d.setSettings = async (x) => Object.assign(d.settings, x);
+      return d;
+    };
+    const joined = make(true);
+    await joined.adoptGroupSettings(make(false));
+    assert.strictEqual(joined.topUp(), false);
+    await joined.adoptGroupSettings(make(true));
+    assert.strictEqual(joined.topUp(), true);
+    assert.strictEqual(make(undefined).topUp(), false);
   });
 
   await test('battery: no history, capacity and powers start empty and must be filled in', async () => {

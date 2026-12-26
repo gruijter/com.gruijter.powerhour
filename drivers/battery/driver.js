@@ -46,7 +46,7 @@ const STEPS = [
   { id: 'control', ids: ['batteryControl', 'calibrateDays'], repairOnlyIds: ['calibrateDays'] },
   { id: 'wear', ids: ['wearCalc', 'wearPurchasePrice', 'wearCycles', 'wearCost', 'minProfit'], repairOnly: true },
   { id: 'price', ids: ['tariff_update_group'] },
-  { id: 'plan', ids: ['dischargeToEv', 'groupPlan', 'batterySplit'], repairOnly: true },
+  { id: 'plan', ids: ['selfUseGrid', 'dischargeToEv', 'groupPlan', 'batterySplit'], repairOnly: true },
   { id: 'grid_limits', ids: ['fuseProtection', 'peakShaving', 'peakReservePct'], repairOnly: true },
   {
     id: 'advanced',
@@ -692,6 +692,7 @@ class BatteryDriver extends GenericDriver {
   }
 
   setupValue(id, value, dev, current) {
+    if (id === 'selfUseGrid' && current.device) return current.settings.selfUseGrid === true;
     if (current.device || !this.hasPeakTariff()) return value;
     if (id === 'peakShaving') return true;
     return id === 'peakReservePct' ? PEAK_RESERVE_PCT : value;

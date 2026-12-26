@@ -8,6 +8,7 @@ const assert = require('assert');
 const EndValue = require('../../lib/strategies/EndValue');
 const lp = require('../../lib/strategies/PrecisePlanner');
 const light = require('../../lib/strategies/LightPlanner');
+const Control = require('../../lib/strategies/BatteryControl');
 const PriceCalculator = require('../../lib/PriceCalculator');
 
 let failed = 0;
@@ -54,6 +55,18 @@ test('too few hours or no battery: no price', () => {
   assert.ok(Number.isFinite(EndValue.endPrice({ ...bat, hours: days(() => -0.1) })), 'negative prices');
 });
 
+test('fixed tariff: later is worth less than now', () => {
+  const v = EndValue.endPrice({ ...bat, hours: days(() => 0.3) });
+  assert.ok((v * bat.dischargeEff) - 0.05 < (0.3 - 0.05) * bat.dischargeEff, `${v}`);
+});
+
+test('no battery export: only the home counts', () => {
+  const price = (h) => (evening(h) ? 0.6 : 0.25);
+  const all = EndValue.endPrice({ ...bat, hours: days(price) });
+  const home = EndValue.endPrice({ ...bat, hours: days(price), allowExport: false });
+  assert.ok(home < all - 0.02, `${home} vs ${all}`);
+});
+
 const N = 192;
 const weekend = {
   prices: Array.from({ length: N }, (_, i) => {
@@ -84,6 +97,59 @@ const endSoc = (plan) => plan[N - 1].soc;
     };
     assert.deepStrictEqual(planner.plan({ ...o, endPrice: 0.3 }), planner.plan(o));
   });
+});
+
+const sunny = Array.from({ length: N }, (_, i) => {
+  const h = Math.floor(i / 4) % 24;
+  const w = h >= 11 && h < 15 ? -1500 : 400;
+  return {
+    surplusW: Math.max(0, -w), deficitW: Math.max(0, w), usableSurplusW: Math.max(0, -w), usableDeficitW: Math.max(0, w),
+  };
+});
+const dynamic = Array.from({ length: N }, (_, i) => {
+  const h = Math.floor(i / 4) % 24;
+  if (night(h)) return 0.1;
+  return evening(h) ? 0.45 : 0.3;
+});
+const topUp = Control.planOptionsFor('self_consumption', true);
+const kwh = (plan, fn) => Object.values(plan).reduce((a, s, i) => a + (fn(s.power, i) / 4000), 0);
+[['LP', lp], ['light', light]].forEach(([name, planner]) => {
+  test(`${name}: self-use with top-up stores the sun even where export pays more, never exports, buys cheap hours`, () => {
+    const o = {
+      ...weekend, ...topUp, prices: dynamic, exportPrices: dynamic.map((p) => p + 0.2), net: sunny,
+    };
+    const plan = planner.plan(o);
+    const stored = kwh(plan, (w, i) => Math.min(Math.max(0, w), sunny[i].surplusW));
+    assert.ok(stored >= 0.9 * 10, `stored ${stored} of 12 kWh in 5 kWh a day`);
+    assert.ok(kwh(plan, (w, i) => Math.max(0, -w - sunny[i].deficitW)) < 0.05, 'no battery export');
+    const dark = planner.plan({ ...o, net: weekend.net });
+    assert.ok(kwh(dark, (w) => Math.max(0, w)) > 3, 'top-up from the grid');
+    const without = planner.plan({
+      ...o, net: weekend.net, ...Control.planOptionsFor('self_consumption'), solarFirst: false,
+    });
+    assert.strictEqual(kwh(without, (w) => Math.max(0, w)), 0, 'off: no grid charge');
+  });
+  test(`${name}: fixed tariff, end price: the battery still feeds the home`, () => {
+    const prices = new Array(N).fill(0.3);
+    const endPrice = EndValue.endPrice({ ...bat, hours: days(() => 0.3), allowExport: false });
+    const plan = planner.plan({
+      ...weekend, ...topUp, prices, exportPrices: prices.map(() => 0.05), soc: 50, endPrice,
+    });
+    assert.ok(endSoc(plan) <= 5, `${endSoc(plan)}`);
+  });
+});
+
+test('control: energy bought for later is kept, idle still follows the meter', () => {
+  const slot = (block, extra = {}) => ({ block, soc: 50, ...extra });
+  const on = (s) => Control.blockFor('self_consumption', s, null, true).block;
+  assert.strictEqual(on(slot('hold', { quiet: true })), 'hold');
+  assert.strictEqual(on(slot('idle')), 'xom');
+  assert.strictEqual(on(slot('charge')), 'charge');
+  assert.strictEqual(on(null), 'xom');
+  assert.strictEqual(Control.blockFor('self_consumption', slot('hold', { quiet: true })).block, 'xom', 'off: as before');
+  assert.ok(Control.refillsReserve('self_consumption', true));
+  assert.deepStrictEqual(Control.planOptionsFor('smart', true), {});
+  assert.deepStrictEqual(Control.planOptionsFor('xom', true), Control.planOptionsFor('xom'));
 });
 
 test('price device: hourly outlook with markups from the forecast', () => {
