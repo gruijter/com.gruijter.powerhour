@@ -532,5 +532,24 @@ test('noFollow: opposite direction names the cause from the SoC trend', () => {
   assert.strictEqual(C.noFollow({ ...o, socPct: 47, now: t0 + 60000 }).cause, null, 'not stuck yet');
 });
 
+test('full power runs on into the next slot of the same block, whatever the rounded target SoC', () => {
+  const t0 = Date.UTC(2026, 11, 28, 17, 0);
+  const planOf = (block, power, next = block) => ({
+    startMs: t0, intervalMs: 900000, slots: [{ block, power, soc: 50 }, { block: next, power, soc: 50 }],
+  });
+  const run = (plan, o = {}) => C.decide({
+    ...base, mode: 'smart', now: t0 + (14 * 60000), slot: C.slotAt(plan, t0 + (14 * 60000)), gridW: -3000, batteryW: 0, ...o,
+  });
+  assert.strictEqual(run(planOf('discharge', -1700)).powerW, -1700, 'discharge goes on at the target');
+  assert.strictEqual(run(planOf('discharge', -1700), { socPct: 49 }).powerW, -1700, 'and below it');
+  assert.strictEqual(run(planOf('discharge', -1700, 'xom')).powerW, 0, 'last slot of the block: stops at the target');
+  assert.strictEqual(run(planOf('discharge', -1000)).powerW, 0, 'part power: stops at the target');
+  assert.strictEqual(run(planOf('discharge', -1700), { minSocPct: 50 }).powerW, 0, 'reserve kept');
+  assert.strictEqual(run(planOf('discharge', -1700), { minW: -500 }).powerW, -500, 'export limit kept');
+  assert.strictEqual(run(planOf('charge', 2200), { gridW: 0 }).powerW, 2200, 'charge goes on at the target');
+  assert.strictEqual(run(planOf('charge', 2200, 'hold'), { gridW: 0 }).powerW, 0, 'last charge slot stops');
+  assert.strictEqual(run(planOf('charge', 2200), { gridW: 0, maxW: 800 }).powerW, 800, 'fuse limit kept');
+});
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exitCode = failed ? 1 : 0;
