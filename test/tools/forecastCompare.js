@@ -4,7 +4,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const EpexPredictor = require(path.join(ROOT, 'lib/providers/EpexPredictor'));
@@ -397,9 +396,6 @@ function writeReports(name) {
   const year = done.slice(-YEAR_MONTHS);
   fs.writeFileSync(path.join(dir, 'year.txt'), compareText(name, year, `${year[0]} to ${year[year.length - 1]}`));
   console.log(`${name} report ${due.join(', ')}`);
-  execFile('notify-send', ['Power by the Hour', `Nieuwe vergelijking van prijsvoorspellers: ${due.join(', ')}`], {
-    env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: `unix:path=/run/user/${process.getuid()}/bus` },
-  }, () => {});
 }
 
 const partOfDay = (ms, tz) => {
