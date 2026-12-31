@@ -24,7 +24,7 @@ The heart of the EMS. [← Overview](../README.md)
 3. Check capacity and max. charge/discharge power (proposed from Insights). Done.
 
 - Works with any battery that shows a SoC and a power in Homey. No kWh meters? Energy is then counted from the power.
-- Built-in control needs a power setpoint (e.g. `target_power`).
+- Built-in control needs a power setpoint (e.g. `target_power`). Without one, the app cannot control the battery: use flows. With another one, pick it in **Repair > Control**.
 - **Repair:** other battery or capabilities, wear and profit, grid limits, forget learned values. The device settings only show the values.
 - A battery that already has a device is not listed again.
 

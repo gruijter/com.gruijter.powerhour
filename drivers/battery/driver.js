@@ -38,6 +38,7 @@ const MIN_PROFIT_SHARE = 0.1;
 const PEAK_RESERVE_PCT = 10;
 const PROPOSAL_WAIT_MS = 10000;
 const HISTORY_CACHE_MS = 60 * 1000;
+const MIN_SPEC_W = 100;
 
 const STEPS = [
   { id: 'device', ids: [], roles: true },
@@ -665,14 +666,17 @@ class BatteryDriver extends GenericDriver {
     };
     items.forEach((item) => {
       if (STEP_OF[item.key]) item.step = STEP_OF[item.key];
-      if (STEP_OF[item.key] === 'control') item.setting = 'batteryControl';
+      if (item.key === 'setpointSign' || (item.key === 'setpoint' && item.auto && item.selected !== 'none')) item.setting = 'batteryControl';
     });
+    const setpoint = items[at('setpoint')];
+    const controllable = !!setpoint.auto || setpoint.options.length > 0;
     return {
       deviceId: source.id,
       title: this.homey.__('repair.setup_caps_title'),
       text: `${source.name}. ${this.homey.__('repair.setup_caps_text')}`,
       detected: !!auto.group.newMeasurePower,
-      items,
+      items: controllable ? items : items.filter((item) => STEP_OF[item.key] !== 'control'),
+      stepTexts: controllable ? {} : { control: this.homey.__('repair.setup_no_control') },
       pairHidden: !!(view.soc && (view.power || (view.chargePower && view.dischargePower)) && view.setpoint),
     };
   }
@@ -766,6 +770,9 @@ class BatteryDriver extends GenericDriver {
   async setupValidate(settings, caps) {
     if (['batCapacity', 'chargePower', 'dischargePower'].some((id) => !(Number(settings[id]) > 0))) {
       throw Error(this.homey.__('error_setup_bat_specs'));
+    }
+    if (['chargePower', 'dischargePower'].some((id) => Number(settings[id]) < MIN_SPEC_W)) {
+      throw Error(this.homey.__('error_setup_bat_watt'));
     }
     await this.setupCheckCaps(settings, caps);
   }

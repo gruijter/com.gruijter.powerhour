@@ -7,6 +7,8 @@
 // Run: node test/cases/driver_setup.js
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const Module = require('module');
 
 const origLoad = Module._load;
@@ -171,6 +173,71 @@ const manifestIds = (driverId) => {
     await joined.adoptGroupSettings(make(true));
     assert.strictEqual(joined.topUp(), true);
     assert.strictEqual(make(undefined).topUp(), false);
+  });
+
+  await test('battery: a power in kW is refused, when pairing and in Repair', async () => {
+    const driver = await batteryDriver();
+    const { view, handlers } = await pairView(driver);
+    await assert.rejects(handlers.setup_set(values(view, { chargePower: '12' })), /error_setup_bat_watt/);
+    await assert.rejects(handlers.setup_set(values(view, { dischargePower: '12' })), /error_setup_bat_watt/);
+    await handlers.setup_set(values(view, { chargePower: '100', dischargePower: '12000' }));
+    const base = { tariff_update_group: 1, homey_device_id: 'src', ...SPECS };
+    const dev = { settings: base };
+    await assert.rejects(PairSetup.parseSetup(driver, dev, base, { settings: { chargePower: '12' } }, true), /error_setup_bat_watt/);
+  });
+
+  await test('battery control: the setpoint can be picked, or the view says control is not possible', async () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../drivers/battery/repair/setup.html'), 'utf8');
+    const logic = html.slice(html.indexOf('const roleUsed = '), html.indexOf('const showDependent = '));
+    // The show/hide rules of the real view, with the fields as plain values.
+    const visible = (view, fields = {}) => {
+      const field = (id) => {
+        const role = id.startsWith('role_') && view.roles.items.find((r) => `role_${r.key}` === id);
+        if (role) return { value: fields[id] || role.selected };
+        const s = view.settings.find((x) => `set_${x.id}` === id);
+        const value = s && (id in fields ? fields[id] : s.value);
+        return s ? { value, checked: value } : null;
+      };
+      const make = new Function('root', 'roleItems', 'settingDefs', 'input', `${logic}; return { roleShown, shown };`); // eslint-disable-line no-new-func
+      const { roleShown, shown } = make({ querySelector: (q) => field(q.slice(1)) }, view.roles.items, view.settings, (id) => field(`set_${id}`));
+      return [...view.roles.items.filter((r) => r.step === 'control' && roleShown(r)).map((r) => r.key),
+        ...view.settings.filter((s) => s.id === 'batteryControl' && shown(s)).map((s) => s.id)];
+    };
+    const cap = (units, extra = {}) => ({
+      value: 0, units, type: 'number', title: 'x', ...extra,
+    });
+    const viewOf = async (extra, stored = null) => {
+      const driver = await batteryDriver();
+      delete driver.setupRoles;
+      const capabilitiesObj = { measure_battery: cap('%'), measure_power: cap('W'), ...extra };
+      driver._setupSourceDevice = async () => ({
+        id: 'src', name: 'Bat', class: 'battery', capabilities: Object.keys(capabilitiesObj), capabilitiesObj,
+      });
+      const pair = (await pairView(driver)).view;
+      const s = session();
+      PairSetup.registerRepair(driver, s, {
+        getName: () => 'Bat', getSettings: () => ({ tariff_update_group: 1, homey_device_id: 'src', ...SPECS }), getStoreValue: (k) => (k === 'sourceCaps' ? stored : null),
+      }, async () => [], []);
+      return [pair, await s.handlers.setup_get()];
+    };
+    const textOf = (view) => view.steps.find((st) => st.id === 'control').text;
+    const W = { setable: true };
+
+    for (const view of await viewOf({ target_power: cap('W', W) })) {
+      assert.deepStrictEqual(visible(view), ['batteryControl'], 'standard: only the tick box');
+      assert.deepStrictEqual(visible(view, { set_batteryControl: true }), ['setpoint', 'setpointSign', 'batteryControl']);
+      assert.ok(!textOf(view).includes('setup_no_control'));
+    }
+    for (const view of await viewOf({ 'vendor_power.set': cap('W', W) })) {
+      assert.deepStrictEqual(visible(view), ['setpoint'], 'own setpoint: can be picked');
+      assert.deepStrictEqual(visible(view, { role_setpoint: 'vendor_power.set' }), ['setpoint', 'batteryControl'], 'then the tick box');
+    }
+    const [, none] = await viewOf({ target_power: cap('W', W) }, { sourceId: 'src', caps: { setpoint: 'none' } });
+    assert.deepStrictEqual(visible(none), ['setpoint'], 'set to none before: can be picked again');
+    for (const view of await viewOf({})) {
+      assert.deepStrictEqual(visible(view), [], 'no setpoint: nothing to choose');
+      assert.strictEqual(textOf(view), 'repair.setup_no_control');
+    }
   });
 
   await test('battery: no history, capacity and powers start empty and must be filled in', async () => {
