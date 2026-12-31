@@ -35,6 +35,7 @@ const { setTimeoutPromise } = require('../../lib/helpers/Util');
 const { fetchYesterdayAndToday, convertCumulativeToPower, mergeStoredHistory } = require('../../lib/helpers/HistoryLookup');
 const { combineComponentsToHomePower } = require('../../lib/helpers/HomePowerReconstruction');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const TrainRetry = require('../../lib/helpers/TrainRetry');
 const ContractYear = require('../../lib/helpers/ContractYear');
 const HistoryRestore = require('../../lib/helpers/HistoryRestore');
 const NegativeHome = require('../../lib/helpers/NegativeHome');
@@ -2150,12 +2151,15 @@ class GridDevice extends GenericDevice {
     }
   }
 
-  async retrainLoadModel(fromScratch = false) {
+  async retrainLoadModel(fromScratch = false, attempt = 0) {
     if (this.retrainingLoad) {
       this.log('Already retraining load model, skipping...');
       return;
     }
     this.retrainingLoad = true;
+    TrainRetry.cancel(this);
+    let failed = true;
+    let trained = false;
     this.log(`Starting load model retraining... (Mode: ${fromScratch ? 'From Scratch' : 'Blend'})`);
 
     try {
@@ -2164,11 +2168,15 @@ class GridDevice extends GenericDevice {
         api = this.homey.app.api;
       } catch { }
       if (!api) throw new Error('Homey API not ready');
+      api = InsightsHistory.tracked(api);
 
+      let broken = false;
       const powerEntries = await this.reconstructHomePowerHistory(api, null, null, null, true).catch((err) => {
         this.error('History reconstruction failed:', err);
+        broken = true;
         return [];
       });
+      failed = broken || api.failed > 0;
 
       if (powerEntries.length === 0) {
         this.log('[retrainLoadModel] History reconstruction yielded no data. '
@@ -2195,6 +2203,7 @@ class GridDevice extends GenericDevice {
 
       if (result.updated) {
         this.weeklyProfile = result.weeklyProfile;
+        trained = true;
         await this.setStoreValue('weeklyProfile', this.weeklyProfile);
         await this.updateForecastDisplay(true);
         this.log('Retraining load model finished successfully.');
@@ -2207,6 +2216,7 @@ class GridDevice extends GenericDevice {
       this.error('Retraining load model failed:', err);
     } finally {
       this.retrainingLoad = false;
+      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, attempt, (n) => this.retrainLoadModel(fromScratch, n));
     }
   }
 
@@ -2516,6 +2526,7 @@ class GridDevice extends GenericDevice {
       this.homey.clearTimeout(this.initialBackfillRetryTimeout);
       this.initialBackfillRetryTimeout = null;
     }
+    TrainRetry.cancel(this);
     if (this.planUpdateTimeout) {
       this.homey.clearTimeout(this.planUpdateTimeout);
       this.planUpdateTimeout = null;

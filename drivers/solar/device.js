@@ -32,6 +32,7 @@ const LoadSpread = require('../../lib/helpers/LoadSpread');
 const ChartImages = require('../../lib/helpers/ChartImages');
 const { fetchYesterdayAndToday, convertCumulativeToPower, mergeStoredHistory } = require('../../lib/helpers/HistoryLookup');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const TrainRetry = require('../../lib/helpers/TrainRetry');
 const FileStore = require('../../lib/helpers/FileStore');
 const DayLog = require('../../lib/helpers/DayLog');
 
@@ -453,15 +454,19 @@ class SolarDevice extends GenericDevice {
     return { targetLog, isCumulative, logs14 };
   }
 
-  async retrainSolarModel(fromScratch = false) {
+  async retrainSolarModel(fromScratch = false, attempt = 0) {
     if (this.retraining) {
       this.log('Already retraining, skipping...');
       return;
     }
     this.retraining = true;
+    TrainRetry.cancel(this);
+    let api = null;
+    let weatherReady = false;
+    let trained = false;
     this.log(`Starting solar model retraining... (Mode: ${fromScratch ? 'From Scratch' : 'Blend'})`);
 
-    if (this.manualCurtailment) {
+    if (this.manualCurtailment && attempt === 0) {
       this.manualCurtailment = false;
       await this.setStoreValue('manualCurtailment', false).catch(this.error);
       await this.setCapabilityValue('alarm_power', false).catch(this.error);
@@ -469,12 +474,12 @@ class SolarDevice extends GenericDevice {
     }
 
     try {
-      let api;
       try {
         api = this.homey.app.api;
       } catch {
       }
       if (!api) throw new Error('Homey API not ready');
+      api = InsightsHistory.tracked(api);
 
       const sourceDevice = await this.getSourceDevice();
       if (!sourceDevice) throw new Error('No source device found');
@@ -499,6 +504,7 @@ class SolarDevice extends GenericDevice {
       if (!weatherHistory || weatherHistory.length === 0) {
         throw new Error('No historic weather data found');
       }
+      weatherReady = true;
       this.log(`Got ${weatherHistory.length} weather samples`);
 
       this.eclipseCache = this.eclipseCache || {};
@@ -685,6 +691,7 @@ class SolarDevice extends GenericDevice {
         sampleCounts: combinedSlotSamples.map((samples) => samples.length),
       });
       this.yieldFactors = mergeResult.yieldFactors;
+      trained = this.yieldFactors.some((y) => y > 0);
       this.log(mergeResult.log);
 
       this.trainingConfidence = aggregateResult.trainingConfidence;
@@ -712,6 +719,8 @@ class SolarDevice extends GenericDevice {
       this.error('Retraining failed:', err);
     } finally {
       this.retraining = false;
+      const failed = !weatherReady || api.failed > 0;
+      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, attempt, (n) => this.retrainSolarModel(fromScratch, n));
     }
   }
 
@@ -1302,6 +1311,7 @@ class SolarDevice extends GenericDevice {
       this.homey.clearTimeout(this.initialBackfillRetryTimeout);
       this.initialBackfillRetryTimeout = null;
     }
+    TrainRetry.cancel(this);
   }
 
   async runFlowAction(id, args) {
