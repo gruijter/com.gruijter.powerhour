@@ -273,15 +273,35 @@ function report(name, windowHours) {
 }
 
 const REPEAT = 'Repeat last day';
+const MIXES = { 'Mix 1:1': 1, 'Mix 3:1': 3 };
+const mixPair = (name) => {
+  const has = providersOf(name);
+  const pair = ForecastSource.AUTO_ORDER.filter((p) => has.includes(p)).slice(0, 2);
+  return pair.length === 2 ? pair : null;
+};
+const addMixes = (name, f) => {
+  const pair = mixPair(name);
+  if (!pair || pair.some((p) => !f[p])) return f;
+  const [a, b] = pair.map((p) => f[p]);
+  const both = [...a.keys()].filter((ms) => b.has(ms));
+  if (!both.length) return f;
+  const mixes = Object.entries(MIXES).map(([mix, w]) => [mix, new Map(both.map((ms) => [ms, ((w * a.get(ms)) + b.get(ms)) / (w + 1)]))]);
+  return { ...f, ...Object.fromEntries(mixes) };
+};
 const chainsOf = (name) => {
   const has = providersOf(name);
   const auto = ForecastSource.AUTO_ORDER.find((p) => has.includes(p) && p !== 'EnergyForecast') || has[0];
+  const pair = mixPair(name);
+  const epex = has.includes('EpexPredictor') ? ['EpexPredictor'] : [];
+  const mixes = pair ? Object.keys(MIXES).map((mix) => ({
+    first: mix, auto: false, list: [mix, ...epex], label: `${mix} ${pair.join(' and ')}`,
+  })) : [];
   return ForecastSource.AUTO_ORDER.filter((p) => has.includes(p)).map((p) => {
     const tail = p !== 'EpexPredictor' && has.includes('EpexPredictor');
     return {
       first: p, auto: p === auto, list: tail ? [p, 'EpexPredictor'] : [p], label: `${p}${tail ? ' + Epex' : ''}${p === auto ? ' (automatic)' : ''}`,
     };
-  });
+  }).concat(mixes);
 };
 const EXTREME_HOURS = 4;
 const SPREAD = 'price spread used';
@@ -296,8 +316,8 @@ const loadData = (name) => {
     .map((s) => ({
       tm: Date.parse(s.tm),
       known: Date.parse(s.knownUntil),
-      f: Object.fromEntries(Object.entries(s.forecasts).filter(([, f]) => Array.isArray(f) && f.length)
-        .map(([p, f]) => [p, new Map(f.map(([t, v]) => [Date.parse(t), v]))])),
+      f: addMixes(name, Object.fromEntries(Object.entries(s.forecasts).filter(([, f]) => Array.isArray(f) && f.length)
+        .map(([p, f]) => [p, new Map(f.map(([t, v]) => [Date.parse(t), v]))]))),
     }));
   return {
     name, act, snaps, tz: ZONES[name].tz,
@@ -322,7 +342,7 @@ const daySamples = ({ act, snaps, tz }, lead, inPeriod) => {
 
 const quality = (data, lead, inPeriod) => {
   let samples = daySamples(data, lead, inPeriod);
-  const names = Object.keys(PROVIDERS).filter((p) => samples.filter((x) => x.names.includes(p)).length >= samples.length / 2 && samples.length);
+  const names = [...Object.keys(PROVIDERS), ...Object.keys(MIXES)].filter((p) => samples.filter((x) => x.names.includes(p)).length >= samples.length / 2 && samples.length);
   samples = samples.filter((x) => names.every((p) => x.names.includes(p)));
   const rows = names.map((p) => {
     const o = {
@@ -376,7 +396,9 @@ const allLosses = (data) => {
   };
   const chains = chainsOf(data.name);
   const file = path.join(DATA, data.name, 'losses.json');
-  const cache = readJson(file, {});
+  const key = JSON.stringify(chains);
+  const saved = readJson(file, {});
+  const cache = saved.key === key ? saved.plans : {};
   const before = Object.keys(cache).length;
   data.snaps.filter((s) => !cache[s.tm]).forEach((s) => {
     const t0 = Math.floor(s.tm / HOUR) * HOUR;
@@ -418,7 +440,7 @@ const allLosses = (data) => {
     const best = total(real);
     cache[s.tm] = { day: localDay(s.tm, data.tz), loss: Object.fromEntries(views.map(([c, v]) => [c, Math.round((total(v) - best) * 1e4) / 100])) };
   });
-  if (Object.keys(cache).length > before) fs.writeFileSync(file, JSON.stringify(cache));
+  if (Object.keys(cache).length > before) fs.writeFileSync(file, JSON.stringify({ key, plans: cache }));
   return Object.values(cache);
 };
 
@@ -477,13 +499,14 @@ const MIN_DAYS = 5;
 const MARGIN_CT = 0.5;
 const GRACE_MS = 3 * 24 * HOUR;
 const SHORT = {
-  EnergyPriceForecast: 'EPF', EpexPredictor: 'Epex', EnergyForecast: 'EF', Stekker: 'Stekker', [REPEAT]: 'repeat',
+  EnergyPriceForecast: 'EPF', EpexPredictor: 'Epex', EnergyForecast: 'EF', Stekker: 'Stekker', 'Mix 1:1': 'mix 1:1', 'Mix 3:1': 'mix 3:1', [REPEAT]: 'repeat',
 };
 
 const overview = (all, months) => {
   const inPeriod = (day) => months.includes(day.slice(0, 7));
   const rows = [];
   const better = [];
+  const mixed = [];
   const useless = [];
   const skipped = [];
   all.forEach((data) => {
@@ -495,10 +518,15 @@ const overview = (all, months) => {
     }
     const auto = chainsOf(data.name).find((c) => c.auto).first;
     const sources = Object.keys(loss.mean).filter((c) => c !== REPEAT);
-    const best = sources.sort((a, b) => loss.mean[a] - loss.mean[b])[0];
+    const lowest = (list) => [...list].sort((a, b) => loss.mean[a] - loss.mean[b])[0];
+    const best = lowest(sources);
+    const single = lowest(sources.filter((c) => !(c in MIXES)));
+    const mix = lowest(sources.filter((c) => c in MIXES));
     const enough = loss.n >= 2 * MIN_DAYS;
     const show = (c) => `${SHORT[c]} ${loss.mean[c].toFixed(1)}`;
-    if (enough && auto in loss.mean && loss.mean[auto] - loss.mean[best] > MARGIN_CT) better.push(`${data.name} (${show(best)}, automatic ${show(auto)})`);
+    const wins = (c) => enough && !!c && auto in loss.mean && loss.mean[auto] - loss.mean[c] > MARGIN_CT;
+    if (wins(single)) better.push(`${data.name} (${show(single)}, automatic ${show(auto)})`);
+    if (wins(mix) && loss.mean[mix] < loss.mean[single]) mixed.push(`${data.name} (${show(mix)}, automatic ${show(auto)})`);
     if (enough && REPEAT in loss.mean && loss.mean[best] > loss.mean[REPEAT]) useless.push(data.name);
     const spread = (p) => (q.rows.find((r) => r.Provider === p) || {})[SPREAD];
     rows.push({
@@ -506,12 +534,12 @@ const overview = (all, months) => {
       days: q.days,
       ...Object.fromEntries(ForecastSource.AUTO_ORDER.map((p) => [`${SHORT[p]} spread`, spread(p) || '-'])),
       plans: loss.n,
-      ...Object.fromEntries([...ForecastSource.AUTO_ORDER, REPEAT].map((c) => [`${SHORT[c]} loss`, c in loss.mean ? `${loss.mean[c].toFixed(1)}${c === auto ? '*' : ''}` : '-'])),
+      ...Object.fromEntries([...ForecastSource.AUTO_ORDER, ...Object.keys(MIXES), REPEAT].map((c) => [`${SHORT[c]} loss`, c in loss.mean ? `${loss.mean[c].toFixed(1)}${c === auto ? '*' : ''}` : '-'])),
       best: best ? SHORT[best] : '-',
     });
   });
   return {
-    rows, better, useless, skipped,
+    rows, better, mixed, useless, skipped,
   };
 };
 
@@ -519,9 +547,11 @@ function overviewText(all, months, title) {
   const o = overview(all, months);
   let out = `All zones ${title}\nspread: share of the real price difference used by picking the forecast's 4 cheapest and dearest hours, next day\n`;
   out += 'loss: ct per 48 h battery plan against a perfect forecast (battery and tariff as in NL); * = Automatic; repeat = no forecast, last known day again\n';
-  out += 'EPF = energypriceforecast.eu, EF = energyforecast.de, EPF, EF and Stekker followed by EpexPredictor where it has the zone, else by the last known day\n\n';
+  out += 'EPF = energypriceforecast.eu, EF = energyforecast.de, EPF, EF and Stekker followed by EpexPredictor where it has the zone, else by the last known day\n';
+  out += 'mix = weighted average of the first two sources of the zone in the order EPF, Epex, EF, Stekker; 3:1 = the first counts three times\n\n';
   out += table(o.rows);
   out += `\nAnother source is better than Automatic by more than ${MARGIN_CT} ct: ${o.better.join(', ') || 'none'}\n`;
+  out += `A mix beats every single source, and Automatic by more than ${MARGIN_CT} ct: ${o.mixed.join(', ') || 'none'}\n`;
   out += `No source beats repeating the last day: ${o.useless.join(', ') || 'none'}\n`;
   if (o.skipped.length) out += `Fewer than ${MIN_DAYS} days: ${o.skipped.join(', ')}\n`;
   if (months.length > 1) {
