@@ -8,6 +8,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+const PORT = Number(process.env.WALK_PORT) || 8790;
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +44,7 @@ const CHECK = `(() => {
   document.querySelectorAll('.homey-form-group').forEach((g) => {
     if (!vis(g) || g.closest('.pbth-nav')) return;
     const l = g.querySelector('.homey-form-label');
-    if (l && !ctrl(g)) out.push('LABEL WITHOUT CONTROL: ' + l.textContent);
+    if (l && vis(l) && !ctrl(g)) out.push('LABEL WITHOUT CONTROL: ' + l.textContent);
   });
   const blocks = [...stepEl.querySelectorAll('*')].filter((e) => vis(e) && e.parentNode && (e.parentNode === stepEl || (e.parentNode.id && e.parentNode.parentNode === stepEl)) && e.tagName !== 'LEGEND' && e.tagName !== 'DIV' || (vis(e) && e.matches('.homey-form-group, .homey-form-checkbox-set') && e.parentNode.parentNode === stepEl));
   const last = blocks.filter((b) => !b.id || !b.id.endsWith('Now')).pop();
@@ -97,7 +98,7 @@ const CHECK = `(() => {
   const q = new URLSearchParams({
     lang: script.lang || 'en', mode: script.mode || 'pair', driver: script.driver || 'price', view: script.view || 'setup', preset: JSON.stringify(script.preset || {}), ...(script.preset && script.preset.file ? { file: script.preset.file } : {}),
   });
-  await send('Page.navigate', { url: `http://127.0.0.1:8790/view?${q}` });
+  await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/view?${q}` });
   for (let i = 0; i < 50; i += 1) {
     if (await ev('!!window.__ready')) break; await sleep(200);
   }
@@ -156,7 +157,7 @@ const CHECK = `(() => {
   const seen = log.join('\n');
   (script.expect || []).filter((t) => !seen.includes(t)).forEach((t) => log.push(`!! EXPECT missing: ${t}`));
   (script.absent || []).filter((t) => seen.includes(t)).forEach((t) => log.push(`!! ABSENT shown: ${t}`));
-  const last = await (await fetch('http://127.0.0.1:8790/lastset')).text();
+  const last = await (await fetch(`http://127.0.0.1:${PORT}/lastset`)).text();
   if (last !== 'null') log.push(`REPAIR SET: ${last}`);
   console.log(log.join('\n\n'));
   ws.close();

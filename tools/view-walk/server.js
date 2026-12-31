@@ -9,6 +9,7 @@ const Module = require('module');
 
 const ROOT = path.join(__dirname, '..', '..');
 const HERE = __dirname;
+const PORT = Number(process.env.WALK_PORT) || 8790;
 const origLoad = Module._load;
 Module._load = function load(request, ...rest) {
   if (request === 'homey') {
@@ -201,4 +202,4 @@ http.createServer(async (req, res) => {
     res.writeHead(500);
     res.end(String(e.stack));
   }
-}).listen(8790, '127.0.0.1', () => console.log('on 8790'));
+}).listen(PORT, '127.0.0.1', () => console.log(`on ${PORT}`));

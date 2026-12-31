@@ -186,6 +186,21 @@ const manifestIds = (driverId) => {
     await assert.rejects(PairSetup.parseSetup(driver, dev, base, { settings: { chargePower: '12' } }, true), /error_setup_bat_watt/);
   });
 
+  await test('a step with only a text still gets a page of its own', async () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../drivers/battery/repair/setup.html'), 'utf8');
+    const logic = html.slice(html.indexOf('const paginate = '), html.indexOf('const showPage = '));
+    const run = (stepBlocks) => {
+      const steps = Object.keys(stepBlocks).map((id) => ({ id, hidden: id === 'hidden' }));
+      const make = new Function('steps', 'blocks', `let pages = []; let page = 0; let shows = 0; const document = {}; const root = {}; const stepShown = (st) => !st.hidden; const showOnly = () => {}; const fits = () => true; const showPage = () => { if (!pages[page]) throw Error('no page'); shows += 1; }; ${logic}; paginate(); paginate(); return { pages, page, shows };`); // eslint-disable-line no-new-func
+      return make(steps, (st) => stepBlocks[st.id]);
+    };
+    const empty = run({ hidden: ['x'], control: [] });
+    assert.deepStrictEqual(empty.pages.map((p) => [p.step.id, p.list]), [['control', []]]);
+    assert.strictEqual(empty.page, 0);
+    assert.strictEqual(empty.shows, 2);
+    assert.deepStrictEqual(run({ control: [], price: ['a'] }).pages.map((p) => p.step.id), ['price'], 'skipped when other steps have fields');
+  });
+
   await test('battery control: the setpoint can be picked, or the view says control is not possible', async () => {
     const html = fs.readFileSync(path.join(__dirname, '../../drivers/battery/repair/setup.html'), 'utf8');
     const logic = html.slice(html.indexOf('const roleUsed = '), html.indexOf('const showDependent = '));

@@ -1,0 +1,1 @@
+{"driver": "battery", "mode": "repair", "lang": "de", "height": 700, "preset": {"source": "Read-only battery", "only": "control", "settings": {"batCapacity": 10, "chargePower": 3000, "dischargePower": 3000}}, "steps": [{"dump": 1}, {"shot": 1}, {"walk": true}], "absent": ["set_batCapacity", "set_calibrateDays"]}

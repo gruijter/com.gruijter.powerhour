@@ -1,0 +1,1 @@
+{"driver": "battery", "mode": "repair", "lang": "ru", "height": 700, "preset": {"source": "Home battery", "only": "control", "settings": {"batCapacity": 10, "chargePower": 3000, "dischargePower": 3000}}, "steps": [{"dump": 1}, {"shot": 1}, {"set": ["batteryControl", true]}, {"dump": 1}, {"shot": 1}, {"walk": true}]}

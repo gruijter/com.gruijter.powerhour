@@ -79,6 +79,33 @@ module.exports = {
       },
     },
   },
+  goodwe: {
+    id: 'dev-goodwe',
+    name: 'Read-only battery',
+    class: 'battery',
+    driverId: 'homey:app:com.example.readonly:battery',
+    energyObj: { homeBattery: true, meterPowerImportedCapability: 'meter_power.charged', meterPowerExportedCapability: 'meter_power.discharged' },
+    capabilitiesObj: {
+      measure_battery: cap(55, '%', 'Battery'),
+      measure_power: cap(-800, 'W', 'Power'),
+      'meter_power.charged': cap(1234.5, 'kWh', 'Charged'),
+      'meter_power.discharged': cap(1100.2, 'kWh', 'Discharged'),
+    },
+  },
+  vendorbat: {
+    id: 'dev-vendorbat',
+    name: 'Vendor battery',
+    class: 'battery',
+    driverId: 'homey:app:com.example.vendor:battery',
+    energyObj: { homeBattery: true, meterPowerImportedCapability: 'meter_power.charged', meterPowerExportedCapability: 'meter_power.discharged' },
+    capabilitiesObj: {
+      measure_battery: cap(55, '%', 'Battery'),
+      measure_power: cap(-800, 'W', 'Power'),
+      'meter_power.charged': cap(1234.5, 'kWh', 'Charged'),
+      'meter_power.discharged': cap(1100.2, 'kWh', 'Discharged'),
+      vendor_setpoint: cap(0, 'W', 'Charge power', { setable: true }),
+    },
+  },
   mapbat: {
     id: 'dev-mapbat',
     name: 'Unknown battery',

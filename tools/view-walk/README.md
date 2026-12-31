@@ -24,3 +24,5 @@ Home situations (both views): preset `prices` [{commodity, group, name}] (other 
 (price view), `flows` [{commodity, group, name}] (tariff flows, price view), `others` [names] (other devices of the same driver)
 and `evChargers` (generic). Case keys `expect` / `absent`: texts that must / must not appear on any page (`!! EXPECT` / `!! ABSENT`).
 Situation cases: `cases/h_*` (`./gmatrix.sh h_`).
+
+`./pmatrix.sh <prefix>` runs the generic cases three at a time, each worker with its own server (`WALK_PORT`).

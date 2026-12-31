@@ -232,6 +232,7 @@
 					pages.push({ step: st, list });
 				}
 			});
+			if (!pages.length) pages.push({ step: steps.find(stepShown) || steps[0], list: [] });
 			const at = pages.findIndex((p) => p.list.includes(anchor) || p.step === anchor);
 			page = at > -1 ? at : Math.min(page, pages.length - 1);
 			showPage();
