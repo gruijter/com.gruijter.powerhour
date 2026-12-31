@@ -7,6 +7,7 @@
 
 const assert = require('assert');
 const ChargeDeviceHelpers = require('../../lib/helpers/ChargeDeviceHelpers');
+const BatteryControl = require('../../lib/strategies/BatteryControl');
 const BatteryPlan = require('../../lib/helpers/BatteryPlan');
 const MeterDeviceMixin = require('../../lib/genericDeviceDrivers/MeterDeviceMixin');
 
@@ -59,6 +60,19 @@ const device = (over = {}) => {
 };
 
 (async () => {
+  await test('applyPlan(): the cap of a part-covered zero reaches the control', async () => {
+    const d = device();
+    const slot = {
+      power: -364, duration: 15, soc: 38, block: 'xom', homeCapW: 364,
+    };
+    const { now } = await d.applyPlan({ scheme: { 0: slot, 1: slot }, planTm: 0, planSlots: 2 });
+    const at = BatteryControl.slotAt(d.latestPlan, now.getTime());
+    const r = BatteryControl.decide({
+      mode: 'smart', slot: at, now: now.getTime(), gridW: 800, batteryW: -360, socPct: 60, capacityKwh: 5, maxChargeW: 2200, maxDischargeW: 1650,
+    });
+    assert.strictEqual(r.powerW, -360);
+  });
+
   await test('applyPlan(): the plan is in use without a chart drawn', async () => {
     const d = device();
     const scheme = {
@@ -81,7 +95,7 @@ const device = (over = {}) => {
     assert.strictEqual(d.latestPlan.startSoc, 40);
     assert.strictEqual(d.latestPlan.slots.length, 2); // the third slot is only shown
     assert.deepStrictEqual(d.latestPlan.slots[1], {
-      power: 0, duration: 0, solarExtra: false, block: 'hold', noCharge: false, minSolarW: 0, quiet: true, soc: 42,
+      power: 0, duration: 0, solarExtra: false, block: 'hold', noCharge: false, minSolarW: 0, quiet: true, homeCapW: 0, soc: 42,
     });
     // 1000 W for 10 of the 15 minutes; outside the executed slots: no plan.
     assert.deepStrictEqual(d.getPlannedPowerSeries(startMs, startMs + 45 * MIN), [667, 0, null]);
