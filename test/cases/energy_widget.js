@@ -155,6 +155,7 @@ test('battery: charged and discharged per period; a counter reset keeps the coun
       throw e;
     },
     counterRestore: Promise.resolve(), // no Insights here
+    counterRestorePeriods: ['hour', 'day', 'month', 'year'],
   });
   await bat.updateCounterPeriods(none);
   caps.meter_kwh_charging = 105;

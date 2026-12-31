@@ -155,16 +155,56 @@ const others = async () => {
 
   down = true;
   d = makeMeter();
-  d.fixTotals = async () => {};
-  d.totalIds = () => [];
+  d.totalIds = () => ['year'];
+  d.updateAvgMoney = async () => {};
+  ['Day', 'Month', 'Year'].forEach((p) => {
+    d[`lastReading${p}`] = { meterValue: total - 1 };
+  });
   await d.restoreHistory();
-  await d.applyFixValues({ kind: 'totals', values: {} });
+  await assert.rejects(d.fixTotals({ year: -5 }));
+  assert.ok(d.timers.length === 1 && d.store.historyRestoreOpen, 'totals: a refused Repair keeps the retry');
+  await d.fixTotals({ year: 5 });
   assert.ok(!d.timers.length && !d.store.historyRestoreOpen, 'totals: Repair stops the retry');
   down = false;
   const running = d.restoreHistory();
   await d.stopHistoryRestore();
   await running;
-  assert.strictEqual(d.lastReadingYear, undefined, 'totals: a running restore does not overwrite Repair');
+  assert.strictEqual(d.lastReadingYear.meterValue, total - 5, 'totals: a running restore does not overwrite Repair');
+
+  d = makeMeter();
+  d.lastGroupMeter = {};
+  await d.restoreHistory();
+  assert.ok(d.timers.length === 1 && d.store.historyRestoreOpen, 'totals: waits for the source meter');
+  d.lastGroupMeter = { p1: total };
+  d.lastReadingYear = { meterValue: total, selfConsumed: 7, totalIntegrated: 9 };
+  await fire(d);
+  assert.ok(d.lastReadingYear.meterValue < total && d.lastReadingYear.selfConsumed === 7 && d.lastReadingYear.totalIntegrated === 9, 'totals: self-use base kept');
+  assert.ok(!d.timers.length && !d.store.historyRestoreOpen);
+
+  d = makeMeter();
+  d.getSettings = () => ({ source_device_type: 'virtual via flow' });
+  await d.restoreHistory();
+  assert.strictEqual(d.timers.length, 0, 'totals: a source without history is not retried');
+
+  down = true;
+  d = makeMeter();
+  await d.restoreHistory();
+  await d.reanchorBaselines(total + 5000);
+  assert.ok(!d.timers.length && !d.store.historyRestoreOpen, 'totals: a replaced meter stops the retry');
+
+  d = makeMeter();
+  await d.restoreHistory();
+  const waits = [];
+  while (d.timers.length) waits.push(await fire(d));
+  assert.deepStrictEqual(waits, TrainRetry.DELAYS_MIN, 'totals: a log that keeps failing is not read forever');
+
+  d = makeMeter();
+  Object.assign(d, { stops: 0, pollMeter: async () => {} });
+  d.stopPolling = () => {
+    d.stops += 1;
+  };
+  d.startPolling(1);
+  assert.strictEqual(d.stops, 0, 'polling: starting leaves the other loops running');
   console.log('ok   totals');
 
   down = true;
@@ -182,6 +222,10 @@ const others = async () => {
   await fire(d);
   assert.ok(Math.abs(d.counterReadings.year.charged - yearStart) <= 6, 'counters: year start');
   assert.ok(d.counterReadings.month && !d.store.counterRestoreOpen && !d.timers.length, 'counters: closed');
+  const month = d.restoreCounterReadings(['month']);
+  d.counterReadings = {};
+  await Promise.all([month, d.restoreCounterReadings(['month', 'year'], 1)]);
+  assert.ok(d.counterReadings.year, 'counters: a restore during another one is not lost');
   console.log('ok   battery counters');
 
   down = true;
@@ -210,6 +254,17 @@ const others = async () => {
   await fire(d);
   assert.strictEqual(d.applianceModel.bootstrapped, ApplianceModel.BOOTSTRAP_VERSION);
   assert.ok(d.applianceModel.runs.length > 5 && d.shown === 1, 'appliance: runs learned and shown');
+  down = true;
+  d = makePower();
+  await d.bootstrapAppliance();
+  down = false;
+  const readLog = d.homey.app.api.insights.getLogEntries;
+  d.homey.app.api.insights.getLogEntries = async (args) => {
+    d.applianceModel.run = { start: now };
+    return readLog(args);
+  };
+  await fire(d);
+  assert.ok(d.applianceModel.run && d.timers.length === 1, 'appliance: a run that starts during the read is kept');
   console.log('ok   appliance');
 
   down = true;
@@ -246,9 +301,11 @@ const others = async () => {
   d.efficiency = require('../../lib/strategies/BatteryEfficiency').createState();
   await d.bootstrapEfficiency();
   assert.ok(d.timers.length === 1 && !d.store.batteryEfficiencyBootstrapTm, 'battery efficiency: retry planned');
-  down = false;
+  d.homey.app.api.insights.getLogEntries = async () => {
+    throw notFound();
+  };
   await fire(d);
-  assert.ok(d.store.batteryEfficiencyBootstrapTm && !d.timers.length, 'battery efficiency: read');
+  assert.ok(d.store.batteryEfficiencyBootstrapTm && !d.timers.length, 'battery efficiency: a missing log is not a failure');
   console.log('ok   battery');
 };
 
@@ -260,7 +317,7 @@ const others = async () => {
   };
 
   for (const {
-    name, Driver, train, value, learned,
+    name, key = name, Driver, train, value, learned,
   } of cases) {
     let down = true;
     let d = makeDevice(Driver, { value, broken: () => down });
@@ -290,6 +347,20 @@ const others = async () => {
     assert.strictEqual(d.timers.length, 1, `${name}: a new training replaces the planned retry`);
     TrainRetry.cancel(d);
     assert.strictEqual(d.timers.length, 0, `${name}: cancelled`);
+
+    d = makeDevice(Driver, { value, broken: () => true });
+    const blend = d[train](false);
+    await d[train](true);
+    await blend;
+    assert.strictEqual(d.scratchOpen[key], true, `${name}: from scratch asked during a training is done after it`);
+    await d[train](false);
+    assert.strictEqual(d.scratchOpen[key], true, `${name}: the nightly training keeps from scratch open`);
+    let count = 0;
+    while (d.timers.length) {
+      await fire(d);
+      count += 1;
+    }
+    assert.ok(count === TrainRetry.DELAYS_MIN.length && !d.scratchOpen[key], `${name}: then stops too`);
 
     d = makeDevice(Driver, { value, broken: () => true });
     d.isDestroyed = true;

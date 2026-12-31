@@ -456,15 +456,16 @@ class SolarDevice extends GenericDevice {
 
   async retrainSolarModel(fromScratch = false, attempt = 0) {
     if (this.retraining) {
+      TrainRetry.busy(this, 'solar', fromScratch);
       this.log('Already retraining, skipping...');
       return;
     }
     this.retraining = true;
-    TrainRetry.cancel(this, 'solar');
+    const scratch = TrainRetry.begin(this, 'solar', fromScratch);
     let api = null;
     let weatherReady = false;
     let trained = false;
-    this.log(`Starting solar model retraining... (Mode: ${fromScratch ? 'From Scratch' : 'Blend'})`);
+    this.log(`Starting solar model retraining... (Mode: ${scratch ? 'From Scratch' : 'Blend'})`);
 
     if (this.manualCurtailment && attempt === 0) {
       this.manualCurtailment = false;
@@ -683,8 +684,8 @@ class SolarDevice extends GenericDevice {
 
       const mergeResult = SolarLearningStrategy.mergeYields({
         historicYields: aggregateResult.yieldFactors,
-        previousYields: fromScratch ? new Array(96).fill(0) : this.yieldFactors,
-        alpha: fromScratch ? 1.0 : 0.7,
+        previousYields: scratch ? new Array(96).fill(0) : this.yieldFactors,
+        alpha: scratch ? 1.0 : 0.7,
         limit: aggregateResult.limit,
         peakPower: effectivePeakPower,
         trainingConfidence: aggregateResult.trainingConfidence,
@@ -720,7 +721,9 @@ class SolarDevice extends GenericDevice {
     } finally {
       this.retraining = false;
       const failed = !weatherReady || api.failed > 0;
-      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, 'solar', attempt, (n) => this.retrainSolarModel(fromScratch, n));
+      TrainRetry.finish(this, 'solar', {
+        attempt, scratch, failed, trained,
+      }, (again, n) => this.retrainSolarModel(again, n));
     }
   }
 

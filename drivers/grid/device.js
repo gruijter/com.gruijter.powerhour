@@ -836,9 +836,14 @@ class GridDevice extends GenericDevice {
       return other && other.hasCapability(cap) ? other.getCapabilityValue(cap) : null;
     };
     const { importValue, exportValue } = this.directionalMeter || {};
+    const partial = new Set();
     for (const id of taken) {
       const [imp, exp] = [kwhOf(id, 'imported'), kwhOf(id, 'exported')];
       if (typeof imp !== 'number' || typeof exp !== 'number') continue;
+      if (Math.abs(imp - exp - totals[id]) > Math.max(1, (imp + exp) * 0.005)) {
+        partial.add(id);
+        continue;
+      }
       if (id.startsWith('last_')) {
         await this.setCapability(`meter_kwh_${id}.imported`, imp).catch(this.error);
         await this.setCapability(`meter_kwh_${id}.exported`, exp).catch(this.error);
@@ -856,7 +861,7 @@ class GridDevice extends GenericDevice {
     for (const id of taken) {
       if (money[id] === undefined) continue;
       const field = fieldOf(id);
-      const old = other && other.splitMoney && other.splitMoney[field];
+      const old = !partial.has(id) && other && other.splitMoney && other.splitMoney[field];
       const present = (this.splitMoney[field] && this.splitMoney[field].exported) || 0;
       const after = exported(id);
       const extra = typeof after === 'number' ? after - (before[id] || 0) : 0;
@@ -2153,14 +2158,15 @@ class GridDevice extends GenericDevice {
 
   async retrainLoadModel(fromScratch = false, attempt = 0) {
     if (this.retrainingLoad) {
+      TrainRetry.busy(this, 'home load', fromScratch);
       this.log('Already retraining load model, skipping...');
       return;
     }
     this.retrainingLoad = true;
-    TrainRetry.cancel(this, 'home load');
+    const scratch = TrainRetry.begin(this, 'home load', fromScratch);
     let failed = true;
     let trained = false;
-    this.log(`Starting load model retraining... (Mode: ${fromScratch ? 'From Scratch' : 'Blend'})`);
+    this.log(`Starting load model retraining... (Mode: ${scratch ? 'From Scratch' : 'Blend'})`);
 
     try {
       let api;
@@ -2189,7 +2195,7 @@ class GridDevice extends GenericDevice {
         return;
       }
 
-      const trainingProfile = fromScratch ? LoadForecastStrategy.initializeProfile() : this.weeklyProfile;
+      const trainingProfile = scratch ? LoadForecastStrategy.initializeProfile() : this.weeklyProfile;
 
       const result = LoadForecastStrategy.processHistoricData({
         powerEntries,
@@ -2198,7 +2204,7 @@ class GridDevice extends GenericDevice {
         logger: (msg) => this.log(msg),
         maxPowerW: this.getHomePowerCeilingW(),
         plannedLoads: this.plannedLoads,
-        minSamples: fromScratch ? 1 : 2,
+        minSamples: scratch ? 1 : 2,
       });
 
       if (result.updated) {
@@ -2216,7 +2222,9 @@ class GridDevice extends GenericDevice {
       this.error('Retraining load model failed:', err);
     } finally {
       this.retrainingLoad = false;
-      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, 'home load', attempt, (n) => this.retrainLoadModel(fromScratch, n));
+      TrainRetry.finish(this, 'home load', {
+        attempt, scratch, failed, trained,
+      }, (again, n) => this.retrainLoadModel(again, n));
     }
   }
 

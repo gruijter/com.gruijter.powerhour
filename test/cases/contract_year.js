@@ -278,6 +278,7 @@ const rising = (t0, n) => ({
       lastReadingMonth: reading(19900),
       lastReadingYear: reading(19000),
       lastReadingContract: reading(18000),
+      getStoreValue: (k) => store[k],
       setStoreValue: async (k, v) => {
         store[k] = v;
       },

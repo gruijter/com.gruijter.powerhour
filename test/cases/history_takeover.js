@@ -343,6 +343,12 @@ const proposed = (kind) => Object.fromEntries(kind.fields.map((f) => [f.id, Stri
     assert.deepStrictEqual(await gridPair(100, 350, { oldSplit, oldCaps, currentExport: 0.1 }), { imported: 600, exported: 250, base: 3000 });
   });
 
+  await test('grid: a split of the other device that covers only part of the period is not used', async () => {
+    const oldSplit = { year: { imported: 90, exported: 40 } };
+    const oldCaps = { 'meter_kwh_this_year.imported': 300, 'meter_kwh_this_year.exported': 100 };
+    assert.deepStrictEqual(await gridPair(1200, 350, { oldSplit, oldCaps, currentExport: 0.1 }), { imported: 550, exported: 200, base: 2000 });
+  });
+
   await test('money: 0 or a lower amount of the other device is not proposed', async () => {
     const h = home();
     add(h, 'power', 'old', [2000, 2000, 13, 75], [0, 50, 4, 30]);

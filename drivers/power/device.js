@@ -191,6 +191,10 @@ class PowerDevice extends GenericDevice {
       this.planApplianceRetry(attempt);
       if (!entries.length) return;
     }
+    if (attempt > 0 && this.applianceModel.run) {
+      this.planApplianceRetry(attempt - 1);
+      return;
+    }
     const model = ApplianceModel.learnHistory(ApplianceModel.initModel(), entries, {
       timezone: this.timeZone,
       meterNowKwh: this.getCapabilityValue(this.ds.cmap.meter_source) || 0,
