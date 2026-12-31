@@ -71,6 +71,19 @@ const steady = (prices, stepMs) => prices.every((p, i) => !i || p.time - prices[
     assert.deepStrictEqual(calls, ['EnergyPriceForecast']);
   });
 
+  await test('help text: the sources in the order Automatic uses them', () => {
+    const { settings } = require('../../drivers/price/driver.compose.json');
+    const all = (list) => list.flatMap((s) => [s, ...all(s.children || [])]);
+    const { hint } = all(settings).find((s) => s.id === 'view_forecastProvider');
+    const names = {
+      EnergyPriceForecast: 'energypriceforecast.eu', EpexPredictor: 'EPEX Predictor', EnergyForecast: 'energyforecast.de', Stekker: 'Stekker',
+    };
+    Object.entries(hint).forEach(([lang, text]) => {
+      const at = ForecastSource.AUTO_ORDER.map((id) => text.indexOf(names[id]));
+      assert.ok(at.every((v, i) => v >= 0 && (!i || v > at[i - 1])), `${lang}: ${text}`);
+    });
+  });
+
   await test('a chosen source is not joined', async () => {
     const calls = stub({ EnergyPriceForecast: series(48, 10), EpexPredictor: series(168, 20) });
     const prices = await new ForecastSource({ choice: 'EnergyPriceForecast', biddingZone: NL }).getPrices({ resolution: 'PT60M' });

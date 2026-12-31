@@ -125,6 +125,16 @@ const profitsOf = (devices) => devices.map((d) => d.settings.minProfit);
     });
   }
 
+  await test('running direction: also with a source that does not repeat a steady value', () => {
+    const now = Date.now();
+    const dir = (over) => Object.assign(Object.create(BatDevice.prototype), over).runningDir();
+    const old = now - 20 * 60 * 1000;
+    assert.strictEqual(dir({ lastActiveTm: old, lastActiveDir: 1, lastReportW: 2200 }), 1);
+    assert.strictEqual(dir({ lastActiveTm: old, lastActiveDir: -1, lastReportW: -800 }), -1);
+    assert.strictEqual(dir({ lastActiveTm: old, lastActiveDir: 1, lastReportW: 5 }), 0, 'stopped long ago');
+    assert.strictEqual(dir({ lastActiveTm: now, lastActiveDir: 1, lastReportW: 0 }), 1, 'stopped just now');
+    assert.strictEqual(dir({}), 0);
+  });
   await test('light: what a battery can not deliver in time stays in it', () => {
     const plan = Object.values(light.planEach(options({ allowGridCharge: false }))[0]);
     const outKwh = plan.reduce((a, s) => a + (Math.max(0, -s.power) * s.duration) / 60000, 0);

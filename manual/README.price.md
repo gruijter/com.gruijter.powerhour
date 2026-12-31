@@ -78,7 +78,7 @@ Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(m
 
 - **Price provider:** Automatic picks the best source for your zone, with fallback.
 - **ENTSO-E key:** a shared key is built in. Own free key: register at [ENTSO-E](https://transparency.entsoe.eu/), mail `transparency@entsoe.eu` (*Restful API access*).
-- **Forecast prices:** AI prices for the planners to look further ahead. Automatic picks a source for your zone (EPEX Predictor, Energy Price Forecast EU, Stekker), with fallback. energyforecast.de needs your own API key.
+- **Forecast prices:** AI prices for the planners to look further ahead. Automatic picks a source for your zone (Energy Price Forecast EU, EPEX Predictor, Stekker), with fallback. energyforecast.de needs your own API key.
 - **Currency:** fixed exchange rate, or daily ECB rate.
 - **Lowest and highest hours per day:** how many hours get the cheap and dear colour.
 

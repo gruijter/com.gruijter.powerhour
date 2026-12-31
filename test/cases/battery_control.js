@@ -130,6 +130,18 @@ test('zero covering the deficit in part: at most the planned power (smart only)'
   assert.strictEqual(C.blockFor('smart', { ...slot('hold', 40), homeCapW: 250 }).homeCapW, undefined, 'only on zero');
 });
 
+test('zero covering the deficit in part: nothing below the minimum discharge power', () => {
+  const at = (homeCapW, over = {}) => C.decide({
+    ...base, mode: 'smart', slot: { ...slot('xom', 40), homeCapW }, gridW: 300, batteryW: -300, minDischargeW: 200, state: { dischargeOn: true }, ...over,
+  }).powerW;
+  assert.strictEqual(at(30), 0, 'cap far below the minimum');
+  assert.strictEqual(at(180), 0, 'cap just below the minimum');
+  assert.strictEqual(at(196), -200, 'cap that rounds to the minimum');
+  assert.strictEqual(at(250), -250);
+  assert.strictEqual(at(30, { mode: 'self_consumption', topUp: true }), 0, 'also with grid top-up');
+  assert.strictEqual(at(30, { gridW: -800, batteryW: 0 }), 400, 'surplus still charged');
+});
+
 test('hold: no discharge, surplus charges', () => {
   assert.strictEqual(C.decide({
     ...base, mode: 'smart', slot: slot('hold', 50), gridW: 700, batteryW: 0,

@@ -102,6 +102,19 @@ const onZero = (st, from = 150) => assert.ok(st.trace.slice(from).every((x) => M
       assert.ok(worn === 0 && fresh < -500, `${worn}, ${fresh}`);
     });
   }
+  {
+    const s = sim([{ block: 'xom', homeCapW: 60 }, { block: 'xom', homeCapW: 400 }]);
+    s.bats.forEach((b, i) => {
+      b.pricesNextHours = [0.25];
+      b.use = { cycles: i ? 100 : 1 };
+    });
+    await go(s, { loadW: () => 400 });
+    test('part cover below the minimum: that battery rests, the other one covers the use', () => {
+      const [low, other] = actual(s);
+      assert.ok(low === 0 && Math.abs(other + 400) <= 20, `${low}, ${other}`);
+      assert.ok(s.batPlants[0].writes.every((w) => w === 0 || w <= -140), s.batPlants[0].writes.join(','));
+    });
+  }
   test('pendingErrW: a meter exactly on the target stays on the target', () => {
     const now = 1e12;
     assert.strictEqual(BatteryControl.pendingErrW([{ tm: now, w: 1300 }], { errW: 0, now }), 0);

@@ -483,6 +483,7 @@ class GridDevice extends GenericDevice {
 
     const splitActive = typeof this.directionalMeter?.exportValue === 'number';
     const periods = this.getPeriods(reading);
+    this.notePeriodRolls(periods);
     if (this.directionalMeter) await this.updateSplitMeters(periods).catch((err) => this.error(err));
     if (splitActive) await this.updateSplitMoney(periods).catch((err) => this.error(err));
 
@@ -693,7 +694,7 @@ class GridDevice extends GenericDevice {
     return (deltaImport * effImportTariff) - (deltaExport * effExportTariff);
   }
 
-  async restoreHistoryExtra(api, starts, cache = new Map(), periods = Object.keys(starts)) {
+  async restoreHistoryExtra(api, starts, cache = new Map(), periods = Object.keys(starts), rolled = this.watchPeriodRolls()) {
     const group = this.sourceCapGroup || {};
     if (typeof this.directionalLastWatt === 'number' || !group.p1) return [];
     const missing = new Set();
@@ -708,17 +709,20 @@ class GridDevice extends GenericDevice {
     for (const period of periods) {
       const [prevMs, startMs] = starts[period];
       const imp = await at('p1', startMs);
+      if (rolled(period)) continue;
       if (typeof imp !== 'number') {
         missing.add(period);
         continue;
       }
       const exp = await at('n1', startMs);
+      if (rolled(period)) continue;
       const key = `lastDirectionalReading${period[0].toUpperCase()}${period.slice(1)}`;
       const old = this[key] || {};
       this[key] = { importValue: imp, exportValue: typeof exp === 'number' ? exp : old.exportValue, homeFromBalance: true };
       this.markStoreDirty(key);
       const impPrev = await at('p1', prevMs);
       const expPrev = await at('n1', prevMs);
+      if (rolled(period)) continue;
       if (typeof impPrev !== 'number' || (group.n1 && (typeof exp !== 'number' || typeof expPrev !== 'number'))) missing.add(period);
       if (typeof impPrev === 'number' && this.hasCapability(`meter_kwh_last_${period}.imported`)) {
         await this.setCapability(`meter_kwh_last_${period}.imported`, round(imp - impPrev)).catch(this.error);

@@ -415,8 +415,8 @@ class BatteryDriver extends GenericDriver {
         members = list.filter((d) => (charging ? !preps.get(d).noCharge : preps.get(d).block === 'xom'));
         capOf = (d) => {
           const follow = d.followCapW || null;
-          const planW = !charging && preps.get(d).homeCapW;
-          if (!planW || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
+          const planW = charging ? Infinity : BatteryControl.homeCap(preps.get(d).homeCapW, Number(d.batterySettings().minDischargeW) || 0);
+          if (planW === Infinity || (follow && follow.dir === -1 && follow.w <= planW)) return follow;
           return { dir: -1, w: planW };
         };
       }

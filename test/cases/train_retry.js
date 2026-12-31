@@ -27,6 +27,7 @@ const EvDevice = require('../../drivers/evCharger/device');
 const BatteryDevice = require('../../drivers/battery/device');
 const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 const TrainRetry = require('../../lib/helpers/TrainRetry');
+const HistoryRestore = require('../../lib/helpers/HistoryRestore');
 const LoadForecastStrategy = require('../../lib/strategies/LoadForecastStrategy');
 
 const HOUR = 3600000;
@@ -230,6 +231,63 @@ const others = async () => {
   await TrainRetry.resume(d, 'totals', 'historyRestoreOpen', (n) => d.restoreHistory(n));
   assert.ok(!d.timers.length && !d.store.historyRestoreOpen && !d.store.totalsDailySince, 'totals: stops after 14 days');
 
+  d.store.historyRestoreOpen = ['year'];
+  d.store.totalsDailySince = Date.now() - HOUR;
+  d.isDestroyed = true;
+  await TrainRetry.resume(d, 'totals', 'historyRestoreOpen', (n) => d.restoreHistory(n));
+  assert.ok(!d.timers.length && d.store.historyRestoreOpen && d.store.totalsDailySince, 'totals: app stopped during init, the restore stays open');
+  d.isDestroyed = false;
+  d.store.totalsDailySince = Date.now() - TrainRetry.DAILY_MAX_MS + HOUR;
+  const logs = [];
+  d.log = (...args) => logs.push(args.join(' '));
+  await d.restoreHistory();
+  for (let i = 0; i < 6; i += 1) await fire(d);
+  assert.ok(d.timers.length === 1 && Date.now() - d.store.totalsDailySince < HOUR, 'totals: a new restore gets its own 14 days');
+  assert.ok(!logs.some((l) => l.includes('giving up')), 'totals: the log does not say it gives up');
+  assert.strictEqual(logs.filter((l) => l.includes('after 6 attempts')).length, 1, 'totals: end of the short retries logged once');
+  assert.strictEqual(logs.filter((l) => l.includes('tonight')).length, 2);
+
+  down = false;
+  const rollDuring = async (period, nth) => {
+    const m = makeMeter();
+    const key = period.toLowerCase();
+    const fresh = { meterValue: total };
+    const at = m.sourceMeterAt;
+    const rollMs = HistoryRestore.periodStarts(new Date(), 1, 0, 'UTC')[key][nth === 1 ? 1 : 0];
+    Object.assign(m, {
+      ds: { cmap: { meter_source: 'meter', [`last_${key}`]: 'last' } },
+      sourceMeterAt: async (...args) => {
+        const own = await at.apply(m, args);
+        return async (ms) => {
+          if (ms === rollMs) {
+            m.notePeriodRolls({ [`new${period}`]: true });
+            m[`lastReading${period}`] = fresh;
+          }
+          return own(ms);
+        };
+      },
+    });
+    m.caps.last = 42;
+    await m.restoreHistoryNow(() => false, [key, 'month']);
+    assert.strictEqual(m[`lastReading${period}`], fresh, `totals: ${period} rolled over during the restore keeps its new start (${nth})`);
+    assert.ok(m.caps.last === 42 && m.lastReadingMonth, 'totals: other periods restored');
+  };
+  for (const period of ['Day', 'Year']) {
+    await rollDuring(period, 1);
+    await rollDuring(period, 2);
+  }
+
+  const gridDev = meters(withCaps(makeDevice(GridDevice, {}), { meter: total }, { homey_device_id: 'src' }));
+  Object.assign(gridDev, { sourceCapGroup: { p1: 'meter_power' }, lastGroupMeter: { p1: total }, markStoreDirty: () => {} });
+  const DAY = 24 * HOUR;
+  const spans = { day: [now - 2 * DAY, now - DAY], month: [now - 60 * DAY, now - 30 * DAY] };
+  const wasRolled = gridDev.watchPeriodRolls();
+  gridDev.notePeriodRolls({ newDay: true });
+  gridDev.lastDirectionalReadingDay = { importValue: total };
+  const left = await gridDev.restoreHistoryExtra(gridDev.homey.app.api, spans, new Map(), ['day', 'month'], wasRolled);
+  assert.ok(gridDev.lastDirectionalReadingDay.importValue === total && gridDev.lastDirectionalReadingMonth.importValue < total, 'grid: import/export start of the new day kept');
+  assert.deepStrictEqual(left, []);
+
   d = makeMeter();
   Object.assign(d, { stops: 0, pollMeter: async () => {} });
   d.stopPolling = () => {
@@ -267,6 +325,30 @@ const others = async () => {
   d.counterReadings = {};
   await Promise.all([month, d.restoreCounterReadings(['month', 'year'], 1)]);
   assert.ok(d.counterReadings.year, 'counters: a restore during another one is not lost');
+  const fresh = { charged: total, discharged: total };
+  const { counterAt } = d;
+  d.counterReadings = { day: { charged: 1, discharged: 1 } };
+  let dayRolled = false;
+  d.counterAt = async (...args) => {
+    if (!dayRolled) {
+      dayRolled = true;
+      d.notePeriodRolls({ newDay: true });
+      d.counterReadings.day = fresh;
+    }
+    return counterAt.apply(d, args);
+  };
+  await d.restoreCounterReadings(['day', 'month']);
+  assert.deepStrictEqual(d.counterReadings.day, fresh, 'counters: a day that started during the restore keeps its start');
+  assert.deepStrictEqual(d.store.counterReadings.day, fresh);
+  assert.ok(d.counterReadings.month.charged < total, 'counters: the other period restored');
+  d.counterAt = counterAt;
+
+  down = true;
+  d.store.countersDailySince = Date.now() - TrainRetry.DAILY_MAX_MS + HOUR;
+  d.store.counterRestoreOpen = ['year'];
+  await d.restoreCounterReadings(['month']);
+  assert.ok(!d.store.countersDailySince && d.store.counterRestoreOpen.length === 2, 'counters: a new failed restore gets its own 14 days');
+  TrainRetry.cancel(d);
   console.log('ok   battery counters');
 
   down = true;

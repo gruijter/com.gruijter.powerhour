@@ -36568,19 +36568,19 @@
               },
               "value": "-",
               "hint": {
-                "en": "Automatic tries EPEX Predictor, energypriceforecast.eu, energyforecast.de (with key) and Stekker, in that order.",
-                "nl": "Automatisch probeert EPEX Predictor, energypriceforecast.eu, energyforecast.de (met sleutel) en Stekker, in die volgorde.",
-                "de": "Automatisch versucht EPEX Predictor, energypriceforecast.eu, energyforecast.de (mit Schlüssel) und Stekker, in dieser Reihenfolge.",
-                "fr": "Automatique essaie EPEX Predictor, energypriceforecast.eu, energyforecast.de (avec clé) et Stekker, dans cet ordre.",
-                "it": "Automatico prova EPEX Predictor, energypriceforecast.eu, energyforecast.de (con chiave) e Stekker, in quest’ordine.",
-                "sv": "Automatisk provar EPEX Predictor, energypriceforecast.eu, energyforecast.de (med nyckel) och Stekker, i den ordningen.",
-                "no": "Automatisk prøver EPEX Predictor, energypriceforecast.eu, energyforecast.de (med nøkkel) og Stekker, i den rekkefølgen.",
-                "es": "Automático prueba EPEX Predictor, energypriceforecast.eu, energyforecast.de (con clave) y Stekker, en ese orden.",
-                "da": "Automatisk prøver EPEX Predictor, energypriceforecast.eu, energyforecast.de (med nøgle) og Stekker, i den rækkefølge.",
-                "pl": "Automatycznie próbuje EPEX Predictor, energypriceforecast.eu, energyforecast.de (z kluczem) i Stekker, w tej kolejności.",
-                "ru": "Автоматически пробует EPEX Predictor, energypriceforecast.eu, energyforecast.de (с ключом) и Stekker, в этом порядке.",
-                "ar": "التلقائي يجرّب EPEX Predictor ثم energypriceforecast.eu ثم energyforecast.de (مع مفتاح) ثم Stekker بهذا الترتيب.",
-                "ko": "자동은 EPEX Predictor, energypriceforecast.eu, energyforecast.de(키 필요), Stekker 순서로 시도합니다."
+                "en": "Automatic tries energypriceforecast.eu, EPEX Predictor, energyforecast.de (with key) and Stekker, in that order.",
+                "nl": "Automatisch probeert energypriceforecast.eu, EPEX Predictor, energyforecast.de (met sleutel) en Stekker, in die volgorde.",
+                "de": "Automatisch versucht energypriceforecast.eu, EPEX Predictor, energyforecast.de (mit Schlüssel) und Stekker, in dieser Reihenfolge.",
+                "fr": "Automatique essaie energypriceforecast.eu, EPEX Predictor, energyforecast.de (avec clé) et Stekker, dans cet ordre.",
+                "it": "Automatico prova energypriceforecast.eu, EPEX Predictor, energyforecast.de (con chiave) e Stekker, in quest’ordine.",
+                "sv": "Automatisk provar energypriceforecast.eu, EPEX Predictor, energyforecast.de (med nyckel) och Stekker, i den ordningen.",
+                "no": "Automatisk prøver energypriceforecast.eu, EPEX Predictor, energyforecast.de (med nøkkel) og Stekker, i den rekkefølgen.",
+                "es": "Automático prueba energypriceforecast.eu, EPEX Predictor, energyforecast.de (con clave) y Stekker, en ese orden.",
+                "da": "Automatisk prøver energypriceforecast.eu, EPEX Predictor, energyforecast.de (med nøgle) og Stekker, i den rækkefølge.",
+                "pl": "Automatycznie próbuje energypriceforecast.eu, EPEX Predictor, energyforecast.de (z kluczem) i Stekker, w tej kolejności.",
+                "ru": "Автоматически пробует energypriceforecast.eu, EPEX Predictor, energyforecast.de (с ключом) и Stekker, в этом порядке.",
+                "ar": "التلقائي يجرّب energypriceforecast.eu ثم EPEX Predictor ثم energyforecast.de (مع مفتاح) ثم Stekker بهذا الترتيب.",
+                "ko": "자동은 energypriceforecast.eu, EPEX Predictor, energyforecast.de(키 필요), Stekker 순서로 시도합니다."
               }
             },
             {

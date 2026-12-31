@@ -59,6 +59,7 @@ const FUSE_YIELD_MS = 2 * 60 * 1000;
 const PHASE_STEP_W = 600;
 const HOME_USE_W = 300;
 const RUNNING_MS = 5 * 60 * 1000;
+const ACTIVE_W = 50;
 const PLAN_HOURS = 48;
 const HOUR_MS = 60 * 60 * 1000;
 const EFFICIENCY_LOG_MS = 60 * 60 * 1000;
@@ -470,7 +471,7 @@ class BatDevice extends GenericDevice {
       if (!this.phaseLearner) this.phaseLearner = new PhaseLearning.Learner(this, { minStepW: PHASE_STEP_W });
       this.phaseLearner.onPower(val, now);
     }
-    if (typeof val === 'number' && Math.abs(val) >= 50) {
+    if (typeof val === 'number' && Math.abs(val) >= ACTIVE_W) {
       this.lastActiveTm = now;
       this.lastActiveDir = Math.sign(val);
     }
@@ -1082,7 +1083,8 @@ class BatDevice extends GenericDevice {
   }
 
   runningDir() {
-    return this.lastActiveTm && Date.now() - this.lastActiveTm <= RUNNING_MS ? this.lastActiveDir || 0 : 0;
+    if (this.lastActiveTm && Date.now() - this.lastActiveTm <= RUNNING_MS) return this.lastActiveDir || 0;
+    return Math.abs(this.lastReportW || 0) >= ACTIVE_W ? Math.sign(this.lastReportW) : 0;
   }
 
   planBattery() {
