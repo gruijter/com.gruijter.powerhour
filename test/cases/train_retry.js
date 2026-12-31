@@ -146,7 +146,7 @@ const others = async () => {
   let d = makeMeter();
   await d.restoreHistory();
   assert.strictEqual(d.lastReadingYear, undefined);
-  assert.strictEqual(d.store.historyRestoreOpen, true, 'totals: open restore remembered');
+  assert.deepStrictEqual(d.store.historyRestoreOpen, ['day', 'month', 'year'], 'totals: open restore remembered');
   down = false;
   await fire(d);
   const yearStart = (Date.UTC(new Date().getUTCFullYear(), 0, 1) - year) / HOUR;
@@ -195,8 +195,40 @@ const others = async () => {
   d = makeMeter();
   await d.restoreHistory();
   const waits = [];
-  while (d.timers.length) waits.push(await fire(d));
-  assert.deepStrictEqual(waits, TrainRetry.DELAYS_MIN, 'totals: a log that keeps failing is not read forever');
+  for (let i = 0; i < 5; i += 1) waits.push(await fire(d));
+  assert.deepStrictEqual(waits, TrainRetry.DELAYS_MIN);
+  const nightly = () => {
+    assert.strictEqual(d.timers.length, 1, 'one timer');
+    const at = new Date(Date.now() + d.timers[0].ms);
+    const slot = at.getUTCMinutes() % 15;
+    assert.ok([4, 5].includes(at.getUTCHours()) && slot >= 3 && slot <= 12 && d.timers[0].ms <= 26 * HOUR, `at night, away from the quarter start: ${at.toISOString()}`);
+  };
+  nightly();
+  await fire(d);
+  nightly();
+  await TrainRetry.rolled(d, 'totals', 'historyRestoreOpen', { newDay: true, newMonth: true });
+  assert.deepStrictEqual(d.store.historyRestoreOpen, ['year'], 'totals: a new period no longer needs a restore');
+  TrainRetry.cancel(d);
+  await TrainRetry.resume(d, 'totals', 'historyRestoreOpen', (n) => d.restoreHistory(n));
+  nightly();
+  d.lastReadingMonth = { meterValue: 1 };
+  let reads = 0;
+  const { getLogEntries } = d.homey.app.api.insights;
+  d.homey.app.api.insights.getLogEntries = async (args) => {
+    reads += 1;
+    return getLogEntries(args);
+  };
+  down = false;
+  await fire(d);
+  assert.ok(Math.abs(d.lastReadingYear.meterValue - yearStart) <= 6 && d.lastReadingMonth.meterValue === 1, 'totals: only the open period restored');
+  assert.ok(reads <= 3, `totals: ${reads} reads`);
+  assert.ok(!d.timers.length && !d.store.historyRestoreOpen && !d.store.totalsDailySince, 'totals: closed after the healed read');
+
+  down = true;
+  d.store.historyRestoreOpen = ['year'];
+  d.store.totalsDailySince = Date.now() - TrainRetry.DAILY_MAX_MS - 1000;
+  await TrainRetry.resume(d, 'totals', 'historyRestoreOpen', (n) => d.restoreHistory(n));
+  assert.ok(!d.timers.length && !d.store.historyRestoreOpen && !d.store.totalsDailySince, 'totals: stops after 14 days');
 
   d = makeMeter();
   Object.assign(d, { stops: 0, pollMeter: async () => {} });
@@ -222,6 +254,15 @@ const others = async () => {
   await fire(d);
   assert.ok(Math.abs(d.counterReadings.year.charged - yearStart) <= 6, 'counters: year start');
   assert.ok(d.counterReadings.month && !d.store.counterRestoreOpen && !d.timers.length, 'counters: closed');
+  down = true;
+  await d.restoreCounterReadings(['month', 'year']);
+  for (let i = 0; i < 5; i += 1) await fire(d);
+  assert.ok(d.timers.length === 1 && d.timers[0].ms > 0 && d.store.countersDailySince, 'counters: daily after the short retries');
+  await TrainRetry.rolled(d, 'counters', 'counterRestoreOpen', { newMonth: true });
+  assert.deepStrictEqual(d.store.counterRestoreOpen, ['year']);
+  down = false;
+  await fire(d);
+  assert.ok(!d.timers.length && !d.store.counterRestoreOpen && !d.store.countersDailySince, 'counters: closed after the daily read');
   const month = d.restoreCounterReadings(['month']);
   d.counterReadings = {};
   await Promise.all([month, d.restoreCounterReadings(['month', 'year'], 1)]);

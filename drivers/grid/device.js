@@ -695,7 +695,8 @@ class GridDevice extends GenericDevice {
 
   async restoreHistoryExtra(api, starts, cache = new Map(), periods = Object.keys(starts)) {
     const group = this.sourceCapGroup || {};
-    if (typeof this.directionalLastWatt === 'number' || !group.p1) return;
+    if (typeof this.directionalLastWatt === 'number' || !group.p1) return [];
+    const missing = new Set();
     const sourceId = this.getSettings().homey_device_id;
     const meters = this.lastGroupMeter || {};
     const at = async (role, ms) => {
@@ -707,7 +708,10 @@ class GridDevice extends GenericDevice {
     for (const period of periods) {
       const [prevMs, startMs] = starts[period];
       const imp = await at('p1', startMs);
-      if (typeof imp !== 'number') continue;
+      if (typeof imp !== 'number') {
+        missing.add(period);
+        continue;
+      }
       const exp = await at('n1', startMs);
       const key = `lastDirectionalReading${period[0].toUpperCase()}${period.slice(1)}`;
       const old = this[key] || {};
@@ -715,6 +719,7 @@ class GridDevice extends GenericDevice {
       this.markStoreDirty(key);
       const impPrev = await at('p1', prevMs);
       const expPrev = await at('n1', prevMs);
+      if (typeof impPrev !== 'number' || (group.n1 && (typeof exp !== 'number' || typeof expPrev !== 'number'))) missing.add(period);
       if (typeof impPrev === 'number' && this.hasCapability(`meter_kwh_last_${period}.imported`)) {
         await this.setCapability(`meter_kwh_last_${period}.imported`, round(imp - impPrev)).catch(this.error);
       }
@@ -722,6 +727,7 @@ class GridDevice extends GenericDevice {
         await this.setCapability(`meter_kwh_last_${period}.exported`, round(exp - expPrev)).catch(this.error);
       }
     }
+    return [...missing];
   }
 
   async keepYearAsContract() {
