@@ -58,6 +58,7 @@ const PLAN_WAIT_MS = 10 * 60 * 1000;
 const FUSE_YIELD_MS = 2 * 60 * 1000;
 const PHASE_STEP_W = 600;
 const HOME_USE_W = 300;
+const RUNNING_MS = 5 * 60 * 1000;
 const PLAN_HOURS = 48;
 const HOUR_MS = 60 * 60 * 1000;
 const EFFICIENCY_LOG_MS = 60 * 60 * 1000;
@@ -469,7 +470,10 @@ class BatDevice extends GenericDevice {
       if (!this.phaseLearner) this.phaseLearner = new PhaseLearning.Learner(this, { minStepW: PHASE_STEP_W });
       this.phaseLearner.onPower(val, now);
     }
-    if (typeof val === 'number' && Math.abs(val) >= 50) this.lastActiveTm = now;
+    if (typeof val === 'number' && Math.abs(val) >= 50) {
+      this.lastActiveTm = now;
+      this.lastActiveDir = Math.sign(val);
+    }
     if (this.response && typeof val === 'number') {
       const { state, sample } = BatteryResponse.onReport(this.response, { now, actW: val });
       this.response = state;
@@ -1077,6 +1081,10 @@ class BatDevice extends GenericDevice {
     return r ? Math.round(r + ((socPct * (100 - r)) / 100)) : socPct;
   }
 
+  runningDir() {
+    return this.lastActiveTm && Date.now() - this.lastActiveTm <= RUNNING_MS ? this.lastActiveDir || 0 : 0;
+  }
+
   planBattery() {
     const settings = this.batterySettings();
     const r = this.reservePct();
@@ -1087,6 +1095,7 @@ class BatDevice extends GenericDevice {
       ...BatterySplit.speedsFromSettings(settings),
       ...BatteryTaper.planLimits(this.taper, { capKwh: Number(settings.batCapacity) || 0, reservePct: r }),
       idleW: BatteryEfficiency.standstillW(this.efficiency, this.capacityRatio()),
+      running: this.runningDir(),
     };
   }
 

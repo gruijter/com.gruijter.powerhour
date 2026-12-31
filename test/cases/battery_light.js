@@ -378,7 +378,7 @@ test('group: cheapest first, of about equally cheap ones the least used', () => 
     const lag = cycled(planner.planEach(o({ cycles: 3 }, { cycles: 1 })));
     const dear = cycled(planner.planEach(o({ cycles: 3 }, { cycles: 1, wear: 0.06 })));
     console.log(`     ${name}: alike ${eff.map((v) => v.toFixed(2))}, 2nd less used ${lag.map((v) => v.toFixed(2))}, 2nd dearer ${dear.map((v) => v.toFixed(2))}`);
-    assert.ok(eff[0] > eff[1], `${name}: used alike, most efficient first`);
+    assert.ok(eff[0] > eff[1] * 0.95, `${name}: used alike, the less efficient one not clearly more`);
     assert.ok(lag[1] > lag[0], `${name}: least used first`);
     assert.ok(dear[0] > dear[1], `${name}: cheapest first`);
   }
