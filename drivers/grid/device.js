@@ -2157,7 +2157,7 @@ class GridDevice extends GenericDevice {
       return;
     }
     this.retrainingLoad = true;
-    TrainRetry.cancel(this);
+    TrainRetry.cancel(this, 'home load');
     let failed = true;
     let trained = false;
     this.log(`Starting load model retraining... (Mode: ${fromScratch ? 'From Scratch' : 'Blend'})`);
@@ -2216,7 +2216,7 @@ class GridDevice extends GenericDevice {
       this.error('Retraining load model failed:', err);
     } finally {
       this.retrainingLoad = false;
-      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, attempt, (n) => this.retrainLoadModel(fromScratch, n));
+      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, 'home load', attempt, (n) => this.retrainLoadModel(fromScratch, n));
     }
   }
 
@@ -2526,7 +2526,6 @@ class GridDevice extends GenericDevice {
       this.homey.clearTimeout(this.initialBackfillRetryTimeout);
       this.initialBackfillRetryTimeout = null;
     }
-    TrainRetry.cancel(this);
     if (this.planUpdateTimeout) {
       this.homey.clearTimeout(this.planUpdateTimeout);
       this.planUpdateTimeout = null;

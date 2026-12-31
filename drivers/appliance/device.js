@@ -58,8 +58,8 @@ class ApplianceDevice extends PowerDevice {
     if (!this.isDestroyed && this.applianceModel) await this.updateAppliancePlanDisplay().catch(this.error);
   }
 
-  async bootstrapAppliance() {
-    if (!this.estimated) return super.bootstrapAppliance();
+  async bootstrapAppliance(attempt = 0) {
+    if (!this.estimated) return super.bootstrapAppliance(attempt);
     if (this.applianceModel) this.applianceModel.bootstrapped = ApplianceModel.BOOTSTRAP_VERSION;
     return this.saveAppliance();
   }

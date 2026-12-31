@@ -2,7 +2,7 @@
 
 'use strict';
 
-// Home load and solar training: a failed Insights or weather read is tried again soon. Run: node test/cases/train_retry.js
+// A failed Insights (or weather) read is tried again soon: home load, solar, totals, counters, appliances, EV, battery. Run: node test/cases/train_retry.js
 
 const assert = require('assert');
 const Module = require('module');
@@ -21,6 +21,11 @@ Module._load = function load(request, ...rest) {
 const GridDevice = require('../../drivers/grid/device');
 const SolarDevice = require('../../drivers/solar/device');
 const OpenMeteo = require('../../lib/providers/OpenMeteo');
+const SumDevice = require('../../lib/genericDeviceDrivers/generic_sum_device');
+const PowerDevice = require('../../drivers/power/device');
+const EvDevice = require('../../drivers/evCharger/device');
+const BatteryDevice = require('../../drivers/battery/device');
+const ApplianceModel = require('../../lib/strategies/ApplianceModel');
 const TrainRetry = require('../../lib/helpers/TrainRetry');
 const LoadForecastStrategy = require('../../lib/strategies/LoadForecastStrategy');
 
@@ -100,6 +105,153 @@ const cases = [
   },
 ];
 
+const year = Date.UTC(new Date().getUTCFullYear() - 3, 0, 1);
+const STEP = 6 * HOUR;
+const meterLog = { step: STEP, values: Array.from({ length: Math.ceil((now - year) / STEP) }, (_, i) => ({ t: new Date(year + i * STEP).toISOString(), v: i * 6 })) };
+const withCaps = (d, caps, settings) => Object.assign(d, {
+  caps,
+  getName: () => 'dev',
+  getId: () => 'own',
+  getSettings: () => settings,
+  hasCapability: (c) => c in d.caps,
+  getCapabilityValue: (c) => d.caps[c],
+  setCapability: async (c, v) => {
+    d.caps[c] = v;
+  },
+  unsetStoreValue: async (k) => {
+    delete d.store[k];
+  },
+});
+
+const others = async () => {
+  let down = true;
+  const meters = (d) => {
+    d.homey.app.api.insights = {
+      getLog: async ({ id }) => {
+        if (down) throw new Error('Timeout');
+        return { id };
+      },
+      getLogEntries: async () => meterLog,
+    };
+    return d;
+  };
+
+  const total = (now - year) / HOUR;
+  const makeMeter = () => {
+    const d = meters(withCaps(makeDevice(SumDevice, {}), { meter: total }, { source_device_type: 'Homey device', homey_device_id: 'src' }));
+    return Object.assign(d, {
+      ds: { cmap: { meter_source: 'meter' } }, startDay: 1, startMonth: 0, sourceCapGroup: { p1: 'meter_power' }, lastGroupMeter: { p1: total },
+    });
+  };
+  let d = makeMeter();
+  await d.restoreHistory();
+  assert.strictEqual(d.lastReadingYear, undefined);
+  assert.strictEqual(d.store.historyRestoreOpen, true, 'totals: open restore remembered');
+  down = false;
+  await fire(d);
+  const yearStart = (Date.UTC(new Date().getUTCFullYear(), 0, 1) - year) / HOUR;
+  assert.ok(Math.abs(d.lastReadingYear.meterValue - yearStart) <= 6, `totals: year start ${d.lastReadingYear.meterValue} vs ${yearStart}`);
+  assert.ok(!('historyRestoreOpen' in d.store) && !d.timers.length, 'totals: closed after success');
+
+  down = true;
+  d = makeMeter();
+  d.fixTotals = async () => {};
+  d.totalIds = () => [];
+  await d.restoreHistory();
+  await d.applyFixValues({ kind: 'totals', values: {} });
+  assert.ok(!d.timers.length && !d.store.historyRestoreOpen, 'totals: Repair stops the retry');
+  down = false;
+  const running = d.restoreHistory();
+  await d.stopHistoryRestore();
+  await running;
+  assert.strictEqual(d.lastReadingYear, undefined, 'totals: a running restore does not overwrite Repair');
+  console.log('ok   totals');
+
+  down = true;
+  d = meters(withCaps(makeDevice(BatteryDevice, {}), {
+    meter_kwh_charging: total, meter_kwh_discharging: total, 'meter_kwh_this_day.charged': 0,
+  }, { homey_device_id: 'src' }));
+  Object.assign(d, {
+    startDay: 1, startMonth: 0, sourceMeterLive: () => false, updateCounterPeriods: async () => {}, counterReadings: {},
+  });
+  await d.restoreCounterReadings(['month']);
+  await d.restoreCounterReadings(['year']);
+  assert.deepStrictEqual(d.store.counterRestoreOpen, ['month', 'year'], 'counters: open periods are combined');
+  assert.strictEqual(d.timers.length, 1);
+  down = false;
+  await fire(d);
+  assert.ok(Math.abs(d.counterReadings.year.charged - yearStart) <= 6, 'counters: year start');
+  assert.ok(d.counterReadings.month && !d.store.counterRestoreOpen && !d.timers.length, 'counters: closed');
+  console.log('ok   battery counters');
+
+  down = true;
+  const wash = (t) => ([10, 11].includes(new Date(t).getUTCHours()) ? 900 : 0);
+  const makePower = () => {
+    const p = withCaps(makeDevice(PowerDevice, { value: wash, broken: () => down }), { meter: 100 }, { homey_device_id: 'src' });
+    return Object.assign(p, {
+      ds: { cmap: { meter_source: 'meter' } },
+      applianceModel: ApplianceModel.initModel(),
+      shown: 0,
+      showAppliance: async () => {
+        p.shown += 1;
+      },
+    });
+  };
+  d = makePower();
+  const before = d.applianceModel;
+  await d.bootstrapAppliance();
+  assert.strictEqual(d.applianceModel, before, 'appliance: model kept');
+  assert.notStrictEqual(d.applianceModel.bootstrapped, ApplianceModel.BOOTSTRAP_VERSION, 'appliance: not marked as learned');
+  down = false;
+  d.applianceModel.run = { start: now };
+  await fire(d);
+  assert.strictEqual(d.timers.length, 1, 'appliance: waits for the running appliance');
+  d.applianceModel.run = null;
+  await fire(d);
+  assert.strictEqual(d.applianceModel.bootstrapped, ApplianceModel.BOOTSTRAP_VERSION);
+  assert.ok(d.applianceModel.runs.length > 5 && d.shown === 1, 'appliance: runs learned and shown');
+  console.log('ok   appliance');
+
+  down = true;
+  d = withCaps(makeDevice(EvDevice, { value: () => 3700, broken: () => down }), {}, { homey_device_id: 'src', ev_device_id: 'none' });
+  Object.assign(d, {
+    detected: null,
+    bootstrapPriceProfile: async () => {},
+    _saveUsageModel: async () => {},
+    _updateLearnedProfileSettings: async () => {},
+    updatePlan: async () => {},
+    _setDetectedPower: async (w) => {
+      d.detected = w;
+    },
+  });
+  await d.learnDeparturePattern();
+  assert.ok(!d.detected && d.timers.length === 1, 'EV: retry planned');
+  down = false;
+  await fire(d);
+  assert.ok(d.detected === 3700 && !d.timers.length, 'EV: learned');
+  console.log('ok   EV charger');
+
+  down = true;
+  d = withCaps(makeDevice(BatteryDevice, { value: () => 800, broken: () => down }), {}, { homey_device_id: 'src' });
+  Object.assign(d, { sourceDevice: { id: 'src', capabilities: [] }, sourceCapGroup: { power: 'measure_power' } });
+  await d.populateHistoryFromInsights();
+  assert.strictEqual(d.timers.length, 1, 'battery: retry planned');
+  down = false;
+  await fire(d);
+  assert.ok(d.powerHistory.length > 100 && !d.timers.length, 'battery: history filled');
+  down = true;
+  Object.assign(d, {
+    applyLearnedProps: async () => {}, updateLearnedInfo: async () => {}, capacityKwh: () => 5, maxPowerW: () => 2000,
+  });
+  d.efficiency = require('../../lib/strategies/BatteryEfficiency').createState();
+  await d.bootstrapEfficiency();
+  assert.ok(d.timers.length === 1 && !d.store.batteryEfficiencyBootstrapTm, 'battery efficiency: retry planned');
+  down = false;
+  await fire(d);
+  assert.ok(d.store.batteryEfficiencyBootstrapTm && !d.timers.length, 'battery efficiency: read');
+  console.log('ok   battery');
+};
+
 (async () => {
   let weatherDown = false;
   OpenMeteo.fetchHistoric = async () => {
@@ -157,6 +309,8 @@ const cases = [
   assert.ok(cases[1].learned(d), 'solar: learned after the weather is back');
   assert.strictEqual(d.manualCurtailment, true, 'solar: a retry leaves curtailment alone');
   console.log('ok   solar weather');
+
+  await others();
 })().catch((err) => {
   console.log(`FAIL ${err.stack}`);
   process.exitCode = 1;

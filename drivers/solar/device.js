@@ -460,7 +460,7 @@ class SolarDevice extends GenericDevice {
       return;
     }
     this.retraining = true;
-    TrainRetry.cancel(this);
+    TrainRetry.cancel(this, 'solar');
     let api = null;
     let weatherReady = false;
     let trained = false;
@@ -720,7 +720,7 @@ class SolarDevice extends GenericDevice {
     } finally {
       this.retraining = false;
       const failed = !weatherReady || api.failed > 0;
-      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, attempt, (n) => this.retrainSolarModel(fromScratch, n));
+      if (failed && (fromScratch || !trained)) TrainRetry.schedule(this, 'solar', attempt, (n) => this.retrainSolarModel(fromScratch, n));
     }
   }
 
@@ -1311,7 +1311,6 @@ class SolarDevice extends GenericDevice {
       this.homey.clearTimeout(this.initialBackfillRetryTimeout);
       this.initialBackfillRetryTimeout = null;
     }
-    TrainRetry.cancel(this);
   }
 
   async runFlowAction(id, args) {

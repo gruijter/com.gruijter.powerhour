@@ -28,6 +28,7 @@ const EvCarCaps = require('../../lib/helpers/EvCarCaps');
 const EvChargerCaps = require('../../lib/helpers/EvChargerCaps');
 const EvHistory = require('../../lib/helpers/EvHistory');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const TrainRetry = require('../../lib/helpers/TrainRetry');
 const FileStore = require('../../lib/helpers/FileStore');
 const EvDayLog = require('../../lib/helpers/EvDayLog');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
@@ -194,12 +195,7 @@ class CarChargeDevice extends GenericDevice {
     try {
       api = this.homey.app.api;
     } catch { }
-    if (!api) {
-      if (attempt >= maxAttempts) {
-        this.error(`[attemptInitialBackfill] Homey API still not ready after ${maxAttempts} attempts, `
-          + 'giving up. Departure model will stay unlearned until the next app/device restart.');
-        return;
-      }
+    if (!api && attempt < maxAttempts) {
       this.log(`[attemptInitialBackfill] Homey API not ready yet (attempt ${attempt}/${maxAttempts}), `
         + `retrying in ${retryDelayMs / 1000}s...`);
       this.homey.setTimeout(() => {
@@ -2183,7 +2179,9 @@ class CarChargeDevice extends GenericDevice {
     }
   }
 
-  async learnDeparturePattern({ retrain = false } = {}) {
+  async learnDeparturePattern({ retrain = false, attempt = 0 } = {}) {
+    TrainRetry.cancel(this, 'departures');
+    const retry = () => TrainRetry.schedule(this, 'departures', attempt, (n) => this.learnDeparturePattern({ retrain, attempt: n }));
     this.log('[EV Slot] Starting departure pattern learning from Insights...');
     try {
       let api;
@@ -2192,8 +2190,10 @@ class CarChargeDevice extends GenericDevice {
       } catch { }
       if (!api) {
         this.log('[EV Slot] Homey API not ready for Insights learning.');
+        retry();
         return;
       }
+      api = InsightsHistory.tracked(api);
 
       const chargerId = this.getSettings().homey_device_id;
       const evId = this.getSettings().ev_device_id;
@@ -2306,9 +2306,11 @@ class CarChargeDevice extends GenericDevice {
       }
 
       this.log('[EV Slot] History learning complete.');
+      if (api.failed) retry();
       await this.updatePlan().catch((err) => this.error(err));
     } catch (err) {
       this.error('[EV Slot] learnDeparturePattern failed:', err);
+      retry();
     }
   }
 

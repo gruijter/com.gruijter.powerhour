@@ -25,6 +25,7 @@ const ChargeDeviceHelpers = require('../../lib/helpers/ChargeDeviceHelpers');
 const ChartImages = require('../../lib/helpers/ChartImages');
 const GridConnection = require('../../lib/helpers/GridConnection');
 const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const TrainRetry = require('../../lib/helpers/TrainRetry');
 const SourceCaps = require('../../lib/helpers/SourceCaps');
 const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const BatteryCalibration = require('../../lib/strategies/BatteryCalibration');
@@ -944,17 +945,19 @@ class BatDevice extends GenericDevice {
     await Promise.all(promises);
   }
 
-  async populateHistoryFromInsights() {
+  async populateHistoryFromInsights(attempt = 0) {
+    const retry = () => TrainRetry.schedule(this, 'power and charge level', attempt, (n) => this.populateHistoryFromInsights(n));
     try {
       if (!this.sourceDevice) {
         await this.getSourceDevice().catch(() => null);
       }
       if (!this.sourceDevice || !this.homey || !this.homey.app || !this.homey.app.api) {
         this.log('[Insights] Cannot populate history: sourceDevice or API not ready');
+        retry();
         return;
       }
       const sourceId = this.sourceDevice.id;
-      const { api } = this.homey.app;
+      const api = InsightsHistory.tracked(this.homey.app.api);
       const endDate = new Date();
       const startDate = new Date(endDate.getTime() - 48 * 60 * 60 * 1000);
 
@@ -1043,8 +1046,10 @@ class BatDevice extends GenericDevice {
       } else {
         this.log(`[Insights] No SoC log found for source device ${sourceId}`);
       }
+      if (api.failed) retry();
     } catch (err) {
       this.error('Error populating battery insights:', err);
+      retry();
     }
   }
 
@@ -1430,7 +1435,7 @@ class BatDevice extends GenericDevice {
     });
   }
 
-  async bootstrapEfficiency() {
+  async bootstrapEfficiency(attempt = 0) {
     const learned = (state) => {
       const sm = BatteryEfficiency.summary(state);
       return sm.charge.length > 0 || sm.discharge.length > 0;
@@ -1438,9 +1443,16 @@ class BatDevice extends GenericDevice {
     if (learned(this.efficiency)) return;
     const lastTm = this.getStoreValue('batteryEfficiencyBootstrapTm');
     if (lastTm && Date.now() - lastTm < 24 * 60 * 60 * 1000) return;
-    await this.setStoreValue('batteryEfficiencyBootstrapTm', Date.now()).catch(this.error);
-    const { api } = this.homey.app;
-    if (!api) return;
+    const retry = () => TrainRetry.schedule(this, 'efficiency', attempt, async (n) => {
+      await this.bootstrapEfficiency(n);
+      await this.applyLearnedProps();
+      await this.updateLearnedInfo();
+    });
+    if (!this.homey.app.api) {
+      retry();
+      return;
+    }
+    const api = InsightsHistory.tracked(this.homey.app.api);
     const entries = async (cap) => {
       const data = await api.insights.getLogEntries({ id: InsightsHistory.deviceLogId(this.getId(), cap), resolution: 'last24Hours' })
         .catch(() => null);
@@ -1449,6 +1461,11 @@ class BatDevice extends GenericDevice {
     const stored = await entries('meter_kwh_stored');
     const charged = await entries('meter_kwh_charging');
     const discharged = await entries('meter_kwh_discharging');
+    if (api.failed) {
+      retry();
+      return;
+    }
+    await this.setStoreValue('batteryEfficiencyBootstrapTm', Date.now()).catch(this.error);
     const capacityKwh = this.getSettings().batCapacity;
     const usableKwh = this.capacityKwh();
     const maxW = this.maxPowerW();

@@ -29,6 +29,8 @@ const { getChargeChart } = require('../../lib/charts/ChargeChart');
 const ChartImages = require('../../lib/helpers/ChartImages');
 const ChargeDeviceHelpers = require('../../lib/helpers/ChargeDeviceHelpers');
 const EvHistory = require('../../lib/helpers/EvHistory');
+const InsightsHistory = require('../../lib/helpers/InsightsHistory');
+const TrainRetry = require('../../lib/helpers/TrainRetry');
 const TimeHelpers = require('../../lib/helpers/TimeHelpers');
 const EvPlanner = require('../../lib/strategies/EvPlanner');
 const LoadSpread = require('../../lib/helpers/LoadSpread');
@@ -134,10 +136,7 @@ class PowerDevice extends GenericDevice {
     listen('button.retrain', async () => {
       this.log('Appliance retrain via button.retrain');
       await this.bootstrapAppliance();
-      await this.checkApplianceReady();
-      await this.updateApplianceDisplay();
-      await this.updateAppliancePlanDisplay();
-      this.notifyGrid();
+      await this.showAppliance();
     });
     this.applianceTimer = this.homey.setInterval(() => {
       this.sampleAppliance().catch(this.error);
@@ -147,13 +146,37 @@ class PowerDevice extends GenericDevice {
     await this.updateAppliancePlanDisplay();
   }
 
-  async bootstrapAppliance() {
+  async showAppliance() {
+    await this.checkApplianceReady();
+    await this.updateApplianceDisplay();
+    await this.updateAppliancePlanDisplay();
+    this.notifyGrid();
+  }
+
+  planApplianceRetry(attempt) {
+    TrainRetry.schedule(this, 'appliance', attempt, async (n) => {
+      if (!this.applianceModel) return;
+      if (this.applianceModel.run) {
+        this.planApplianceRetry(attempt);
+        return;
+      }
+      await this.bootstrapAppliance(n);
+      await this.showAppliance();
+    });
+  }
+
+  async bootstrapAppliance(attempt = 0) {
+    TrainRetry.cancel(this, 'appliance');
     let api;
     try {
       api = this.homey.app.api;
     } catch {
     }
-    if (!api) return;
+    if (!api) {
+      this.planApplianceRetry(attempt);
+      return;
+    }
+    api = InsightsHistory.tracked(api);
     const endDate = new Date();
     const entries = await EvHistory.fetchPowerLog({
       api,
@@ -163,6 +186,11 @@ class PowerDevice extends GenericDevice {
       endDate,
       coarseResolutions: ['last14Days', 'last7Days'],
     }) || [];
+    if (!this.applianceModel || this.isDestroyed) return;
+    if (api.failed) {
+      this.planApplianceRetry(attempt);
+      if (!entries.length) return;
+    }
     const model = ApplianceModel.learnHistory(ApplianceModel.initModel(), entries, {
       timezone: this.timeZone,
       meterNowKwh: this.getCapabilityValue(this.ds.cmap.meter_source) || 0,
@@ -186,6 +214,7 @@ class PowerDevice extends GenericDevice {
   }
 
   stopAppliance() {
+    TrainRetry.cancel(this, 'appliance');
     if (this.applianceTimer) {
       this.homey.clearInterval(this.applianceTimer);
       this.applianceTimer = null;
