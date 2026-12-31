@@ -12,23 +12,64 @@ const EnergyForecast = require(path.join(ROOT, 'lib/providers/EnergyForecast'));
 const Stekker = require(path.join(ROOT, 'lib/providers/Stekker'));
 const EntsoeGruijter = require(path.join(ROOT, 'lib/providers/EntsoeGruijter'));
 const Nordpool = require(path.join(ROOT, 'lib/providers/Nordpool'));
+const ForecastSource = require(path.join(ROOT, 'lib/strategies/ForecastSource'));
 const LightPlanner = require(path.join(ROOT, 'lib/strategies/LightPlanner'));
 const PriceProvider = require(path.join(ROOT, 'lib/providers/PriceProvider'));
 
 const DATA = process.env.PBTH_FORECAST_DATA || path.join(ROOT, 'test', 'zzz_forecasts');
-const ZONES = {
-  NL: { eic: '10YNL----------L', tz: 'Europe/Amsterdam' },
-  BE: { eic: '10YBE----------2', tz: 'Europe/Brussels' },
-  DE: { eic: '10Y1001A1001A82H', tz: 'Europe/Berlin' },
-  FR: { eic: '10YFR-RTE------C', tz: 'Europe/Paris' },
-  AT: { eic: '10YAT-APG------L', tz: 'Europe/Vienna' },
-  DK1: { eic: '10YDK-1--------W', tz: 'Europe/Copenhagen' },
-  SE3: { eic: '10Y1001A1001A46L', tz: 'Europe/Stockholm' },
-};
+const ZONES = Object.fromEntries([
+  ['AT', '10YAT-APG------L', 'Vienna'],
+  ['BE', '10YBE----------2', 'Brussels'],
+  ['BG', '10YCA-BULGARIA-R', 'Sofia'],
+  ['CH', '10YCH-SWISSGRIDZ', 'Zurich'],
+  ['CZ', '10YCZ-CEPS-----N', 'Prague'],
+  ['DE', '10Y1001A1001A82H', 'Berlin'],
+  ['DK1', '10YDK-1--------W', 'Copenhagen'],
+  ['DK2', '10YDK-2--------M', 'Copenhagen'],
+  ['EE', '10Y1001A1001A39I', 'Tallinn'],
+  ['ES', '10YES-REE------0', 'Madrid'],
+  ['FI', '10YFI-1--------U', 'Helsinki'],
+  ['FR', '10YFR-RTE------C', 'Paris'],
+  ['GR', '10YGR-HTSO-----Y', 'Athens'],
+  ['HR', '10YHR-HEP------M', 'Zagreb'],
+  ['HU', '10YHU-MAVIR----U', 'Budapest'],
+  ['IT-CNOR', '10Y1001A1001A70O', 'Rome'],
+  ['IT-CSUD', '10Y1001A1001A71M', 'Rome'],
+  ['IT-NORD', '10Y1001A1001A73I', 'Rome'],
+  ['IT-SARD', '10Y1001A1001A74G', 'Rome'],
+  ['IT-SICI', '10Y1001A1001A75E', 'Rome'],
+  ['IT-SUD', '10Y1001A1001A788', 'Rome'],
+  ['LT', '10YLT-1001A0008Q', 'Vilnius'],
+  ['LV', '10YLV-1001A00074', 'Riga'],
+  ['NL', '10YNL----------L', 'Amsterdam'],
+  ['NO1', '10YNO-1--------2', 'Oslo'],
+  ['NO2', '10YNO-2--------T', 'Oslo'],
+  ['NO3', '10YNO-3--------J', 'Oslo'],
+  ['NO4', '10YNO-4--------9', 'Oslo'],
+  ['NO5', '10Y1001A1001A48H', 'Oslo'],
+  ['PL', '10YPL-AREA-----S', 'Warsaw'],
+  ['PT', '10YPT-REN------W', 'Lisbon'],
+  ['RO', '10YRO-TEL------P', 'Bucharest'],
+  ['RS', '10YCS-SERBIATSOV', 'Belgrade'],
+  ['SE1', '10Y1001A1001A44P', 'Stockholm'],
+  ['SE2', '10Y1001A1001A45N', 'Stockholm'],
+  ['SE3', '10Y1001A1001A46L', 'Stockholm'],
+  ['SE4', '10Y1001A1001A47J', 'Stockholm'],
+  ['SI', '10YSI-ELES-----O', 'Ljubljana'],
+  ['SK', '10YSK-SEPS-----K', 'Bratislava'],
+].map(([name, eic, city]) => [name, { eic, tz: `Europe/${city}` }]));
 const PROVIDERS = {
   EpexPredictor, EnergyPriceForecast, EnergyForecast, Stekker,
 };
 const HOUR = 3600000;
+const PAUSE_MS = 1500;
+const MAX_TRIES = 3;
+
+const pause = (ms) => new Promise((resolve) => {
+  setTimeout(resolve, ms);
+});
+const zonesOf = (arg) => (arg === 'ALL' ? Object.keys(ZONES) : (arg || 'NL').split(','));
+const providersOf = (name) => Object.keys(PROVIDERS).filter((p) => Object.values(new PROVIDERS[p]({}).getBiddingZones()).includes(ZONES[name].eic));
 
 const envFile = path.join(ROOT, 'test', 'zzz_energyforecast.env');
 if (fs.existsSync(envFile)) {
@@ -50,6 +91,13 @@ const localDay = (ms, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).
 
 const hourly = (prices) => PriceProvider.aggregateTo(prices.map((p) => ({ time: new Date(p.time), price: p.price })), 60);
 
+const snapTimes = (name) => {
+  const dir = path.join(DATA, name);
+  return (fs.existsSync(dir) ? fs.readdirSync(dir) : [])
+    .map((f) => f.match(/^snap_(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)\.json$/)).filter(Boolean)
+    .map(([, y, mo, d, h, mi]) => Date.UTC(y, mo - 1, d, h, mi));
+};
+
 const missingHours = (actuals, untilMs) => {
   const known = Object.keys(actuals).map((t) => Date.parse(t));
   const out = [];
@@ -61,7 +109,7 @@ const missingHours = (actuals, untilMs) => {
 
 async function backfill(actuals, zone, tm) {
   const missing = missingHours(actuals, +tm);
-  if (!missing.length) return;
+  if (!missing.length || !Object.values(new Nordpool({}).getBiddingZones()).includes(zone.eic)) return;
   const prices = [];
   for (const day of new Set(missing.map((ms) => localDay(ms, zone.tz)))) {
     const noon = Date.parse(`${day}T12:00:00Z`);
@@ -78,6 +126,21 @@ async function backfill(actuals, zone, tm) {
   });
   console.log(`backfill: ${missing.length} hours missing, ${missingHours(actuals, +tm).length} left`);
 }
+
+const partOfDay = (ms, tz) => {
+  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms)));
+  if (h >= 8 && h < 13) return 'morning';
+  return h >= 15 ? 'evening' : null;
+};
+
+const retryLater = async (dir, tm, tz) => {
+  const file = path.join(dir, 'tries.json');
+  const key = `${localDay(+tm, tz)} ${partOfDay(+tm, tz)}`;
+  const last = readJson(file, {});
+  const n = last.key === key ? last.n + 1 : 1;
+  fs.writeFileSync(file, JSON.stringify({ key, n }));
+  return n < MAX_TRIES;
+};
 
 async function collect(zoneNames) {
   const tm = new Date();
@@ -117,7 +180,8 @@ async function collect(zoneNames) {
         snap.forecasts[pName] = { error: err.message };
       }
     }
-    if (!Object.values(snap.forecasts).some((f) => Array.isArray(f) && f.length)) {
+    const failed = Object.values(snap.forecasts).every((f) => !Array.isArray(f));
+    if (failed && await retryLater(dir, tm, zone.tz)) {
       console.log(`${name} ${tm.toISOString()} no forecasts, retry later`);
       continue;
     }
@@ -208,13 +272,19 @@ function report(name, windowHours) {
   console.table(rows);
 }
 
-const CHAINS = {
-  'EnergyPriceForecast + Epex (automatic)': ['EnergyPriceForecast', 'EpexPredictor'],
-  EpexPredictor: ['EpexPredictor'],
-  'EnergyForecast + Epex': ['EnergyForecast', 'EpexPredictor'],
-  'Stekker + Epex': ['Stekker', 'EpexPredictor'],
+const REPEAT = 'Repeat last day';
+const chainsOf = (name) => {
+  const has = providersOf(name);
+  const auto = ForecastSource.AUTO_ORDER.find((p) => has.includes(p) && p !== 'EnergyForecast') || has[0];
+  return ForecastSource.AUTO_ORDER.filter((p) => has.includes(p)).map((p) => {
+    const tail = p !== 'EpexPredictor' && has.includes('EpexPredictor');
+    return {
+      first: p, auto: p === auto, list: tail ? [p, 'EpexPredictor'] : [p], label: `${p}${tail ? ' + Epex' : ''}${p === auto ? ' (automatic)' : ''}`,
+    };
+  });
 };
 const EXTREME_HOURS = 4;
+const SPREAD = 'price spread used';
 const mean = (a) => (a.length ? a.reduce((x, v) => x + v, 0) / a.length : NaN);
 const ct = (v) => (Number.isFinite(v) ? (v / 10).toFixed(1) : '-');
 
@@ -229,7 +299,9 @@ const loadData = (name) => {
       f: Object.fromEntries(Object.entries(s.forecasts).filter(([, f]) => Array.isArray(f) && f.length)
         .map(([p, f]) => [p, new Map(f.map(([t, v]) => [Date.parse(t), v]))])),
     }));
-  return { act, snaps, tz: ZONES[name].tz };
+  return {
+    name, act, snaps, tz: ZONES[name].tz,
+  };
 };
 
 const daySamples = ({ act, snaps, tz }, lead, inPeriod) => {
@@ -276,7 +348,7 @@ const quality = (data, lead, inPeriod) => {
       '4 cheapest h': `${ct(mean(o.low))} (${ct(mean(o.lowBias))})`,
       '4 dearest h': `${ct(mean(o.high))} (${ct(mean(o.highBias))})`,
       'other h': ct(mean(o.rest)),
-      'price spread used': `${Math.round((100 * sum(0)) / sum(1))}%`,
+      [SPREAD]: `${Math.round((100 * sum(0)) / sum(1))}%`,
     };
   });
   return { days: samples.length, rows };
@@ -295,26 +367,36 @@ const importPrice = (m) => (m * 0.00121) + 0.1244;
 const exportPrice = (m) => m * 0.001;
 const PLAN_HOURS = 48;
 
-const plannerLoss = (data, inPeriod) => {
+const allLosses = (data) => {
   const hourOf = new Intl.DateTimeFormat('en-GB', { timeZone: data.tz, hour: '2-digit', hourCycle: 'h23' });
   const loadW = (ms) => {
     const h = Number(hourOf.format(new Date(ms)));
     if (h >= 17 && h < 22) return 500;
     return h >= 8 ? 450 : 280;
   };
-  const loss = Object.fromEntries(Object.keys(CHAINS).map((c) => [c, []]));
-  data.snaps.forEach((s) => {
+  const chains = chainsOf(data.name);
+  const file = path.join(DATA, data.name, 'losses.json');
+  const cache = readJson(file, {});
+  const before = Object.keys(cache).length;
+  data.snaps.filter((s) => !cache[s.tm]).forEach((s) => {
     const t0 = Math.floor(s.tm / HOUR) * HOUR;
     const times = Array.from({ length: PLAN_HOURS }, (_, i) => t0 + (i * HOUR));
     const known = Math.round((s.known - t0) / HOUR);
-    if (!inPeriod(localDay(s.tm, data.tz)) || known <= 0 || known >= 40 || times.some((ms) => !data.act.has(ms))) return;
+    if (known <= 0 || known >= 40 || times.some((ms) => !data.act.has(ms))) return;
     const real = times.map((ms) => data.act.get(ms));
-    const views = Object.entries(CHAINS).map(([c, chain]) => [c, times.map((ms, i) => {
+    const last = times.map((ms, i) => {
       if (i < known) return real[i];
-      const p = chain.find((n) => s.f[n] && s.f[n].has(ms));
-      return p && s.f[chain[0]] ? s.f[p].get(ms) : null;
+      const back = Math.ceil((ms - s.known + 1) / (24 * HOUR)) * 24 * HOUR;
+      return data.act.get(ms - back);
+    });
+    if (last.includes(undefined)) return;
+    const views = chains.filter(({ first }) => s.f[first] && s.f[first].has(times[known])).map(({ first, list }) => [first, times.map((ms, i) => {
+      if (i < known) return real[i];
+      const p = list.find((n) => s.f[n] && s.f[n].has(ms));
+      return p ? s.f[p].get(ms) : last[i];
     })]);
-    if (views.some(([, v]) => v.includes(null))) return;
+    if (!views.length) return;
+    views.push([REPEAT, last]);
     const net = times.map((ms) => ({
       surplusW: 0, deficitW: loadW(ms), usableSurplusW: 0, usableDeficitW: loadW(ms),
     }));
@@ -334,9 +416,19 @@ const plannerLoss = (data, inPeriod) => {
         - ((second[PLAN_HOURS - known - 1].soc / 100) * BATTERY.batCapacity * ((endPrice * 0.922) - 0.05));
     };
     const best = total(real);
-    views.forEach(([c, v]) => loss[c].push((total(v) - best) * 100));
+    cache[s.tm] = { day: localDay(s.tm, data.tz), loss: Object.fromEntries(views.map(([c, v]) => [c, Math.round((total(v) - best) * 1e4) / 100])) };
   });
-  return loss;
+  if (Object.keys(cache).length > before) fs.writeFileSync(file, JSON.stringify(cache));
+  return Object.values(cache);
+};
+
+const plannerLoss = (data, inPeriod) => {
+  if (!data.losses) data.losses = allLosses(data);
+  const plans = data.losses.filter((x) => inPeriod(x.day));
+  const names = [...chainsOf(data.name).map((c) => c.first), REPEAT].filter((c) => plans.length && plans.filter((x) => c in x.loss).length >= plans.length / 2);
+  const same = plans.filter((x) => names.every((c) => c in x.loss));
+  const per = (fn) => Object.fromEntries(names.map((c) => [c, fn(same.map((x) => x.loss[c]))]));
+  return { n: same.length, mean: per(mean), worst: per((l) => Math.max(...l)) };
 };
 
 const monthsOf = ({ act, tz }) => [...new Set([...act.keys()].sort((a, b) => a - b).map((ms) => localDay(ms, tz).slice(0, 7)))];
@@ -349,8 +441,8 @@ const table = (rows) => {
   return line(cols) + rows.map((r) => line(cols.map((c) => r[c]))).join('');
 };
 
-function compareText(name, months, title) {
-  const data = loadData(name);
+function compareText(data, months, title) {
+  const { name } = data;
   const inPeriod = (day) => months.includes(day.slice(0, 7));
   let out = `${name} ${title}\nError in ct/kWh, market price; (bias: + is too high)\n`;
   [1, 2].forEach((lead) => {
@@ -358,9 +450,9 @@ function compareText(name, months, title) {
     out += `\n${lead === 1 ? 'Next day' : 'Day after'}, same ${q.days} days\n${table(q.rows)}`;
   });
   const loss = plannerLoss(data, inPeriod);
-  const n = loss.EpexPredictor.length;
-  out += `\nBattery planner: ct lost per 48 h plan against a perfect forecast, ${n} plans\n`;
-  out += table(n ? Object.entries(loss).map(([c, l]) => ({ Source: c, mean: mean(l).toFixed(1), worst: Math.max(...l).toFixed(0) })) : []);
+  const label = (c) => (chainsOf(name).find((x) => x.first === c) || { label: c }).label;
+  out += `\nBattery planner: ct lost per 48 h plan against a perfect forecast, ${loss.n} plans (battery and tariff as in NL)\n`;
+  out += table(loss.n ? Object.keys(loss.mean).map((c) => ({ Source: label(c), mean: loss.mean[c].toFixed(1), worst: loss.worst[c].toFixed(0) })) : []);
   if (months.length > 1) {
     const rows = months.map((m) => {
       const inMonth = (day) => day.startsWith(m);
@@ -369,10 +461,9 @@ function compareText(name, months, title) {
       return {
         Month: m,
         days: q.days,
-        ...Object.fromEntries(Object.keys(PROVIDERS).map((p) => [`${p} spread`, (q.rows.find((r) => r.Provider === p) || {})['price spread used'] || '-'])),
-        plans: l.EpexPredictor.length,
-        'loss automatic': l.EpexPredictor.length ? mean(Object.values(l)[0]).toFixed(1) : '-',
-        'loss Epex': l.EpexPredictor.length ? mean(l.EpexPredictor).toFixed(1) : '-',
+        ...Object.fromEntries(providersOf(name).map((p) => [`${p} spread`, (q.rows.find((r) => r.Provider === p) || {})[SPREAD] || '-'])),
+        plans: l.n,
+        ...Object.fromEntries([...chainsOf(name).map((c) => c.first), REPEAT].map((c) => [`loss ${c}`, l.n && c in l.mean ? l.mean[c].toFixed(1) : '-'])),
       };
     });
     out += `\nPer month\n${table(rows)}`;
@@ -381,53 +472,132 @@ function compareText(name, months, title) {
 }
 
 const YEAR_MONTHS = 12;
+const ALL_FROM = '2026-12';
+const MIN_DAYS = 5;
+const MARGIN_CT = 0.5;
+const GRACE_MS = 3 * 24 * HOUR;
+const SHORT = {
+  EnergyPriceForecast: 'EPF', EpexPredictor: 'Epex', EnergyForecast: 'EF', Stekker: 'Stekker', [REPEAT]: 'repeat',
+};
 
-function writeReports(name) {
-  const dir = path.join(DATA, name, 'reports');
-  const data = loadData(name);
-  const thisMonth = localDay(Date.now(), data.tz).slice(0, 7);
-  const done = monthsOf(data).filter((m) => m < thisMonth);
-  const due = done.filter((m) => !fs.existsSync(path.join(dir, `${m}.txt`)));
-  if (!due.length) return;
-  const nowMs = Date.now();
-  if (missingHours(Object.fromEntries([...data.act.keys()].map((ms) => [new Date(ms).toISOString(), 1])), nowMs).length) return;
-  fs.mkdirSync(dir, { recursive: true });
-  due.forEach((m) => fs.writeFileSync(path.join(dir, `${m}.txt`), compareText(name, [m], m)));
-  const year = done.slice(-YEAR_MONTHS);
-  fs.writeFileSync(path.join(dir, 'year.txt'), compareText(name, year, `${year[0]} to ${year[year.length - 1]}`));
-  console.log(`${name} report ${due.join(', ')}`);
+const overview = (all, months) => {
+  const inPeriod = (day) => months.includes(day.slice(0, 7));
+  const rows = [];
+  const better = [];
+  const useless = [];
+  const skipped = [];
+  all.forEach((data) => {
+    const q = quality(data, 1, inPeriod);
+    const loss = plannerLoss(data, inPeriod);
+    if (Math.max(q.days, loss.n) < MIN_DAYS) {
+      skipped.push(data.name);
+      return;
+    }
+    const auto = chainsOf(data.name).find((c) => c.auto).first;
+    const sources = Object.keys(loss.mean).filter((c) => c !== REPEAT);
+    const best = sources.sort((a, b) => loss.mean[a] - loss.mean[b])[0];
+    const enough = loss.n >= 2 * MIN_DAYS;
+    const show = (c) => `${SHORT[c]} ${loss.mean[c].toFixed(1)}`;
+    if (enough && auto in loss.mean && loss.mean[auto] - loss.mean[best] > MARGIN_CT) better.push(`${data.name} (${show(best)}, automatic ${show(auto)})`);
+    if (enough && REPEAT in loss.mean && loss.mean[best] > loss.mean[REPEAT]) useless.push(data.name);
+    const spread = (p) => (q.rows.find((r) => r.Provider === p) || {})[SPREAD];
+    rows.push({
+      Zone: data.name,
+      days: q.days,
+      ...Object.fromEntries(ForecastSource.AUTO_ORDER.map((p) => [`${SHORT[p]} spread`, spread(p) || '-'])),
+      plans: loss.n,
+      ...Object.fromEntries([...ForecastSource.AUTO_ORDER, REPEAT].map((c) => [`${SHORT[c]} loss`, c in loss.mean ? `${loss.mean[c].toFixed(1)}${c === auto ? '*' : ''}` : '-'])),
+      best: best ? SHORT[best] : '-',
+    });
+  });
+  return {
+    rows, better, useless, skipped,
+  };
+};
+
+function overviewText(all, months, title) {
+  const o = overview(all, months);
+  let out = `All zones ${title}\nspread: share of the real price difference used by picking the forecast's 4 cheapest and dearest hours, next day\n`;
+  out += 'loss: ct per 48 h battery plan against a perfect forecast (battery and tariff as in NL); * = Automatic; repeat = no forecast, last known day again\n';
+  out += 'EPF = energypriceforecast.eu, EF = energyforecast.de, EPF, EF and Stekker followed by EpexPredictor where it has the zone, else by the last known day\n\n';
+  out += table(o.rows);
+  out += `\nAnother source is better than Automatic by more than ${MARGIN_CT} ct: ${o.better.join(', ') || 'none'}\n`;
+  out += `No source beats repeating the last day: ${o.useless.join(', ') || 'none'}\n`;
+  if (o.skipped.length) out += `Fewer than ${MIN_DAYS} days: ${o.skipped.join(', ')}\n`;
+  if (months.length > 1) {
+    const rows = all.filter((d) => !o.skipped.includes(d.name)).map((data) => {
+      const auto = chainsOf(data.name).find((c) => c.auto).first;
+      return {
+        Zone: data.name,
+        ...Object.fromEntries(months.map((m) => {
+          const l = plannerLoss(data, (day) => day.startsWith(m));
+          return [m, auto in l.mean ? l.mean[auto].toFixed(1) : '-'];
+        })),
+      };
+    });
+    out += `\nLoss of Automatic per month\n${table(rows)}`;
+  }
+  return out;
 }
 
-const partOfDay = (ms, tz) => {
-  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms)));
-  if (h >= 8 && h < 13) return 'morning';
-  return h >= 15 ? 'evening' : null;
-};
+function writeReports() {
+  const dir = path.join(DATA, 'ALL', 'reports');
+  const now = Date.now();
+  const thisMonth = new Date(now - (2 * HOUR)).toISOString().slice(0, 7);
+  const names = Object.keys(ZONES).filter((name) => snapTimes(name).length);
+  const seen = new Set(names.flatMap((name) => snapTimes(name).map((ms) => new Date(ms).toISOString().slice(0, 7))));
+  const due = [...seen].filter((m) => m >= ALL_FROM && m < thisMonth && !fs.existsSync(path.join(dir, `${m}.txt`))).sort();
+  if (!due.length) return;
+  const all = names.map(loadData);
+  const monthEnd = Date.parse(`${thisMonth}-01T00:00:00Z`) - (2 * HOUR);
+  const gaps = all.filter((d) => missingHours(Object.fromEntries([...d.act.keys()].map((ms) => [new Date(ms).toISOString(), 1])), monthEnd).length);
+  if (gaps.length && now - monthEnd < GRACE_MS) {
+    console.log(`reports wait for market prices: ${gaps.map((d) => d.name).join(', ')}`);
+    return;
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  const months = [...seen].filter((m) => m < thisMonth).sort().slice(-YEAR_MONTHS);
+  const span = `${months[0]} to ${months[months.length - 1]}`;
+  all.forEach((data) => {
+    const own = path.join(DATA, data.name, 'reports');
+    const has = monthsOf(data).filter((m) => m < thisMonth);
+    fs.mkdirSync(own, { recursive: true });
+    due.filter((m) => has.includes(m)).forEach((m) => fs.writeFileSync(path.join(own, `${m}.txt`), compareText(data, [m], m)));
+    const ownYear = has.slice(-YEAR_MONTHS);
+    if (ownYear.length) fs.writeFileSync(path.join(own, 'year.txt'), compareText(data, ownYear, `${ownYear[0]} to ${ownYear[ownYear.length - 1]}`));
+  });
+  fs.writeFileSync(path.join(dir, 'year.txt'), overviewText(all, months, span));
+  due.forEach((m) => fs.writeFileSync(path.join(dir, `${m}.txt`), overviewText(all, [m], m)));
+  console.log(`report ${due.join(', ')}, ${all.length} zones`);
+}
 
 async function auto(zoneNames) {
   for (const name of zoneNames) {
     const { tz } = ZONES[name];
     const now = Date.now();
     const part = partOfDay(now, tz);
-    const taken = loadData(name).snaps.some((s) => localDay(s.tm, tz) === localDay(now, tz) && partOfDay(s.tm, tz) === part);
+    const taken = snapTimes(name).some((ms) => localDay(ms, tz) === localDay(now, tz) && partOfDay(ms, tz) === part);
     if (part && !taken) {
-      await collect([name]);
+      await collect([name]).catch((err) => console.log(`${name} failed: ${err.message}`));
+      await pause(PAUSE_MS);
     }
   }
 }
 
 const [, , cmd, arg, arg2] = process.argv;
 if (cmd === 'collect') {
-  collect((arg || 'NL').split(',')).catch((err) => console.log(err));
+  collect(zonesOf(arg)).catch((err) => console.log(err));
 } else if (cmd === 'auto') {
-  auto((arg || 'NL').split(',')).catch((err) => console.log(err));
+  auto(zonesOf(arg)).catch((err) => console.log(err));
 } else if (cmd === 'reports') {
-  (arg || 'NL').split(',').forEach(writeReports);
+  writeReports();
 } else if (cmd === 'compare') {
-  const months = arg2 ? arg2.split(',') : monthsOf(loadData(arg || 'NL')).slice(-YEAR_MONTHS);
-  console.log(compareText(arg || 'NL', months, months.join(', ')));
+  const all = zonesOf(arg).filter((name) => snapTimes(name).length).map(loadData);
+  const months = arg2 ? arg2.split(',') : [...new Set(all.flatMap(monthsOf))].sort().slice(-YEAR_MONTHS);
+  if (arg === 'ALL') console.log(overviewText(all, months, months.join(', ')));
+  else all.forEach((data) => console.log(compareText(data, months, months.join(', '))));
 } else if (cmd === 'report') {
   report(arg || 'NL', Number(arg2) || 4);
 } else {
-  console.log('Usage: node test/tools/forecastCompare.js collect [NL,BE] | auto [NL] | reports [NL] | compare [NL] [2026-12,2027-01] | report [NL] [hours]');
+  console.log('Usage: node test/tools/forecastCompare.js collect [NL,BE|ALL] | auto [ALL] | reports | compare [NL|ALL] [2026-12,2027-01] | report [NL] [hours]');
 }
