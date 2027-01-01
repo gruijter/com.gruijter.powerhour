@@ -351,6 +351,8 @@
     "q_tod": "El precio depende de la hora",
     "q_weekend": "Otro precio el fin de semana",
     "q_volume": "El precio depende de los kWh",
+    "import_mode": "¿Cómo se cobra tu importación?",
+    "tariff_hint": "¿Solo importación o solo exportación fija? Elige Dinámica.",
     "export_mode": "¿Cómo se paga tu exportación?",
     "export_market": "Sigue el precio de mercado",
     "export_same": "Igual que el precio de importación",

@@ -39,7 +39,7 @@ const driverSpecifics = {
   deviceCapabilities: ['meter_m3_last_hour', 'meter_m3_this_hour', 'meter_m3_last_day', 'meter_m3_this_day',
     'meter_m3_last_month', 'meter_m3_this_month', 'meter_m3_last_year', 'meter_m3_this_year',
     'meter_m3_last_contract', 'meter_m3_this_contract',
-    'meter_target_month_to_date', 'meter_target_year_to_date',
+    'meter_target_month_to_date', 'meter_target_year_to_date', 'meter_target_contract_to_date',
     'meter_money_last_hour', 'meter_money_this_hour', 'meter_money_last_day', 'meter_money_this_day',
     'meter_money_last_month', 'meter_money_this_month', 'meter_money_last_year', 'meter_money_this_year',
     'meter_money_last_contract', 'meter_money_this_contract',

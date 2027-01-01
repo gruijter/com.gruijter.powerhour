@@ -351,6 +351,8 @@
     "q_tod": "Price depends on the time of day",
     "q_weekend": "Other price at weekends",
     "q_volume": "Price depends on the number of kWh",
+    "import_mode": "How is your import charged?",
+    "tariff_hint": "Only import or only export fixed? Choose Dynamic.",
     "export_mode": "How is your export paid?",
     "export_market": "Follows the market price",
     "export_same": "Same as the import price",

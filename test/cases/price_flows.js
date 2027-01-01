@@ -8,6 +8,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const PriceFlows = require('../../lib/flows/PriceFlows');
+const PriceFormula = require('../../lib/PriceFormula');
 const PriceDrivers = require('../../lib/helpers/PriceDrivers');
 
 let failed = 0;
@@ -132,15 +133,48 @@ const flowsFor = (state) => {
     assert.strictEqual(running.endTime, clockOf(new Date(periodStart.getTime() + 3 * hour)), 'end time is the block end');
   });
 
-  await test('weekend markup by flow: an amount switches the weekend price on, 0 switches it off', async () => {
-    const sets = [];
-    const f = new PriceFlows({ log: () => {}, getName: () => 'p', updatePriceSettings: async (v) => sets.push(v) });
-    await f.price_set_component({ component: 'fixedMarkupWeekend', value: 0.05 });
+  await test('weekend markup by flow: an amount switches the weekend price on, 0 leaves it as it was', async () => {
+    const setBy = async (settings, component, value) => {
+      let set = null;
+      const f = new PriceFlows({
+        log: () => {},
+        getName: () => 'p',
+        getSettings: () => settings,
+        updatePriceSettings: async (v) => {
+          set = v;
+        },
+      });
+      await f.price_set_component({ component, value });
+      return set;
+    };
+    const wk = 'fixedMarkupWeekend';
+    assert.deepStrictEqual(await setBy({ weekendOn: false }, wk, 0.05), { [wk]: 0.05, weekendOn: true });
+    assert.deepStrictEqual(await setBy({ weekendOn: true, [wk]: 0.05 }, wk, 0), { [wk]: 0, weekendOn: true });
+    assert.deepStrictEqual(await setBy({ [wk]: 0.05 }, wk, 0), { [wk]: 0, weekendOn: true }, 'older device without the switch');
+    assert.deepStrictEqual(await setBy({ weekendOn: false, [wk]: 0 }, wk, 0), { [wk]: 0 });
+    assert.deepStrictEqual(await setBy({ weekendOn: true, export_weekendOn: false }, `export_${wk}`, 0), { [`export_${wk}`]: 0 }, 'import does not switch export on');
+    assert.deepStrictEqual(await setBy({ export_weekendOn: true }, `export_${wk}`, 0), { [`export_${wk}`]: 0, export_weekendOn: true });
+    assert.deepStrictEqual(await setBy({ weekendOn: true }, 'tax', 0), { tax: 0 });
+  });
+
+  await test('weekend markup 0 by flow: no weekday time markup on a public holiday (issue 372)', async () => {
+    const settings = {
+      vat: 24,
+      fixedMarkupTODInclVat: true,
+      fixedMarkupWeekendInclVat: true,
+      holidaysAsWeekend: true,
+      fixedMarkupWeekend: 0.00001,
+      weekendOn: true,
+      fixedMarkupTOD: '7:0.02807;9:0.06391;12:0.02807;16:0.06391;20:0.02807;22:0',
+    };
+    const f = new PriceFlows({
+      log: () => {}, getName: () => 'p', getSettings: () => settings, updatePriceSettings: async (v) => Object.assign(settings, v),
+    });
     await f.price_set_component({ component: 'fixedMarkupWeekend', value: 0 });
-    await f.price_set_component({ component: 'export_fixedMarkupWeekend', value: 0 });
-    await f.price_set_component({ component: 'tax', value: 0 });
-    assert.deepStrictEqual(sets, [{ fixedMarkupWeekend: 0.05, weekendOn: true }, { fixedMarkupWeekend: 0, weekendOn: false },
-      { export_fixedMarkupWeekend: 0, export_weekendOn: false }, { tax: 0 }]);
+    const market = [11, 16].map((h) => ({ time: new Date(Date.UTC(2027, 0, 1, h)), price: 0.1 }));
+    const prices = PriceFormula.applyPrices(market, settings, 'Europe/Tallinn', { holidays: new Set(['2027-01-01']) });
+    const plain = PriceFormula.applyPrices(market, { vat: 24 }, 'Europe/Tallinn');
+    assert.deepStrictEqual(prices.map((p) => p.importPrice), plain.map((p) => p.importPrice));
   });
 
   await test('setup view: public holidays alone do not tick the weekend price', () => {

@@ -10,7 +10,7 @@
 - kWh and money per hour, day, calendar month and year. Contract year too, when it does not start on 1 January.
 - Heat power now, minimum and maximum (W).
 - Fixed tariff per unit of your meter (kWh, MWh or GJ), plus fixed costs per hour, day or month.
-- Compares use with a year budget.
+- Compares use with a year budget. Also per contract year, if you set its start date.
 
 ---
 

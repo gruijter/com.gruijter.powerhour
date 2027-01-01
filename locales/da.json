@@ -351,6 +351,8 @@
     "q_tod": "Prisen afhænger af tidspunktet",
     "q_weekend": "Anden pris i weekenden",
     "q_volume": "Prisen afhænger af antal kWh",
+    "import_mode": "Hvordan betaler du for import?",
+    "tariff_hint": "Kun import eller kun eksport fast? Vælg Dynamisk.",
     "export_mode": "Hvordan bliver din eksport betalt?",
     "export_market": "Følger markedsprisen",
     "export_same": "Samme som importprisen",

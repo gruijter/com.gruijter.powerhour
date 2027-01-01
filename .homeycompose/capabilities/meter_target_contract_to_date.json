@@ -1,0 +1,39 @@
+{
+  "type": "number",
+  "title": {
+    "en": "On budget contract year to date",
+    "nl": "Op budget contractjaar tot nu",
+    "de": "Im Budget Vertragsjahr bis heute",
+    "sv": "På budget avtalsår till datum",
+    "it": "In budget anno contrattuale fino ad oggi",
+    "no": "På budsjett avtaleår til dato",
+    "fr": "Dans le budget de l'année de contrat à ce jour",
+    "da": "På budget kontraktår til dato",
+    "es": "En presupuesto año de contrato hasta la fecha",
+    "pl": "W budżecie rok umowy do daty",
+    "ru": "В бюджете год договора до даты",
+    "ko": "계약 연도 예산 대비 현재",
+    "ar": "في الميزانية سنة العقد حتى الآن"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/target.svg",
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "units": {
+    "en": "%",
+    "ko": "%",
+    "nl": "%",
+    "de": "%",
+    "fr": "%",
+    "es": "%",
+    "it": "%",
+    "da": "%",
+    "sv": "%",
+    "no": "%",
+    "pl": "%",
+    "ru": "%",
+    "ar": "%"
+  },
+  "decimals": 1
+}

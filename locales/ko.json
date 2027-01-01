@@ -351,6 +351,8 @@
     "q_tod": "시간대별 가격",
     "q_weekend": "주말 가격 다름",
     "q_volume": "kWh 사용량별 가격",
+    "import_mode": "수전 요금은 어떻게 내나요?",
+    "tariff_hint": "수전이나 송전 중 하나만 고정인가요? 동적을 선택하세요.",
     "export_mode": "송전 대금은 어떻게 받나요?",
     "export_market": "시장 가격을 따름",
     "export_same": "수전 가격과 동일",

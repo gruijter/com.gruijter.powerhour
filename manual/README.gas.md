@@ -10,7 +10,7 @@
 - m³ and money per hour, day, calendar month and year. Contract year too, when it does not start on 1 January.
 - Gas flow now, minimum and maximum (L/min).
 - Daily market gas price, or a fixed tariff.
-- Compares use with a year budget, spread by your local climate.
+- Compares use with a year budget, spread by your local climate. Also per contract year, if you set its start date.
 
 ---
 

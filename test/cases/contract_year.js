@@ -240,6 +240,56 @@ const rising = (t0, n) => ({
     assert.strictEqual(MeterHelpers.calculateMoney({ day: 0, meterValue: 1 }, r2, 2).contract, undefined);
   });
 
+  await test('contract budget: capability only with a contract start and a budget, percentage of the budget so far', async () => {
+    const caps = {};
+    const dev = Object.assign(Object.create(SumDevice.prototype), {
+      ds: { cmap: { this_year: 'meter_m3_this_year', this_month: 'meter_m3_this_month', this_contract: 'meter_m3_this_contract' } },
+      settings: { distribution: 'linear', budget: '120' },
+      driver: { ds: { driverId: 'water' } },
+      timeZone: 'Europe/Amsterdam',
+      startDay: 1,
+      startMonth: 0,
+      contractStart: '0107',
+      getCapabilityValue: (c) => ({ meter_m3_this_year: 1, meter_m3_this_month: 1, meter_m3_this_contract: 30 }[c]),
+      setCapability: async (c, v) => {
+        caps[c] = v;
+      },
+      error: (e) => {
+        throw e;
+      },
+    });
+    await dev.updateTargets({ newDay: true });
+    const { contractToDate } = dev.getBudgets();
+    assert.ok(contractToDate > 0);
+    assert.ok(Math.abs(caps.meter_target_contract_to_date - ((30 / contractToDate) * 100)) < 1e-9);
+    delete caps.meter_target_contract_to_date;
+    dev.contractStart = null;
+    await dev.updateTargets({ newDay: true });
+    assert.strictEqual(caps.meter_target_contract_to_date, undefined);
+    assert.ok(caps.meter_target_year_to_date > 0);
+    const has = {};
+    for (const id of ['water', 'gas', 'grid', 'heat', 'power', 'solar']) {
+      // eslint-disable-next-line global-require, import/no-dynamic-require
+      const Driver = require(`../../drivers/${id}/driver`);
+      const driver = Object.assign(Object.create(Driver.prototype), {
+        homey: { on: () => {}, setTimeout: () => null, setInterval: () => null },
+        log: () => {},
+        error: () => {},
+      });
+      Object.getPrototypeOf(Driver.prototype).onInit = async () => {};
+      // eslint-disable-next-line no-await-in-loop
+      await Driver.prototype.onInit.call(driver);
+      const shown = (settings) => driver.capabilitiesFor(settings).includes('meter_target_contract_to_date');
+      const on = { start_date: '0107', budget: '100', distribution: 'linear' };
+      has[id] = [shown(on), shown({ ...on, budget: '0' }), shown({ ...on, start_date: '0101' })];
+    }
+    const main = [true, false, false];
+    const none = [false, false, false];
+    assert.deepStrictEqual(has, {
+      water: main, gas: main, grid: main, heat: main, power: none, solar: none,
+    });
+  });
+
   await test('meter at a time two years back: last2Years weeks, only before the finer points', async () => {
     const year = new Date().getUTCFullYear();
     const week = 7 * 24 * HOUR;

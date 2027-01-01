@@ -37,6 +37,7 @@ const BatteryControl = require('../../lib/strategies/BatteryControl');
 const PowerDriver = require('../../drivers/power/driver');
 const PriceDriver = require('../../drivers/price/driver');
 const PriceSetup = require('../../lib/helpers/PriceSetup');
+const PriceFormula = require('../../lib/PriceFormula');
 const manifest = require('../../app.json');
 
 let failed = 0;
@@ -930,6 +931,68 @@ const manifestIds = (driverId) => {
     assert.strictEqual(weekend.device.settings.weekendOn, true);
     assert.strictEqual(weekend.device.settings.fixedMarkupWeekend, 0);
     assert.strictEqual(weekend.device.settings.export_weekendOn, false);
+  });
+
+  await test('price: fixed import with market export, through the real form logic and back', async () => {
+    const driver = Object.create(PriceDriver.prototype);
+    Object.assign(driver, {
+      homey: {
+        __: (key) => key,
+        i18n: { getLanguage: () => 'en' },
+        clock: { getTimezone: () => 'Europe/Stockholm' },
+        geolocation: { getLatitude: () => 59.3, getLongitude: () => 18 },
+        drivers: { getDriver: () => ({ getDevices: () => [] }) },
+        app: { manifest },
+      },
+      log: () => {},
+      error: () => {},
+      ds: { driverId: 'price' },
+    });
+    const s = session();
+    PriceSetup.registerPair(driver, s);
+    const data = await s.handlers.setup_get();
+    const views = ['pair', 'repair'].map((v) => fs.readFileSync(path.join(__dirname, `../../drivers/price/${v}/setup.html`), 'utf8'));
+    const formOf = (html, values, radios = { commodity: 'power', tariffType: 'dynamic' }) => {
+      const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
+      const code = [part('const commodity = ', 'const hasFloor = '), part('const QUESTIONS = [', 'const wasOn = '),
+        part('const SAME = [', 'let exportModeTouched'), part('const collect = ', 'const dayNightDefault')].join('\n');
+      const fields = Object.fromEntries(Object.entries(values).map(([id, v]) => [id, { value: v, checked: v === true, tagName: 'INPUT' }]));
+      const make = new Function('data', 'radio', 'input', 'matchingDaps', `${code}; return { collect, startImportMode, qShown, isSet, pct: QUESTIONS[0] };`); // eslint-disable-line no-new-func
+      return make({ ...data, values }, (name) => radios[name], (id) => fields[id] || null, () => []);
+    };
+    const prices = (settings) => PriceFormula.applyPrices([50, -10, 200].map((price, i) => ({ time: new Date(Date.UTC(2027, 0, 4, i)), price })), settings, 'UTC');
+    for (const html of views) {
+      const values = {
+        ...data.values, biddingZone: data.values.powerZone, vat: 25, fixedMarkup: 0.2, export_fixedMarkup: 0.05, marketFloor: true, variableMarkupAbsPrice: 3, exportMode: 'market', importMode: 'fixed',
+      };
+      const form = formOf(html, values);
+      assert.strictEqual(form.qShown(form.pct, ''), false, 'no % on the market price for a fixed import');
+      assert.strictEqual(form.qShown(form.pct, 'export_'), true);
+      const { settings } = (await s.handlers.setup_set(form.collect())).device;
+      assert.strictEqual(settings.tariffType, 'dynamic');
+      assert.strictEqual(settings.biddingZone, data.values.powerZone);
+      assert.strictEqual(settings.formulaInUse, '0.2 * 1.25');
+      const out = prices(settings);
+      assert.deepStrictEqual(out.map((x) => x.importPrice), [0.25, 0.25, 0.25]);
+      out.forEach((x, i) => assert.ok(Math.abs(x.exportPrice - ([0.05, -0.01, 0.2][i] + 0.05)) < 1e-6, `export follows the market: ${x.exportPrice}`));
+
+      const stored = { ...values, ...settings };
+      const again = formOf(html, { ...stored, importMode: form.startImportMode(stored) });
+      assert.strictEqual(again.startImportMode(stored), 'fixed', 'repair opens as fixed');
+      assert.strictEqual(again.isSet('variableMarkup'), false, 'not shown as -100 %');
+      assert.strictEqual((await s.handlers.setup_set(again.collect())).device.settings.formulaInUse, '0.2 * 1.25', 'saving again changes nothing');
+
+      const back = (await s.handlers.setup_set(formOf(html, { ...stored, importMode: 'market' }).collect())).device.settings;
+      assert.strictEqual(back.variableMarkup, 0);
+      assert.strictEqual(back.formulaInUse, '(market + 0.2) * 1.25', 'back to the market price');
+
+      const same = (await s.handlers.setup_set(formOf(html, { ...values, exportMode: 'same' }).collect())).device.settings;
+      assert.strictEqual(same.export_formulaInUse, '0.2 * 1.25', 'export same as import is fixed too');
+      const gas = formOf(html, { ...values, variableMarkup: 0, biddingZone: data.values.gasZone }, { commodity: 'gas', tariffType: 'dynamic' });
+      assert.notStrictEqual(gas.collect().variableMarkup, -100, 'gas keeps the market price');
+      assert.strictEqual(form.startImportMode({ variableMarkup: -100, variableMarkupAbsPrice: 5 }), 'market', 'another formula is kept');
+      assert.strictEqual(form.startImportMode({ variableMarkup: -100, tariffType: 'fixed' }), 'market');
+    }
   });
 
   await test('battery repair: device values only when the source changes, control needs a setpoint', async () => {

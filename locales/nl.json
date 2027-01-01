@@ -351,6 +351,8 @@
     "q_tod": "Prijs hangt af van de tijd",
     "q_weekend": "Andere prijs in het weekend",
     "q_volume": "Prijs hangt af van het aantal kWh",
+    "import_mode": "Hoe betaal je je import?",
+    "tariff_hint": "Alleen import of alleen export vast? Kies Dynamisch.",
     "export_mode": "Hoe wordt je export vergoed?",
     "export_market": "Volgt de marktprijs",
     "export_same": "Gelijk aan de importprijs",

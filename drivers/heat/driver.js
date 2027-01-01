@@ -48,7 +48,7 @@ const driverSpecifics = {
   deviceCapabilities: ['meter_kwh_last_hour', 'meter_kwh_this_hour', 'meter_kwh_last_day', 'meter_kwh_this_day',
     'meter_kwh_last_month', 'meter_kwh_this_month', 'meter_kwh_last_year', 'meter_kwh_this_year',
     'meter_kwh_last_contract', 'meter_kwh_this_contract',
-    'meter_target_month_to_date', 'meter_target_year_to_date',
+    'meter_target_month_to_date', 'meter_target_year_to_date', 'meter_target_contract_to_date',
     'meter_money_last_hour', 'meter_money_this_hour', 'meter_money_last_day', 'meter_money_this_day',
     'meter_money_last_month', 'meter_money_this_month', 'meter_money_last_year', 'meter_money_this_year',
     'meter_money_last_contract', 'meter_money_this_contract',

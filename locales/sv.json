@@ -351,6 +351,8 @@
     "q_tod": "Priset beror på tiden",
     "q_weekend": "Annat pris på helger",
     "q_volume": "Priset beror på antal kWh",
+    "import_mode": "Hur debiteras din import?",
+    "tariff_hint": "Bara import eller bara export fast? Välj Dynamiskt.",
     "export_mode": "Hur ersätts din export?",
     "export_market": "Följer marknadspriset",
     "export_same": "Samma som importpriset",

@@ -8,6 +8,7 @@
 		<div class="homey-form-group">
 			<label class="homey-form-label" id="tariffTypeTitle"></label>
 			<fieldset class="homey-form-radio-set" id="tariffType"></fieldset>
+			<p class="homey-subtitle" id="tariffHint" data-i18n="price_setup.tariff_hint"></p>
 		</div>
 		<div id="advancedToggle"></div>
 	</fieldset>
@@ -107,6 +108,8 @@
 		const isWater = () => commodity() === 'water';
 		const perM3 = () => commodity() !== 'power';
 		const isFixed = () => isWater() || radio('tariffType') === 'fixed';
+		const importFixed = () => !isFixed() && !perM3() && !!input('importMode') && input('importMode').value === 'fixed';
+		const sideFixed = (prefix) => isFixed() || (prefix ? exportMode() === 'fixed' : importFixed());
 		const exportMode = () => (input('exportMode') ? input('exportMode').value : 'market');
 		const hasFloor = () => exportMode() === 'market' && !!(input('export_floor') && input('export_floor').checked);
 		const hasBonus = () => !isFixed() && !['none', 'same'].includes(exportMode()) && !!(input('export_bonus') && input('export_bonus').checked);
@@ -156,6 +159,7 @@
 					inp.dispatchEvent(new Event('change'));
 				}
 			});
+			input('importMode').value = startImportMode(v);
 			if (input('name')) input('name').value = v.name || '';
 			selectCurrency();
 		};
@@ -220,10 +224,12 @@
 			byId('marketTitle').textContent = fixed ? data.defs.currency.label : Homey.__('price_setup.step_market');
 			byId('importTitle').textContent = Homey.__(perM3() ? 'price_setup.step_price' : 'price_setup.step_import');
 			byId('importHint').style.display = perM3() ? 'none' : '';
-			byId('importBase').textContent = Homey.__(fixed ? 'price_setup.import_base_fixed' : 'price_setup.import_base_market');
+			byId('importBase').textContent = Homey.__(sideFixed('') ? 'price_setup.import_base_fixed' : 'price_setup.import_base_market');
+			byId('tariffHint').style.display = perM3() ? 'none' : '';
+			showField('importMode', !fixed && !perM3());
 			showField('biddingZone', !fixed);
 			showField('priceInterval', !fixed && !isGas());
-			showField('marketFloor', !fixed);
+			showField('marketFloor', !sideFixed(''));
 			const nlTax = !perM3() && (fixed ? !!data.homeNL : input('biddingZone').value === NL_ZONE);
 			showField('taxCorrection', nlTax);
 			showField('taxCorrectionLoss', nlTax && input('taxCorrection').checked);
@@ -244,13 +250,12 @@
 				AMOUNTS.forEach((id) => {
 					let base = data.defs[`${prefix}${id}`].label;
 					if (id === 'tax') base = Homey.__(`price_setup.${prefix ? 'label_tax_export' : `label_tax${isWater() ? '_water' : ''}`}`);
-					if ((fixed || (prefix && exportMode() === 'fixed')) && id === 'fixedMarkup') {
+					if (sideFixed(prefix) && id === 'fixedMarkup') {
 						base = Homey.__(perM3() ? 'price_setup.step_price' : `price_setup.${prefix ? 'feed_in_price' : 'fixed_price'}`);
 					}
 					groupOf(`${prefix}${id}`).querySelector('.homey-form-label').textContent = `${base} ${perUnit}`;
 				});
-				const fixedSide = fixed || (prefix && exportMode() === 'fixed');
-				setText(`hint_${prefix}fixedMarkup`, fixedSide ? '' : Homey.__(prefix ? 'price_setup.hint_markup_export' : 'price_setup.hint_markup'));
+				setText(`hint_${prefix}fixedMarkup`, sideFixed(prefix) ? '' : Homey.__(prefix ? 'price_setup.hint_markup_export' : 'price_setup.hint_markup'));
 				setText(`hint_${prefix}vat`, prefix ? '' : Homey.__('price_setup.hint_vat'));
 				setText(`hint_${prefix}tax`, isWater() ? '' : Homey.__(prefix ? 'price_setup.q_tax_hint' : 'price_setup.hint_tax'));
 				setText(`hint_${prefix}variableMarkup`, Homey.__(fixed ? 'price_setup.pct_supply' : 'price_setup.pct_market'));
@@ -299,7 +304,7 @@
 			showField('forecastEnable', market && !perM3());
 			showField('forecastProvider', market && !perM3() && input('forecastEnable').checked);
 			showField('energyForecastApiKey', market && !perM3() && input('forecastEnable').checked);
-			showField('variableMarkupAbsPrice', market);
+			showField('variableMarkupAbsPrice', market && !importFixed());
 			showField('export_variableMarkupAbsPrice', market && !perM3());
 			showField('export_formula', !perM3());
 			showField('export_show_chart_line', !perM3());
@@ -338,6 +343,10 @@
 				if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
 			}));
 			if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
+			if (importFixed()) {
+				values.variableMarkup = -100;
+				['variableMarkupAbsPrice', 'marketFloor'].forEach(reset);
+			}
 			const mode = exportMode();
 			if (mode === 'same') {
 				SAME.forEach((id) => { values[`export_${id}`] = values[id]; });
@@ -552,6 +561,7 @@
 			.map((id) => (id === 'holidaysAsWeekend' ? id : `${prefix}${id}`));
 		const qShown = (q, prefix) => {
 			if (prefix && ['none', 'same'].includes(exportMode())) return false;
+			if (q.key === 'pct' && !prefix && importFixed()) return false;
 			if (q.key === 'pct') return (prefix ? exportMode() === 'market' : !isFixed()) || isSet(`${prefix}variableMarkup`);
 			if (q.key === 'volume') return !perM3();
 			if (isWater() && ['tod', 'weekend'].includes(q.key)) return qIds(q, prefix).some(isSet);
@@ -564,6 +574,7 @@
 			if (['seasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
 			if (v === undefined || v === null || v === false || String(v).trim() === '') return false;
 			if (id === 'export_variableMarkup' && Number(v) === -100) return false;
+			if (id === 'variableMarkup' && startImportMode(data.values) === 'fixed') return false;
 			const def = defaultOf(id);
 			return typeof def === 'number' ? Number(v) !== def : String(v) !== String(def);
 		};
@@ -616,6 +627,8 @@
 
 		const SAME = ['vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
 			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'weekendOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
+		const startImportMode = (v) => (v.tariffType !== 'fixed' && (v.commodity || 'power') === 'power'
+			&& Number(v.variableMarkup) === -100 && !Number(v.variableMarkupAbsPrice) ? 'fixed' : 'market');
 		let exportModeTouched = false;
 		const startExportMode = () => {
 			const v = data.values;
@@ -921,7 +934,7 @@
 			root.querySelectorAll('[data-step]').forEach((s) => { s.style.display = s.dataset.step === list[step] ? '' : 'none'; });
 			if (list[step] === 'takeover') fillTakeover();
 			if (list[step] === 'energy') fillZones();
-			if (isFixed() && ['q_tod', 'export_q_tod'].includes(list[step])) dayNightDefault[`${list[step].startsWith('export_') ? 'export_' : ''}fixedMarkupTOD`]();
+			if (['q_tod', 'export_q_tod'].includes(list[step]) && sideFixed(list[step].startsWith('export_') ? 'export_' : '')) dayNightDefault[`${list[step].startsWith('export_') ? 'export_' : ''}fixedMarkupTOD`]();
 			fillGroups();
 			fillExportModes();
 			applyTariffType();
@@ -1019,6 +1032,14 @@
 				exportModeTouched = true;
 				show();
 			});
+			data.defs.importMode = { type: 'dropdown', label: Homey.__('price_setup.import_mode'), options: [] };
+			field('import', 'importMode', {
+				noHint: true, value: startImportMode(data.values), options: ['market', 'fixed'].map((id) => ({ id, label: Homey.__(`price_setup.export_${id}`) })),
+			});
+			delete data.defs.importMode;
+			const importBox = byId('import');
+			importBox.insertBefore(importBox.lastElementChild, importBox.firstElementChild);
+			input('importMode').addEventListener('change', show);
 			(data.advanced || []).forEach((id) => field('advanced', id));
 			byId('floorTitle').textContent = data.defs.export_floor.label;
 			byId('floor').appendChild(el('p', { className: 'homey-subtitle', textContent: data.defs.export_floor.hint }));

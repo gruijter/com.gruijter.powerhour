@@ -10,7 +10,7 @@
 - m³ and money per hour, day, calendar month and year. Contract year too, when it does not start on 1 January.
 - Water flow now, minimum and maximum (L/min).
 - Price from an Energy Price device with **Water**, or a fixed tariff.
-- Compares use with a year budget.
+- Compares use with a year budget. Also per contract year, if you set its start date.
 
 ---
 

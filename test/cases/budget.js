@@ -32,6 +32,20 @@ assert.strictEqual(BS.migrate({ distribution: 'CUSTOM', budget: '1;1;1;1;1;1;1;1
 assert.strictEqual(BS.migrate({ distribution: 'linear' }, 'battery'), null);
 assert.strictEqual(B.getBudgetsToDate({ distribution: 'linear', budget: '0', timeZone: 'Europe/Amsterdam' }), null);
 
+{
+  const at = (contractStart, date, o = {}) => B.getBudgetsToDate({
+    distribution: 'linear', budget: '365', timeZone: 'Europe/Amsterdam', contractStart, date: new Date(date), ...o,
+  });
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
+  assert.strictEqual('contractToDate' in at(null, '2027-01-10T12:00:00Z'), false, 'calendar year: no contract budget');
+  near(at('0107', '2026-07-01T12:00:00Z').contractToDate, 1);
+  near(at('0107', '2026-12-31T12:00:00Z').contractToDate, 184);
+  near(at('0107', '2027-01-10T12:00:00Z').contractToDate, 194);
+  near(at('0107', '2027-01-10T12:00:00Z').yearToDate, 10);
+  near(at('0107', '2027-06-30T12:00:00Z').contractToDate, 365);
+  near(at('0107', '2027-01-10T12:00:00Z', { distribution: 'local', fallback: 'linear' }).contractToDate, 194);
+}
+
 // Settings outside the manifest: per driver, summary label, start date.
 assert.deepStrictEqual(BS.defs(homey, 'water').distribution.values.map((v) => v.id), ['linear', 'CUSTOM']);
 assert.deepStrictEqual(BS.defs(homey, 'gas').budget_heating.values.map((v) => v.id), ['boiler', 'hybrid', 'none']);

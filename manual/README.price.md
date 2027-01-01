@@ -68,6 +68,7 @@ Examples: `max(market - 0.02, import * 0.5)`, or no export pay below zero: `if(m
 ## Types
 
 - **Fixed:** no market prices. Day/night and weekend tariffs still work everywhere.
+- **Fixed import, dynamic export:** choose **Dynamic**, then **Fixed price per kWh** at the import price. The other way round works too.
 - **No price device at all:** choose **Fixed tariff** in the meter's price step.
 - **Gas:** one price per day (TTF). No cheapest-period cards.
 - **Water:** price per m³, always fixed.
