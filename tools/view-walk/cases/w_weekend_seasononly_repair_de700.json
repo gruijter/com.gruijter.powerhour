@@ -1,0 +1,1 @@
+{"lang": "de", "height": 700, "mode": "repair", "preset": {"settings": {"weekendOn": true, "fixedMarkupWeekend": 0.01, "fixedMarkupWeekendTODMonths": "11-3", "fixedMarkupWeekendTODSeason": "16:0.0212;20:0", "fixedMarkupTOD": "0:0", "fixedMarkupTODMonths": "11-3", "fixedMarkupTODSeason": "9:0.05;12:0"}}, "steps": [{"walk": true}]}

@@ -1,0 +1,1 @@
+{"lang": "de", "height": 700, "mode": "repair", "preset": {"settings": {"export_variableMarkup": -100, "export_weekendOn": true, "export_fixedMarkupWeekendTOD": "0:0.05;12:0.03"}}, "steps": [{"walk": true}]}

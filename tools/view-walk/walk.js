@@ -59,7 +59,7 @@ const CHECK = `(() => {
 (async () => {
   const script = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   if (script.preset && script.preset.file) script.preset.file = path.resolve(script.preset.file);
-  const port = 9300 + Math.floor(Math.random() * 500);
+  const port = PORT + 510;
   const chrome = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--window-size=390,760', '--hide-scrollbars',
     `--user-data-dir=${require('os').tmpdir()}/view-walk-${port}`, 'about:blank'], { stdio: 'ignore' });
   let ws;
@@ -161,5 +161,8 @@ const CHECK = `(() => {
   if (last !== 'null') log.push(`REPAIR SET: ${last}`);
   console.log(log.join('\n\n'));
   ws.close();
-  chrome.kill();
+  await new Promise((resolve) => {
+    chrome.once('exit', resolve);
+    chrome.kill();
+  });
 })();
