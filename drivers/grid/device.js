@@ -497,7 +497,8 @@ class GridDevice extends GenericDevice {
   }
 
   async updateMeterFromMeasure(val) {
-    if (typeof val === 'number') this.directionalLastWatt = val;
+    const value = val === null ? this.polledWatt() : val;
+    if (typeof value === 'number') this.directionalLastWatt = value;
     return super.updateMeterFromMeasure(val);
   }
 
