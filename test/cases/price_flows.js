@@ -157,6 +157,28 @@ const flowsFor = (state) => {
     assert.deepStrictEqual(await setBy({ weekendOn: true }, 'tax', 0), { tax: 0 });
   });
 
+  await test('weekend markup by flow: refused while the weekend has its own times', async () => {
+    const wk = 'fixedMarkupWeekend';
+    const setBy = async (settings, component) => {
+      let set = null;
+      await new PriceFlows({
+        homey: { __: (k) => k },
+        log: () => {},
+        getName: () => 'p',
+        getSettings: () => settings,
+        updatePriceSettings: async (v) => {
+          set = v;
+        },
+      }).price_set_component({ component, value: 0.1 });
+      return set;
+    };
+    const times = { weekendOn: true, [`${wk}TOD`]: '0:0.05' };
+    await assert.rejects(setBy(times, wk), /error_weekend_times/);
+    await assert.rejects(setBy({ [`export_${wk}TOD`]: '0:0.05' }, `export_${wk}`), /error_weekend_times/);
+    assert.deepStrictEqual(await setBy(times, `export_${wk}`), { [`export_${wk}`]: 0.1, export_weekendOn: true });
+    assert.deepStrictEqual(await setBy(times, 'tax'), { tax: 0.1 });
+  });
+
   await test('weekend markup 0 by flow: no weekday time markup on a public holiday (issue 372)', async () => {
     const settings = {
       vat: 24,

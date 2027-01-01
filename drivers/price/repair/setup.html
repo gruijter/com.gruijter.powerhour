@@ -93,6 +93,9 @@
 			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat',
 		];
 		const AMOUNTS = ['fixedMarkup', 'tax', 'fixedMarkupTOD', 'fixedMarkupWeekend'];
+		const LABEL_OF = {
+			fixedMarkupTODSeason: 'fixedMarkupTOD', fixedMarkupWeekendTOD: 'fixedMarkupWeekend', fixedMarkupWeekendTODSeason: 'fixedMarkupWeekend',
+		};
 		const NL_ZONE = '10YNL----------L';
 		let data = null;
 		let step = 0;
@@ -255,6 +258,9 @@
 					}
 					groupOf(`${prefix}${id}`).querySelector('.homey-form-label').textContent = `${base} ${perUnit}`;
 				});
+				Object.entries(LABEL_OF).forEach(([id, of]) => {
+					setText(groupOf(`${prefix}${id}`).querySelector('.homey-form-label'), `${data.defs[`${prefix}${of}`].label} ${perUnit}`);
+				});
 				setText(`hint_${prefix}fixedMarkup`, sideFixed(prefix) ? '' : Homey.__(prefix ? 'price_setup.hint_markup_export' : 'price_setup.hint_markup'));
 				setText(`hint_${prefix}vat`, prefix ? '' : Homey.__('price_setup.hint_vat'));
 				setText(`hint_${prefix}tax`, isWater() ? '' : Homey.__(prefix ? 'price_setup.q_tax_hint' : 'price_setup.hint_tax'));
@@ -346,6 +352,7 @@
 			['', 'export_'].forEach((prefix) => {
 				const times = input(`${prefix}weekendTimesOn`);
 				if (times && !times.checked) ['', 'Months', 'Season'].forEach((k) => reset(`${prefix}fixedMarkupWeekendTOD${k}`));
+				if (times && times.checked) values[`${prefix}fixedMarkupWeekend`] = 0;
 			});
 			if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
 			if (importFixed()) {
@@ -509,6 +516,7 @@
 			delete data.defs[toggleId];
 			field(box, timesId, { label: data.defs[amountId].label });
 			const times = input(timesId);
+			if (data.values[toggleId] && !times.value) times.value = `0:${Number(data.values[amountId]) || 0}`;
 			const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
 			times.parentNode.insertBefore(row, times);
 			row.appendChild(times);
@@ -681,7 +689,8 @@
 			const same = SAME.every((id) => String(v[id] ?? '') === String(v[`export_${id}`] ?? ''));
 			if (data.repairing && same && SAME.some(isSet) && !v.export_floor && !v.export_bonus) return 'same';
 			const vm = Number(data.values.export_variableMarkup);
-			const any = ['export_fixedMarkup', 'export_tax', 'export_fixedMarkupTOD', 'export_fixedMarkupWeekend', 'export_volumeTiers'].some(isSet)
+			const any = ['fixedMarkup', 'tax', 'fixedMarkupTOD', 'fixedMarkupTODSeason', 'fixedMarkupWeekend', 'fixedMarkupWeekendTOD',
+				'fixedMarkupWeekendTODSeason', 'volumeTiers'].some((id) => isSet(`export_${id}`))
 				|| !!data.values.export_floor || !!data.values.export_bonus;
 			if (data.repairing && !any && (vm === -100 || data.values.tariffType === 'fixed')) return 'none';
 			return vm === -100 ? 'fixed' : 'market';

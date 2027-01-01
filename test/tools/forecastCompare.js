@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..', '..');
 const EpexPredictor = require(path.join(ROOT, 'lib/providers/EpexPredictor'));
@@ -387,6 +388,20 @@ const importPrice = (m) => (m * 0.00121) + 0.1244;
 const exportPrice = (m) => m * 0.001;
 const PLAN_HOURS = 48;
 
+const sourceFiles = (file, seen = new Set()) => {
+  if (seen.has(file) || file.includes('node_modules') || !require.cache[file]) return seen;
+  seen.add(file);
+  require.cache[file].children.forEach((m) => sourceFiles(m.id, seen));
+  return seen;
+};
+const lossKey = (chains, { battery = BATTERY, mixes = MIXES, files = [...sourceFiles(require.resolve(path.join(ROOT, 'lib/strategies/LightPlanner')))] } = {}) => {
+  const hash = crypto.createHash('sha1');
+  hash.update(JSON.stringify([battery, mixes, PLAN_HOURS]));
+  [importPrice, exportPrice, addMixes, allLosses].forEach((fn) => hash.update(String(fn))); // eslint-disable-line no-use-before-define
+  files.map((f) => fs.readFileSync(f, 'utf8')).sort().forEach((text) => hash.update(text));
+  return JSON.stringify({ chains, version: hash.digest('hex') });
+};
+
 const allLosses = (data) => {
   const hourOf = new Intl.DateTimeFormat('en-GB', { timeZone: data.tz, hour: '2-digit', hourCycle: 'h23' });
   const loadW = (ms) => {
@@ -396,7 +411,7 @@ const allLosses = (data) => {
   };
   const chains = chainsOf(data.name);
   const file = path.join(DATA, data.name, 'losses.json');
-  const key = JSON.stringify(chains);
+  const key = lossKey(chains);
   const saved = readJson(file, {});
   const cache = saved.key === key ? saved.plans : {};
   const before = Object.keys(cache).length;
@@ -614,7 +629,8 @@ async function auto(zoneNames) {
   }
 }
 
-const [, , cmd, arg, arg2] = process.argv;
+const isMain = require.main === module;
+const [, , cmd, arg, arg2] = isMain ? process.argv : [];
 if (cmd === 'collect') {
   collect(zonesOf(arg)).catch((err) => console.log(err));
 } else if (cmd === 'auto') {
@@ -628,6 +644,8 @@ if (cmd === 'collect') {
   else all.forEach((data) => console.log(compareText(data, months, months.join(', '))));
 } else if (cmd === 'report') {
   report(arg || 'NL', Number(arg2) || 4);
-} else {
+} else if (isMain) {
   console.log('Usage: node test/tools/forecastCompare.js collect [NL,BE|ALL] | auto [ALL] | reports | compare [NL|ALL] [2026-12,2027-01] | report [NL] [hours]');
 }
+
+module.exports = { lossKey, sourceFiles };

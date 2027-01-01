@@ -149,6 +149,19 @@ const editorOf = (html, values) => {
     assert.strictEqual(markupAt('2027-01-02T15:00:00Z', s), 0.0212);
   });
 
+  await test('times of 0 are a real schedule: the old amount is not charged', () => {
+    ['0:0', '0', ' 0 : 0 '].forEach((tod) => {
+      assert.strictEqual(markupAt('2027-01-02T15:00:00Z', { weekendOn: true, fixedMarkupWeekend: 0.5, fixedMarkupWeekendTOD: tod }), 0, tod);
+      assert.strictEqual(markupAt('2027-01-02T15:00:00Z', {
+        weekendOn: true, fixedMarkupWeekendTOD: '0:0.3', fixedMarkupWeekendTODMonths: '11-3', fixedMarkupWeekendTODSeason: tod,
+      }), 0, `season ${tod}`);
+      assert.strictEqual(markupAt('2027-01-04T15:00:00Z', {
+        fixedMarkupTOD: '0:0.3', fixedMarkupTODMonths: '11-3', fixedMarkupTODSeason: tod,
+      }), 0, `weekday season ${tod}`);
+    });
+    assert.strictEqual(markupAt('2027-07-05T15:00:00Z', { fixedMarkupTOD: '0:0.3', fixedMarkupTODMonths: '11-3', fixedMarkupTODSeason: '0:0' }), 0.3);
+  });
+
   await test('no weekend times: the formula and prices stay as they were', () => {
     const old = {
       vat: 24, fixedMarkupTOD: '7:0.05;23:0', fixedMarkupWeekend: 0.02, weekendOn: true,
@@ -217,6 +230,40 @@ const editorOf = (html, values) => {
       assert.strictEqual(nodes.fixedMarkupWeekendTODSeason.value, ESTONIA.fixedMarkupWeekendTODSeason);
     });
 
+    await test(`${view} view: a season without normal times shows the amount as times from 0:00`, () => {
+      const { nodes } = editorOf(html, { ...ESTONIA, fixedMarkupWeekendTOD: '', fixedMarkupWeekend: 0.01 });
+      assert.strictEqual(nodes.fixedMarkupWeekendTOD.value, '0:0.01');
+    });
+
+    await test(`${view} view: export with only time prices does not open as no export`, () => {
+      const modeOf = (values) => {
+        const all = { export_variableMarkup: -100, tariffType: 'dynamic', ...values };
+        const code = [part(html, 'const defaultOf = ', 'const wasOn = '), part(html, 'const SAME = [', 'const fillExportModes')].join('\n');
+        return new Function('data', `${code}; return startExportMode();`)({ defs, values: all, repairing: true }); // eslint-disable-line no-new-func
+      };
+      assert.strictEqual(modeOf({}), 'none');
+      assert.strictEqual(modeOf({ export_weekendOn: true, export_fixedMarkupWeekendTOD: '0:0.05' }), 'fixed');
+      assert.strictEqual(modeOf({ export_fixedMarkupWeekendTODMonths: '11-3', export_fixedMarkupWeekendTODSeason: '0:0.05' }), 'fixed');
+      assert.strictEqual(modeOf({ export_fixedMarkupTODMonths: '11-3', export_fixedMarkupTODSeason: '0:0.05' }), 'fixed');
+    });
+
+    await test(`${view} view: the time fields show the unit`, () => {
+      const code = part(html, 'const applyTariffType = ', 'const collect = ');
+      const labels = part(html, 'const LABEL_OF = ', '};');
+      ['fixedMarkupWeekendTOD', 'fixedMarkupWeekendTODSeason', 'fixedMarkupTODSeason'].forEach((id) => assert.ok(labels.includes(`${id}:`), id));
+      const loop = part(code, 'Object.entries(LABEL_OF)', 'setText(`hint_');
+      const nodes = {};
+      const groupOf = (id) => ({ querySelector: () => id });
+      const run = new Function('data', 'groupOf', 'setText', 'prefix', 'perUnit', `${labels}}; ${loop}`); // eslint-disable-line no-new-func
+      const texts = { defs: Object.fromEntries(Object.entries(defs).map(([id, d]) => [id, { label: d.label.en }])) };
+      ['', 'export_'].forEach((prefix) => run(texts, groupOf, (id, text) => {
+        nodes[id] = text;
+      }, prefix, 'per kWh'));
+      assert.strictEqual(nodes.fixedMarkupWeekendTOD, 'Weekend markup per kWh');
+      assert.strictEqual(Object.keys(nodes).length, 6);
+      assert.ok(Object.values(nodes).every((t) => t.endsWith(' per kWh')));
+    });
+
     await test(`${view} view: saving keeps the times, clears them without the tick, and copies them to the same export`, () => {
       const collect = (over) => {
         const values = {
@@ -232,6 +279,9 @@ const editorOf = (html, values) => {
       const pick = (v, prefix = '') => ids.map((id) => v[`${prefix}${id}`]);
       const saved = ids.map((id) => ESTONIA[id]);
       assert.deepStrictEqual(pick(collect({})), saved);
+      assert.strictEqual(collect({ fixedMarkupWeekend: 0.5 }).fixedMarkupWeekend, 0, 'the hidden amount is not kept');
+      assert.strictEqual(collect({ fixedMarkupWeekend: 0.5, exportMode: 'same' }).export_fixedMarkupWeekend, 0);
+      assert.strictEqual(collect({ fixedMarkupWeekend: 0.5, weekendTimesOn: false }).fixedMarkupWeekend, 0.5);
       assert.deepStrictEqual(pick(collect({ weekendTimesOn: false })), ['', '', '']);
       assert.deepStrictEqual(pick(collect({ q_weekend: false })), ['', '', '']);
       assert.deepStrictEqual(pick(collect({ exportMode: 'same' }), 'export_'), saved);

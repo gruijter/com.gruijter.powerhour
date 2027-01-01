@@ -35,6 +35,16 @@ test('zero: absorbs export, covers import', () => {
   }).powerW, -350);
 });
 
+test('part-power block with an unknown SoC: no steady power from or to the grid', () => {
+  [true, false].forEach((runsOn) => [['charge', 1000, 70], ['discharge', -1000, 30]].forEach(([block, power, soc]) => {
+    const o = {
+      ...base, mode: 'smart', slot: { ...slot(block, soc), power, runsOn }, gridW: 0, batteryW: 0,
+    };
+    assert.strictEqual(C.decide({ ...o, socPct: null }).powerW, 0, `${block} ${runsOn}`);
+    assert.ok(Math.abs(C.decide(o).powerW) >= 1000, `${block} ${runsOn} with SoC`);
+  }));
+});
+
 // Learned settings with a 50 W fixed loss: a small charge waits, then runs at the efficient power.
 test('pulse: charge/discharge block below the efficient power', () => {
   const loss = (p) => Math.round(((50 + (2e-5 * p * p)) / p) * 10000) / 100;
