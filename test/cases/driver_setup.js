@@ -621,7 +621,7 @@ const manifestIds = (driverId) => {
     Object.assign(device, {
       migrated: true,
       settings: { homey_device_daily_reset: true },
-      getSettings: () => ({ source_unit: 'GJ' }),
+      getSettings: () => ({ source_unit: 'GJ', homey_device_daily_reset: true }),
       dayStartCumVal: 1000,
       cumVal: 1000,
       lastAbsVal: 0,

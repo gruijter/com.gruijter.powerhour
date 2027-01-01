@@ -114,6 +114,62 @@ const make = (Cls, {
     assert.strictEqual(caps.measure_watt_solar, 1725);
   });
 
+  const metered = (settings) => {
+    const { dev, caps } = make(SumDevice, { sourceW: 0, lastW: 0 });
+    delete dev.updateMeter;
+    dev.settings = { homey_device_id: 'x', homey_device_daily_reset: true, ...settings };
+    caps.meter_power_hidden = 0.1813;
+    Object.assign(dev, {
+      getSettings: () => dev.settings,
+      dayStartCumVal: 0.1813,
+      cumVal: 0.1813,
+      lastAbsVal: 0,
+      firstReadingDone: true,
+      lastReadingYear: {},
+      dailyResetBelow: () => 1,
+      checkMeterJump: async () => {},
+      getReadingObject: async (value) => value,
+      handleUpdateMeter: async (value) => {
+        caps.meter_power_hidden = value;
+      },
+    });
+    return { dev, caps };
+  };
+
+  await test('Watt with daily reset on: kWh does not rise at 0 W', async () => {
+    const { dev, caps } = metered({ source_device_type: 'Homey device', use_measure_source: true });
+    for (let i = 0; i < 5; i += 1) {
+      dev.lastMeasure.measureTm = new Date(Date.now() - HOUR);
+      await dev.updateMeterFromMeasure(null);
+    }
+    assert.strictEqual(caps.meter_power_hidden, 0.1813);
+  });
+
+  await test('Watt with daily reset on: totals can be restored from history', async () => {
+    const { dev } = metered({ source_device_type: 'Homey device', use_measure_source: true });
+    assert.strictEqual(dev.hasSourceHistory(), true);
+  });
+
+  await test('Homey Energy with daily reset on: kWh does not rise at 0 W', async () => {
+    const { dev, caps } = metered({ source_device_type: 'Homey Energy' });
+    for (let i = 0; i < 5; i += 1) {
+      dev.lastMeasure.measureTm = new Date(Date.now() - HOUR);
+      await dev.updateMeterFromMeasure(0);
+    }
+    assert.strictEqual(caps.meter_power_hidden, 0.1813);
+  });
+
+  for (const type of ['Homey device', 'virtual via flow']) {
+    await test(`${type}: a kWh meter with daily reset still counts on from the day start`, async () => {
+      const { dev, caps } = metered({ source_device_type: type, use_measure_source: false });
+      await dev.updateMeter(0.5);
+      assert.ok(Math.abs(caps.meter_power_hidden - 0.6813) < 1e-9);
+      await dev.updateMeter(0);
+      await dev.updateMeter(0.2);
+      assert.ok(Math.abs(caps.meter_power_hidden - 0.8813) < 1e-9);
+    });
+  }
+
   process.exit(failed ? 1 : 0);
 })().catch((err) => {
   console.log(err);
