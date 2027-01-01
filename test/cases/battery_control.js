@@ -555,12 +555,100 @@ test('full power runs on into the next slot of the same block, whatever the roun
   assert.strictEqual(run(planOf('discharge', -1700)).powerW, -1700, 'discharge goes on at the target');
   assert.strictEqual(run(planOf('discharge', -1700), { socPct: 49 }).powerW, -1700, 'and below it');
   assert.strictEqual(run(planOf('discharge', -1700, 'xom')).powerW, 0, 'last slot of the block: stops at the target');
-  assert.strictEqual(run(planOf('discharge', -1000)).powerW, 0, 'part power: stops at the target');
+  assert.strictEqual(run(planOf('discharge', -1000)).powerW, -1000, 'part power goes on as planned');
+  assert.strictEqual(run(planOf('discharge', -1000), { socPct: 48 }).powerW, 0, 'part power: stops well below the next target');
+  assert.strictEqual(run(planOf('discharge', -1000, 'xom')).powerW, 0, 'part power: last slot stops at the target');
   assert.strictEqual(run(planOf('discharge', -1700), { minSocPct: 50 }).powerW, 0, 'reserve kept');
   assert.strictEqual(run(planOf('discharge', -1700), { minW: -500 }).powerW, -500, 'export limit kept');
   assert.strictEqual(run(planOf('charge', 2200), { gridW: 0 }).powerW, 2200, 'charge goes on at the target');
   assert.strictEqual(run(planOf('charge', 2200, 'hold'), { gridW: 0 }).powerW, 0, 'last charge slot stops');
   assert.strictEqual(run(planOf('charge', 2200), { gridW: 0, maxW: 800 }).powerW, 800, 'fuse limit kept');
+});
+
+// Prod 1 Jan 2027: whole-percent SoC made each quarter climb from 1100 to 2000 W and then stop.
+test('part power: a block runs steadily at the planned power', () => {
+  const t0 = Date.UTC(2027, 0, 1, 4, 0);
+  const Q = 900000;
+  const cap = 5.5;
+  const simulate = ({
+    dir, from, to, slots, planEff, realEff,
+  }) => {
+    let soc = from;
+    let plan = null;
+    let state = {};
+    let cmd = 0;
+    const block = dir > 0 ? 'charge' : 'discharge';
+    const ac = (dc, eff) => (dir > 0 ? dc / eff : dc * eff);
+    const powers = [];
+    for (let ms = 0; ms < slots * Q; ms += 10000) {
+      const at = t0 + ms;
+      const shown = Math.round(soc);
+      if (ms % Q === 0) {
+        const left = slots - (ms / Q);
+        const step = (to - shown) / left;
+        plan = {
+          startMs: at,
+          intervalMs: Q,
+          slots: [...Array.from({ length: left }, (_, i) => ({
+            block, power: Math.round(dir * ac(((Math.abs(step) / 100) * cap * 1000) / 0.25, planEff)), soc: Math.round(shown + (step * (i + 1))),
+          })), { block: 'hold', power: 0, soc: to }],
+        };
+      }
+      const r = C.decide({
+        ...base, capacityKwh: cap, mode: 'smart', now: at, slot: C.slotAt(plan, at), gridW: cmd, batteryW: cmd, socPct: shown, state,
+      });
+      state = r.state;
+      cmd = r.powerW;
+      powers.push(Math.abs(cmd));
+      const real = Math.abs(cmd);
+      soc += (dir * (dir > 0 ? real * realEff : real / realEff) * (10 / 3600)) / (cap * 10);
+    }
+    return { soc, powers };
+  };
+  [
+    {
+      dir: 1, from: 40, to: 88, slots: 12, planEff: 0.92, realEff: 0.92,
+    },
+    {
+      dir: 1, from: 40, to: 88, slots: 12, planEff: 0.92, realEff: 0.86,
+    },
+    {
+      dir: 1, from: 40, to: 88, slots: 12, planEff: 0.88, realEff: 0.95,
+    },
+    {
+      dir: -1, from: 88, to: 40, slots: 12, planEff: 0.92, realEff: 0.92,
+    },
+    {
+      dir: -1, from: 88, to: 40, slots: 12, planEff: 0.92, realEff: 0.86,
+    },
+  ].forEach((o) => {
+    const { soc, powers } = simulate(o);
+    const body = powers.slice(0, 11 * 90);
+    const label = JSON.stringify(o);
+    assert.ok(Math.min(...body) > 0, `no stop inside the block ${label}`);
+    const mean = body.reduce((a, b) => a + b, 0) / body.length;
+    assert.ok(Math.max(...body) < mean * 1.25, `no climb: max ${Math.max(...body)} mean ${Math.round(mean)} ${label}`);
+    assert.ok(Math.max(...powers) < mean * 1.5, `no climb in the last slot: ${Math.max(...powers)} ${label}`);
+    const changes = body.filter((w, i) => i > 0 && Math.abs(w - body[i - 1]) >= 50).length;
+    assert.ok(changes <= 11, `at most one change a quarter: ${changes} ${label}`);
+    assert.ok(Math.abs(soc - o.to) <= 1.5, `ends near the target: ${soc.toFixed(1)} ${label}`);
+  });
+});
+
+test('part power: limits, solar and a real backlog still count', () => {
+  const t0 = Date.UTC(2027, 0, 1, 4, 0);
+  const at = t0 + (5 * 60000);
+  const plan = (next) => ({ startMs: t0, intervalMs: 900000, slots: [{ block: 'charge', power: 1100, soc: 55 }, { block: next, power: 1100, soc: 60 }] });
+  const run = (next, o = {}) => C.decide({
+    ...base, mode: 'smart', now: at, slot: C.slotAt(plan(next), at), gridW: 300, batteryW: 1100, ...o,
+  }).powerW;
+  assert.strictEqual(run('charge'), 1100);
+  assert.strictEqual(run('charge', { maxW: 600 }), 600, 'fuse limit');
+  assert.strictEqual(run('charge', { gridW: -1500, batteryW: 1100 }), 1850, 'more solar surplus is used');
+  assert.strictEqual(run('charge', { socPct: 55 }), 1100, 'runs on at the target of this quarter');
+  assert.strictEqual(run('charge', { socPct: 62, gridW: 3000 }), 0, 'stops when well past the next target');
+  assert.strictEqual(run('hold', { socPct: 55, gridW: 3000 }), 0, 'last quarter stops at the target');
+  assert.ok(run('hold', { socPct: 48 }) > 1500, 'last quarter catches up a real backlog');
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

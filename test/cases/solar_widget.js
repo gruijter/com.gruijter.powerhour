@@ -235,8 +235,8 @@ test('history: kWh per day, own use estimated per 6 h (solar - export), a day wi
   const homey = { drivers: { getDriver: (id) => ({ getDevices: () => drivers[id] || [] }) } };
   const driver = { homey, getDevices: () => drivers.solar };
   const result = await SolarHistory.fill(driver, fakeApi(logs));
-  assert.ok(result.filled > 0);
   if (D + 31 * M < 6) return; // needs a few days of this year
+  assert.ok(result.filled > 0);
   assert.deepStrictEqual(a.loggedDay(Y, 0), {
     kwh: 3, own: 2.5, money: null, est: true,
   });
