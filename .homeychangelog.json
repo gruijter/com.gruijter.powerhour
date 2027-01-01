@@ -1,4 +1,7 @@
 {
+  "9.3.0": {
+    "en": "Energy price: weekend price with its own times, also per season. Battery: steadier power and fewer separate charge blocks; choose which setting controls the battery. Better automatic price forecast. Fixes, also for meters with Watt as source."
+  },
   "9.2.3": {
     "en": "Battery: keeps full power through consecutive charge or discharge quarters, and plans well from the first day. History that could not be read is tried again later. Fixes."
   },
