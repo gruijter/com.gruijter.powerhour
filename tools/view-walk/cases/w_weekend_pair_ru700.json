@@ -1,0 +1,1 @@
+{"lang": "ru", "height": 700, "mode": "pair", "preset": {}, "steps": [{"set": ["q_weekend", true]}, {"set": ["weekendTimesOn", true]}, {"set": ["weekendSeasonOn", true]}, {"walk": true}]}

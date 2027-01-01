@@ -1,0 +1,1 @@
+{"lang": "nl", "height": 850, "mode": "pair", "preset": {}, "steps": [{"set": ["export_q_weekend", true]}, {"set": ["export_weekendTimesOn", true]}, {"walk": true}]}

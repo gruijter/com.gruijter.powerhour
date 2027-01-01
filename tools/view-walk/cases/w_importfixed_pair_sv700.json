@@ -1,0 +1,1 @@
+{"lang": "sv", "height": 700, "mode": "pair", "preset": {}, "steps": [{"set": ["importMode", "fixed"]}, {"set": ["fixedMarkup", "0.25"]}, {"walk": true}]}

@@ -2135,6 +2135,115 @@
         "ko": "해당 달의 시간대별 추가 요금."
       }
     },
+    "fixedMarkupWeekendTOD": {
+      "id": "fixedMarkupWeekendTOD",
+      "type": "text",
+      "label": {
+        "en": "Weekend time of day markup",
+        "nl": "Tijdopslag in het weekend",
+        "de": "Tageszeitaufschlag am Wochenende",
+        "fr": "Majoration horaire du week-end",
+        "it": "Maggiorazione oraria nel fine settimana",
+        "sv": "Tidspåslag på helgen",
+        "no": "Tidspåslag i helgen",
+        "es": "Recargo horario de fin de semana",
+        "da": "Tidstillæg i weekenden",
+        "pl": "Narzut godzinowy w weekend",
+        "ru": "Надбавка по времени в выходные",
+        "ar": "زيادة حسب الوقت في عطلة نهاية الأسبوع",
+        "ko": "주말 시간대별 추가 요금"
+      },
+      "value": "",
+      "info": {
+        "en": "Extra per kWh (gas: m³) from an hour on, e.g. 6:0.3;22:0.1: 0.3 from 6:00, 0.1 from 22:00.",
+        "nl": "Extra per kWh (gas: m³) vanaf een uur, bijv. 6:0.3;22:0.1: 0,3 vanaf 6:00, 0,1 vanaf 22:00.",
+        "de": "Zuschlag pro kWh (Gas: m³) ab einer Stunde, z. B. 6:0.3;22:0.1: 0,3 ab 6:00, 0,1 ab 22:00.",
+        "fr": "Supplément par kWh (gaz : m³) à partir d'une heure, ex. 6:0.3;22:0.1 : 0,3 dès 6:00, 0,1 dès 22:00.",
+        "it": "Extra per kWh (gas: m³) da un'ora in poi, es. 6:0.3;22:0.1: 0,3 dalle 6:00, 0,1 dalle 22:00.",
+        "sv": "Extra per kWh (gas: m³) från en timme, t.ex. 6:0.3;22:0.1: 0,3 från 6:00, 0,1 från 22:00.",
+        "no": "Ekstra per kWh (gass: m³) fra en time, f.eks. 6:0.3;22:0.1: 0,3 fra 6:00, 0,1 fra 22:00.",
+        "es": "Extra por kWh (gas: m³) desde una hora, p. ej. 6:0.3;22:0.1: 0,3 desde las 6:00, 0,1 desde las 22:00.",
+        "da": "Ekstra pr. kWh (gas: m³) fra en time, f.eks. 6:0.3;22:0.1: 0,3 fra 6:00, 0,1 fra 22:00.",
+        "pl": "Dopłata za kWh (gaz: m³) od danej godziny, np. 6:0.3;22:0.1: 0,3 od 6:00, 0,1 od 22:00.",
+        "ru": "Надбавка за кВтч (газ: м³) с указанного часа, напр. 6:0.3;22:0.1: 0,3 с 6:00, 0,1 с 22:00.",
+        "ar": "إضافة لكل كيلوواط ساعة (الغاز: م³) من ساعة معينة، مثل 6:0.3;22:0.1: ‏0.3 من 6:00 و0.1 من 22:00.",
+        "ko": "특정 시각부터 kWh당 (가스: m³) 추가 금액, 예: 6:0.3;22:0.1 → 6:00부터 0.3, 22:00부터 0.1."
+      }
+    },
+    "fixedMarkupWeekendTODMonths": {
+      "id": "fixedMarkupWeekendTODMonths",
+      "type": "text",
+      "value": "",
+      "label": {
+        "en": "Months",
+        "nl": "Maanden",
+        "de": "Monate",
+        "fr": "Mois",
+        "it": "Mesi",
+        "sv": "Månader",
+        "no": "Måneder",
+        "es": "Meses",
+        "da": "Måneder",
+        "pl": "Miesiące",
+        "ru": "Месяцы",
+        "ar": "الأشهر",
+        "ko": "월"
+      },
+      "info": {
+        "en": "E.g. a winter tariff. Outside these months the times above apply.",
+        "nl": "Bijv. een wintertarief. Buiten deze maanden gelden de tijden hierboven.",
+        "de": "Z. B. ein Wintertarif. Außerhalb dieser Monate gelten die Zeiten oben.",
+        "fr": "Ex. un tarif d'hiver. Hors de ces mois, les horaires ci-dessus s'appliquent.",
+        "it": "Es. una tariffa invernale. Fuori da questi mesi valgono gli orari sopra.",
+        "sv": "T.ex. en vintertariff. Utanför dessa månader gäller tiderna ovan.",
+        "no": "F.eks. en vintertariff. Utenfor disse månedene gjelder tidene over.",
+        "es": "P. ej. una tarifa de invierno. Fuera de estos meses se aplican los horarios de arriba.",
+        "da": "F.eks. en vintertarif. Uden for disse måneder gælder tiderne ovenfor.",
+        "pl": "Np. taryfa zimowa. Poza tymi miesiącami obowiązują godziny powyżej.",
+        "ru": "Напр. зимний тариф. Вне этих месяцев действует время выше.",
+        "ar": "مثل تعرفة شتوية. خارج هذه الأشهر تسري الأوقات أعلاه.",
+        "ko": "예: 겨울 요금. 이 달 외에는 위의 시간이 적용됩니다."
+      }
+    },
+    "fixedMarkupWeekendTODSeason": {
+      "id": "fixedMarkupWeekendTODSeason",
+      "type": "text",
+      "value": "",
+      "label": {
+        "en": "Other times in some months",
+        "nl": "Andere tijden in sommige maanden",
+        "de": "Andere Zeiten in manchen Monaten",
+        "fr": "Autres horaires certains mois",
+        "it": "Orari diversi in alcuni mesi",
+        "sv": "Andra tider vissa månader",
+        "no": "Andre tider i noen måneder",
+        "es": "Otros horarios en algunos meses",
+        "da": "Andre tider i nogle måneder",
+        "pl": "Inne godziny w niektórych miesiącach",
+        "ru": "Другое время в некоторые месяцы",
+        "ar": "أوقات أخرى في بعض الأشهر",
+        "ko": "일부 달에는 다른 시간"
+      },
+      "showIf": {
+        "id": "fixedMarkupWeekendTODMonths",
+        "not": ""
+      },
+      "info": {
+        "en": "Time of day markup in those months.",
+        "nl": "Tijdopslag in die maanden.",
+        "de": "Tageszeitaufschlag in diesen Monaten.",
+        "fr": "Majoration horaire pendant ces mois.",
+        "it": "Maggiorazione oraria in quei mesi.",
+        "sv": "Tidspåslag under de månaderna.",
+        "no": "Tidspåslag i de månedene.",
+        "es": "Recargo horario en esos meses.",
+        "da": "Tidstillæg i de måneder.",
+        "pl": "Narzut godzinowy w tych miesiącach.",
+        "ru": "Надбавка по времени в эти месяцы.",
+        "ar": "زيادة حسب الوقت في تلك الأشهر.",
+        "ko": "해당 달의 시간대별 추가 요금."
+      }
+    },
     "volumeTiers": {
       "id": "volumeTiers",
       "type": "text",
@@ -2730,6 +2839,115 @@
       },
       "showIf": {
         "id": "export_fixedMarkupTODMonths",
+        "not": ""
+      },
+      "info": {
+        "en": "Time of day markup in those months.",
+        "nl": "Tijdopslag in die maanden.",
+        "de": "Tageszeitaufschlag in diesen Monaten.",
+        "fr": "Majoration horaire pendant ces mois.",
+        "it": "Maggiorazione oraria in quei mesi.",
+        "sv": "Tidspåslag under de månaderna.",
+        "no": "Tidspåslag i de månedene.",
+        "es": "Recargo horario en esos meses.",
+        "da": "Tidstillæg i de måneder.",
+        "pl": "Narzut godzinowy w tych miesiącach.",
+        "ru": "Надбавка по времени в эти месяцы.",
+        "ar": "زيادة حسب الوقت في تلك الأشهر.",
+        "ko": "해당 달의 시간대별 추가 요금."
+      }
+    },
+    "export_fixedMarkupWeekendTOD": {
+      "id": "export_fixedMarkupWeekendTOD",
+      "type": "text",
+      "label": {
+        "en": "Weekend time of day markup",
+        "nl": "Tijdopslag in het weekend",
+        "de": "Tageszeitaufschlag am Wochenende",
+        "fr": "Majoration horaire du week-end",
+        "it": "Maggiorazione oraria nel fine settimana",
+        "sv": "Tidspåslag på helgen",
+        "no": "Tidspåslag i helgen",
+        "es": "Recargo horario de fin de semana",
+        "da": "Tidstillæg i weekenden",
+        "pl": "Narzut godzinowy w weekend",
+        "ru": "Надбавка по времени в выходные",
+        "ar": "زيادة حسب الوقت في عطلة نهاية الأسبوع",
+        "ko": "주말 시간대별 추가 요금"
+      },
+      "value": "",
+      "info": {
+        "en": "Extra per kWh from an hour on, e.g. 6:0.3;22:0.1: 0.3 from 6:00, 0.1 from 22:00.",
+        "nl": "Extra per kWh vanaf een uur, bijv. 6:0.3;22:0.1: 0,3 vanaf 6:00, 0,1 vanaf 22:00.",
+        "de": "Zuschlag pro kWh ab einer Stunde, z. B. 6:0.3;22:0.1: 0,3 ab 6:00, 0,1 ab 22:00.",
+        "fr": "Supplément par kWh à partir d'une heure, ex. 6:0.3;22:0.1 : 0,3 dès 6:00, 0,1 dès 22:00.",
+        "it": "Extra per kWh da un'ora in poi, es. 6:0.3;22:0.1: 0,3 dalle 6:00, 0,1 dalle 22:00.",
+        "sv": "Extra per kWh från en timme, t.ex. 6:0.3;22:0.1: 0,3 från 6:00, 0,1 från 22:00.",
+        "no": "Ekstra per kWh fra en time, f.eks. 6:0.3;22:0.1: 0,3 fra 6:00, 0,1 fra 22:00.",
+        "es": "Extra por kWh desde una hora, p. ej. 6:0.3;22:0.1: 0,3 desde las 6:00, 0,1 desde las 22:00.",
+        "da": "Ekstra pr. kWh fra en time, f.eks. 6:0.3;22:0.1: 0,3 fra 6:00, 0,1 fra 22:00.",
+        "pl": "Dopłata za kWh od danej godziny, np. 6:0.3;22:0.1: 0,3 od 6:00, 0,1 od 22:00.",
+        "ru": "Надбавка за кВтч с указанного часа, напр. 6:0.3;22:0.1: 0,3 с 6:00, 0,1 с 22:00.",
+        "ar": "إضافة لكل كيلوواط ساعة من ساعة معينة، مثل 6:0.3;22:0.1: ‏0.3 من 6:00 و0.1 من 22:00.",
+        "ko": "특정 시각부터 kWh당 추가 금액, 예: 6:0.3;22:0.1 → 6:00부터 0.3, 22:00부터 0.1."
+      }
+    },
+    "export_fixedMarkupWeekendTODMonths": {
+      "id": "export_fixedMarkupWeekendTODMonths",
+      "type": "text",
+      "value": "",
+      "label": {
+        "en": "Months",
+        "nl": "Maanden",
+        "de": "Monate",
+        "fr": "Mois",
+        "it": "Mesi",
+        "sv": "Månader",
+        "no": "Måneder",
+        "es": "Meses",
+        "da": "Måneder",
+        "pl": "Miesiące",
+        "ru": "Месяцы",
+        "ar": "الأشهر",
+        "ko": "월"
+      },
+      "info": {
+        "en": "E.g. a winter tariff. Outside these months the times above apply.",
+        "nl": "Bijv. een wintertarief. Buiten deze maanden gelden de tijden hierboven.",
+        "de": "Z. B. ein Wintertarif. Außerhalb dieser Monate gelten die Zeiten oben.",
+        "fr": "Ex. un tarif d'hiver. Hors de ces mois, les horaires ci-dessus s'appliquent.",
+        "it": "Es. una tariffa invernale. Fuori da questi mesi valgono gli orari sopra.",
+        "sv": "T.ex. en vintertariff. Utanför dessa månader gäller tiderna ovan.",
+        "no": "F.eks. en vintertariff. Utenfor disse månedene gjelder tidene over.",
+        "es": "P. ej. una tarifa de invierno. Fuera de estos meses se aplican los horarios de arriba.",
+        "da": "F.eks. en vintertarif. Uden for disse måneder gælder tiderne ovenfor.",
+        "pl": "Np. taryfa zimowa. Poza tymi miesiącami obowiązują godziny powyżej.",
+        "ru": "Напр. зимний тариф. Вне этих месяцев действует время выше.",
+        "ar": "مثل تعرفة شتوية. خارج هذه الأشهر تسري الأوقات أعلاه.",
+        "ko": "예: 겨울 요금. 이 달 외에는 위의 시간이 적용됩니다."
+      }
+    },
+    "export_fixedMarkupWeekendTODSeason": {
+      "id": "export_fixedMarkupWeekendTODSeason",
+      "type": "text",
+      "value": "",
+      "label": {
+        "en": "Other times in some months",
+        "nl": "Andere tijden in sommige maanden",
+        "de": "Andere Zeiten in manchen Monaten",
+        "fr": "Autres horaires certains mois",
+        "it": "Orari diversi in alcuni mesi",
+        "sv": "Andra tider vissa månader",
+        "no": "Andre tider i noen måneder",
+        "es": "Otros horarios en algunos meses",
+        "da": "Andre tider i nogle måneder",
+        "pl": "Inne godziny w niektórych miesiącach",
+        "ru": "Другое время в некоторые месяцы",
+        "ar": "أوقات أخرى في بعض الأشهر",
+        "ko": "일부 달에는 다른 시간"
+      },
+      "showIf": {
+        "id": "export_fixedMarkupWeekendTODMonths",
         "not": ""
       },
       "info": {

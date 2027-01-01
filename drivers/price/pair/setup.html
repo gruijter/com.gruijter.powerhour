@@ -269,6 +269,7 @@
 				});
 				setText(`hint_${prefix}fixedMarkupTOD`, Homey.__('price_setup.tod_hint'));
 				setText(`hint_${prefix}fixedMarkupWeekend`, Homey.__('price_setup.weekend_hint'));
+				setText(`hint_${prefix}fixedMarkupWeekendTOD`, Homey.__('price_setup.tod_hint'));
 			});
 		};
 
@@ -342,6 +343,10 @@
 			['', 'export_'].forEach((prefix) => QUESTIONS.forEach((q) => {
 				if (!qOn(q, prefix)) qIds(q, prefix).filter((id) => id !== 'holidaysAsWeekend').forEach(reset);
 			}));
+			['', 'export_'].forEach((prefix) => {
+				const times = input(`${prefix}weekendTimesOn`);
+				if (times && !times.checked) ['', 'Months', 'Season'].forEach((k) => reset(`${prefix}fixedMarkupWeekendTOD${k}`));
+			});
 			if (!qOn(weekend, '') && !qOn(weekend, 'export_')) reset('holidaysAsWeekend');
 			if (importFixed()) {
 				values.variableMarkup = -100;
@@ -446,10 +451,10 @@
 			input('priceInterval').addEventListener('change', () => render(rows));
 		};
 
-		const seasonEditor = (box, prefix) => {
-			const monthsId = `${prefix}fixedMarkupTODMonths`;
-			const seasonId = `${prefix}fixedMarkupTODSeason`;
-			const toggleId = `${prefix}seasonOn`;
+		const seasonEditor = (box, prefix, base, toggleKey, labelId) => {
+			const monthsId = `${prefix}${base}Months`;
+			const seasonId = `${prefix}${base}Season`;
+			const toggleId = `${prefix}${toggleKey}`;
 			const before = groupOf(`${prefix}fixedMarkupWeekend`);
 			const container = byId(box);
 			const place = () => container.insertBefore(container.lastElementChild, before);
@@ -460,7 +465,7 @@
 			delete data.defs[toggleId];
 			field(box, monthsId);
 			place();
-			field(box, seasonId, { noHint: true, label: data.defs[`${prefix}fixedMarkupTOD`].label });
+			field(box, seasonId, { noHint: true, label: data.defs[`${prefix}${labelId}`].label });
 			place();
 			const seasonInput = input(seasonId);
 			const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
@@ -491,6 +496,43 @@
 			};
 			toggle.addEventListener('change', () => { write(); showSeason(); });
 			showSeason();
+			return showSeason;
+		};
+
+		const weekendEditor = (box, prefix) => {
+			const amountId = `${prefix}fixedMarkupWeekend`;
+			const timesId = `${amountId}TOD`;
+			const toggleId = `${prefix}weekendTimesOn`;
+			data.defs[toggleId] = { type: 'checkbox', label: Homey.__('price_setup.q_tod') };
+			data.values[toggleId] = ['', 'Months'].some((k) => String(data.values[`${timesId}${k}`] || '').trim());
+			field(box, toggleId, { noHint: true });
+			delete data.defs[toggleId];
+			field(box, timesId, { label: data.defs[amountId].label });
+			const times = input(timesId);
+			const row = el('div', { style: 'display:flex;gap:8px;align-items:center' });
+			times.parentNode.insertBefore(row, times);
+			row.appendChild(times);
+			const showSeason = seasonEditor(box, prefix, 'fixedMarkupWeekendTOD', 'weekendSeasonOn', 'fixedMarkupWeekend');
+			const toggle = input(toggleId);
+			const amount = input(amountId);
+			const amountRow = amount.parentNode;
+			const vat = input(`${amountId}InclVat`);
+			const showTimes = () => {
+				showField(amountId, !toggle.checked);
+				showField(timesId, toggle.checked);
+				showField(`${prefix}weekendSeasonOn`, toggle.checked);
+				if (toggle.checked) showSeason();
+				else ['Months', 'Season'].forEach((k) => showField(`${timesId}${k}`, false));
+				(toggle.checked ? row : amountRow).appendChild(vat);
+			};
+			toggle.addEventListener('change', () => {
+				if (toggle.checked && !times.value) {
+					times.value = `0:${Number(amount.value) || 0}`;
+					times.dispatchEvent(new Event('change'));
+				}
+				showTimes();
+			});
+			showTimes();
 		};
 
 		const tierEditor = (prefix) => {
@@ -554,7 +596,10 @@
 		const QUESTIONS = [
 			{ key: 'pct', ids: ['variableMarkup'] },
 			{ key: 'tod', ids: ['fixedMarkupTOD', 'seasonOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason'] },
-			{ key: 'weekend', ids: ['fixedMarkupWeekend', 'weekendOn', 'holidaysAsWeekend'] },
+			{
+				key: 'weekend',
+				ids: ['fixedMarkupWeekend', 'weekendOn', 'weekendTimesOn', 'fixedMarkupWeekendTOD', 'weekendSeasonOn', 'fixedMarkupWeekendTODMonths', 'fixedMarkupWeekendTODSeason', 'holidaysAsWeekend'],
+			},
 			{ key: 'volume', ids: ['volumeTiers', 'volumePeriod'] },
 		];
 		const qIds = (q, prefix) => q.ids.filter((id) => !(prefix && id === 'holidaysAsWeekend'))
@@ -571,7 +616,7 @@
 		const defaultOf = (id) => (data.defs[id] && data.defs[id].value !== undefined ? data.defs[id].value : '');
 		const isSet = (id) => {
 			const v = data.values[id];
-			if (['seasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
+			if (['seasonOn', 'weekendTimesOn', 'weekendSeasonOn', 'volumePeriod'].some((k) => id.endsWith(k))) return false;
 			if (v === undefined || v === null || v === false || String(v).trim() === '') return false;
 			if (id === 'export_variableMarkup' && Number(v) === -100) return false;
 			if (id === 'variableMarkup' && startImportMode(data.values) === 'fixed') return false;
@@ -626,7 +671,8 @@
 		});
 
 		const SAME = ['vat', 'fixedMarkup', 'fixedMarkupInclVat', 'variableMarkup', 'tax', 'taxInclVat', 'fixedMarkupTOD', 'fixedMarkupTODInclVat',
-			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'weekendOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod'];
+			'fixedMarkupWeekend', 'fixedMarkupWeekendInclVat', 'weekendOn', 'fixedMarkupTODMonths', 'fixedMarkupTODSeason', 'volumeTiers', 'volumeTiersInclVat', 'volumePeriod',
+			'fixedMarkupWeekendTOD', 'fixedMarkupWeekendTODMonths', 'fixedMarkupWeekendTODSeason'];
 		const startImportMode = (v) => (v.tariffType !== 'fixed' && (v.commodity || 'power') === 'power'
 			&& Number(v.variableMarkup) === -100 && !Number(v.variableMarkupAbsPrice) ? 'fixed' : 'market');
 		let exportModeTouched = false;
@@ -1009,7 +1055,8 @@
 			if (!byId('hint_vat')) groupOf('vat').appendChild(el('p', { className: 'homey-subtitle', id: 'hint_vat' }));
 			['', 'export_'].forEach((prefix) => {
 				const box = prefix ? 'export' : 'import';
-				seasonEditor(box, prefix);
+				seasonEditor(box, prefix, 'fixedMarkupTOD', 'seasonOn', 'fixedMarkupTOD');
+				weekendEditor(box, prefix);
 				if (!prefix) field(box, 'holidaysAsWeekend');
 				field(box, `${prefix}volumeTiers`, { vat: `${prefix}volumeTiersInclVat` });
 				field(box, `${prefix}volumePeriod`);
@@ -1052,6 +1099,7 @@
 			todEditor('export_fixedMarkupTOD');
 			todEditor('fixedMarkupTODSeason');
 			todEditor('export_fixedMarkupTODSeason');
+			['', 'export_'].forEach((prefix) => ['', 'Season'].forEach((k) => todEditor(`${prefix}fixedMarkupWeekendTOD${k}`)));
 			arrangeQuestions();
 			if (!data.repairing) field('finish', 'name', { label: Homey.__('price_setup.name'), placeholder: '' });
 			field('finish', 'tariff_update_group', { label: Homey.__('price_setup.group_label'), options: [], noHint: true });

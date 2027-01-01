@@ -52,9 +52,9 @@
 - **Variable markup (%):** on the market price (fixed: on the supplier markup).
 - **Time-of-day markup:** `7:0.05;23:0` = +0.05 from 07:00, 0 from 23:00. Quarters too: `7:30:0.05`.
 - **Market price not below zero:** the import market price counts as 0 when negative.
-- **Weekend markup:** Saturday and Sunday, replaces time-of-day. Can be 0.
+- **Weekend markup:** Saturday and Sunday, replaces time-of-day. Can be 0. Tick **Price depends on the time of day** for weekend times, also per season.
 - **Other times in some months:** e.g. a winter tariff from November to March. Outside those months the normal times apply.
-- **Public holidays as weekend:** national holidays get the weekend markup.
+- **Public holidays as weekend:** national holidays get the weekend markup and times.
 - **Markup by volume:** extra per kWh from a number of kWh per day, month or year, e.g. `from 5000 kWh: +0.05`. Counted by the grid meter in the same tariff group.
 - **Solar export bonus:** extra on export from your panels, e.g. 30% of the market price between 9:00 and 17:00, and/or a fixed amount per kWh (Zonneplan: 10% + 0.022). In the Netherlands, ticking it fills in Zonneplan's bonus. Batteries never plan for it. The device then also shows **Price now (solar export)**.
 - **Minimum export price:** the higher of a fixed amount and a % of the supply or import price.
